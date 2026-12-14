@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "jira_tasks.schema.json",
+  "title": "ART-JIRA — пакет задач Jira",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "artifact",
+    "version",
+    "generated_at",
+    "project_key",
+    "totals",
+    "issues",
+    "coverage"
+  ],
+  "properties": {
+    "run_id": { "type": "string", "pattern": "^[0-9]{8}T[0-9]{6}Z-[a-z0-9-]+$" },
+    "artifact": { "const": "ART-JIRA" },
+    "version": { "type": "integer", "minimum": 1 },
+    "generated_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T" },
+    "project_key": { "type": "string", "minLength": 1 },
+    "epic_link_field": { "type": ["string", "null"] },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["epics", "tasks", "blocked"],
+      "properties": {
+        "epics": { "type": "integer", "minimum": 0 },
+        "tasks": { "type": "integer", "minimum": 0 },
+        "subtasks": { "type": "integer", "minimum": 0 },
+        "blocked": { "type": "integer", "minimum": 0 },
+        "estimate_days": { "type": "number", "minimum": 0 }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["local_id", "issue_type", "jira_key", "summary", "description", "req_ids"],
+        "properties": {
+          "local_id": { "type": "string", "pattern": "^(EPIC|TASK|SUBTASK)-[0-9]{2,3}$" },
+          "issue_type": { "enum": ["Epic", "Task", "Sub-task"] },
+          "jira_key": { "type": ["string", "null"] },
+          "parent_local_id": { "type": ["string", "null"] },
+          "summary": { "type": "string", "minLength": 3 },
+          "description": { "type": "string", "minLength": 3 },
+          "req_ids": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "risk_ids": { "type": "array", "items": { "type": "string" } },
+          "priority": { "enum": ["High", "Medium", "Low"] },
+          "estimate_days": { "type": "number", "minimum": 0 },
+          "is_blocked": { "type": "boolean" },
+          "blocking_reason": { "type": ["string", "null"] },
+          "functional_ac": { "type": "array", "items": { "type": "string" } },
+          "technical_ac": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "endpoint": { "type": "string" },
+              "scopes": { "type": "array", "items": { "type": "string" } },
+              "dto": { "type": "string" },
+              "headers": { "type": "object", "additionalProperties": { "type": "string" } },
+              "status_codes": { "type": "array", "items": { "type": "string" } },
+              "notes": { "type": "string" }
+            }
+          },
+          "labels": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requirements_total", "covered"],
+      "properties": {
+        "requirements_total": { "type": "integer", "minimum": 0 },
+        "covered": { "type": "integer", "minimum": 0 },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["req_id", "reason"],
+            "properties": {
+              "req_id": { "type": "string" },
+              "reason": { "type": "string", "minLength": 3 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

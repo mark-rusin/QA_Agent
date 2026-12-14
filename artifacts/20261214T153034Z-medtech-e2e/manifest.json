@@ -1,0 +1,318 @@
+{
+  "run_id": "20261214T153034Z-medtech-e2e",
+  "artifact": "ART-MANIFEST",
+  "version": 8,
+  "created_at": "2026-12-14T15:30:41Z",
+  "updated_at": "2026-12-14T15:45:01Z",
+  "source": {
+    "type": "confluence",
+    "page_id": "1310723",
+    "url": "https://markrusinqa.atlassian.net/wiki/spaces/~712020f4ce1a388f8f44b8ad5ba4f358134c2c/pages/1310723/MedTech",
+    "masked_file": "requirements_masked.md",
+    "masked_at": "2026-12-14T15:33:30Z"
+  },
+  "project": {
+    "jira_project_key": "KAN",
+    "qase_project_code": "MT",
+    "qase_suite_id": null
+  },
+  "inputs": {
+    "page_title": "Спецификация единой платформы авторизации и управления доступом к клиническим данным MedTech",
+    "page_version": 1,
+    "jira_site": "https://markrusinqa.atlassian.net",
+    "jira_cloud_id": "e09e62c9-338c-41f0-8fde-8ef25e10f67f",
+    "jira_project_name": "QA_Agent",
+    "jira_project_style": "next-gen",
+    "qase_project_name": "Med Tech",
+    "project_context": "MedTech clinical platform: микросервисы auth-service и measurement-service, Web UI, OAuth 2.0 / OIDC + SMART on FHIR, RS256 Bearer JWT, клинические измерения пациентов (PHI).",
+    "sources_map": "Единственный авторитетный источник — Confluence page 1310723 (spec). OpenAPI/PRD не приложены. Иные источники отсутствуют.",
+    "compliance_standards": "HIPAA (PHI/PII, аудит, запрет открытых токенов и паролей в логах); OAuth 2.0 / OpenID Connect; SMART on FHIR scopes; OWASP ASVS-уровень для аутентификации, RBAC/ABAC, IDOR.",
+    "jira_config": {
+      "project_key": "KAN",
+      "epic_link_field": null
+    },
+    "qase_config": {
+      "project_code": "MT",
+      "suite_id": null
+    },
+    "run_mode": "full_e2e_with_publication",
+    "approval_scope": "Публикация только в Jira KAN и Qase MT после отдельного подтверждения diff на STEP_4.",
+    "known_discrepancies": [
+      {
+        "artifact": "requirements_review.json",
+        "field": "gate.reasons",
+        "issue": "в тексте gate.reasons сохранена формулировка «12 блокирующих вопросов», фактически в реестре 19 blocking-вопросов (после Self-Refine №2); лимит Self-Refine исчерпан, правка не выполнена"
+      },
+      {
+        "artifact": "jira_search",
+        "field": "jql_index",
+        "issue": "JQL project = KAN возвращает 0 issues, тогда как getJiraIssue по ключам KAN-8…KAN-19 работает; верификация STEP_5 выполнена по ключам"
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "id": "ART-MASKED",
+      "path": "requirements_masked.md",
+      "producer": "orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-REVIEW",
+      "path": "requirements_review.json",
+      "producer": "requirement-reviewer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-JIRA",
+      "path": "jira_tasks.json",
+      "producer": "task-designer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-QASE",
+      "path": "qase_test_suite.json",
+      "producer": "test-designer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-TRACE",
+      "path": "traceability.json",
+      "producer": "orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-PUB",
+      "path": "publication.json",
+      "producer": "orchestrator",
+      "status": "OK"
+    }
+  ],
+  "gates": {
+    "qg1": "PASSED",
+    "qg2": "PASSED",
+    "jira": "PASSED",
+    "qase": "PASSED",
+    "final": "PARTIAL"
+  },
+  "counts": {
+    "requirements": 25,
+    "findings": 36,
+    "high_findings": 9,
+    "risks": 14,
+    "questions": 27,
+    "epics": 5,
+    "tasks": 23,
+    "blocked_tasks": 16,
+    "suites": 6,
+    "cases": 51,
+    "positive_cases": 8,
+    "negative_cases": 38,
+    "published_jira": 12,
+    "published_qase": 57,
+    "deferred_jira": 16,
+    "deferred_qase": 0
+  },
+  "coverage": {
+    "requirements_total": 25,
+    "jira_covered": 25,
+    "qase_positive_covered": 8,
+    "covered": 8,
+    "partial": 0,
+    "blocked": 17
+  },
+  "open_questions": [
+    {
+      "id": "Q-01",
+      "audience": "analyst",
+      "ref": "REQ-AUTH-03",
+      "question": "Сколько неудачных попыток входа допускается, за какое окно, на какой срок блокируется учётная запись, как она разблокируется и ведётся ли отдельный счётчик по источнику (IP/устройству)?",
+      "blocking": true
+    },
+    {
+      "id": "Q-02",
+      "audience": "analyst",
+      "ref": "REQ-AUTH-02",
+      "question": "Предусмотрены ли эндпоинты обновления и отзыва токенов, ротация refresh-токена, выход из системы, инвалидация сессий при смене пароля и сбросе 2FA? Если да — где их контракты?",
+      "blocking": true
+    },
+    {
+      "id": "Q-03",
+      "audience": "analyst",
+      "ref": "REQ-2FA-01",
+      "question": "Как технически обеспечивается обязательная 2FA для ADMIN и SUPPORT_LEAD: какой ответ возвращает вход после проверки пароля, что содержит challenge, сколько он живёт и каким запросом проверяется OTP?",
+      "blocking": true
+    },
+    {
+      "id": "Q-04",
+      "audience": "analyst",
+      "ref": "REQ-2FA-03",
+      "question": "Как подтверждается личность клиента перед сбросом 2FA, запрещён ли self-reset, отзываются ли все сессии клиента после сброса и нужно ли второе подтверждение сотрудника?",
+      "blocking": true
+    },
+    {
+      "id": "Q-05",
+      "audience": "analyst",
+      "ref": "REQ-API-08",
+      "question": "Какое правило приоритетно для экспорта: `departmentId` из query-параметра или из JWT? Что возвращается при несовпадении (400, 403 или игнорирование параметра)?",
+      "blocking": true
+    },
+    {
+      "id": "Q-06",
+      "audience": "analyst",
+      "ref": "REQ-CLINIC-01",
+      "question": "Как назначаются роли (INTERN/RESIDENT/ATTENDING/CHIEF/ADMIN/SUPPORT_LEAD) и как закрепляется врач за пациентом и за отделением? Есть ли административные эндпоинты вне текущего scope спецификации?",
+      "blocking": true
+    },
+    {
+      "id": "Q-07",
+      "audience": "analyst",
+      "ref": "REQ-REG-01",
+      "question": "Обязательно ли подтверждение владения Email и телефоном при регистрации (код/ссылка), и что происходит с аккаунтом до подтверждения? От этого зависит допустимость 2FA и уведомлений безопасности.",
+      "blocking": true
+    },
+    {
+      "id": "Q-08",
+      "audience": "analyst",
+      "ref": "REQ-AUDIT-01",
+      "question": "Какой перечень событий и обязательных полей должен фиксироваться в аудите, каков срок хранения, кто имеет право читать журнал и как он защищён от изменения?",
+      "blocking": true
+    },
+    {
+      "id": "Q-09",
+      "audience": "security",
+      "ref": "REQ-2FA-02",
+      "question": "Какие требования к OTP: длина, TTL, число попыток, одноразовость, лимит повторной отправки, канал по умолчанию, fallback при недоступности SMS/Telegram и правила привязки Telegram-аккаунта?",
+      "blocking": true
+    },
+    {
+      "id": "Q-10",
+      "audience": "security",
+      "ref": "REQ-REG-03",
+      "question": "Где зафиксированы требования к хранению пароля (алгоритм KDF и параметры, соль, постоянное время сравнения) и требования к отсутствию открытого пароля в логах и межсервисных вызовах?",
+      "blocking": false
+    },
+    {
+      "id": "Q-11",
+      "audience": "analyst",
+      "ref": "REQ-API-04",
+      "question": "Какие параметры выборки, пагинация, сортировка и максимальный размер страницы у `GET /measurements`, и за каких пациентов возвращаются данные для каждой роли?",
+      "blocking": true
+    },
+    {
+      "id": "Q-12",
+      "audience": "backend",
+      "ref": "REQ-API-06",
+      "question": "Какие поля разрешено изменять через PATCH, разрешено ли менять `patientId` и какая проверка прав выполняется при таком изменении?",
+      "blocking": true
+    },
+    {
+      "id": "Q-13",
+      "audience": "analyst",
+      "ref": "REQ-API-08",
+      "question": "Как выбирается формат экспорта (CSV/JSON), какой набор полей выгружается, есть ли лимит строк/периода и фиксируется ли факт экспорта в аудите?",
+      "blocking": false
+    },
+    {
+      "id": "Q-14",
+      "audience": "backend",
+      "ref": "REQ-API-05",
+      "question": "Каковы допустимые диапазоны и единицы `systolic`, `diastolic`, `bpm`, обязательны ли все поля, предусмотрены ли дата/время измерения и автор записи?",
+      "blocking": false
+    },
+    {
+      "id": "Q-15",
+      "audience": "security",
+      "ref": "REQ-ARCH-01",
+      "question": "Требуется ли реальный OIDC/SMART on FHIR (authorize/token/userinfo/discovery/JWKS, id_token) или достаточно собственного REST-входа? Где публикуются ключи подписи и какие claims обязательны?",
+      "blocking": true
+    },
+    {
+      "id": "Q-16",
+      "audience": "analyst",
+      "ref": "REQ-API-06",
+      "question": "Следует ли возвращать единый 404 для записей вне области видимости вместо 403, чтобы исключить перечисление идентификаторов измерений?",
+      "blocking": false
+    },
+    {
+      "id": "Q-17",
+      "audience": "frontend",
+      "ref": "REQ-AUTH-02",
+      "question": "Где Web UI хранит access/refresh-токены и как очищает их при выходе, истечении и сбросе сессии?",
+      "blocking": false
+    },
+    {
+      "id": "Q-18",
+      "audience": "analyst",
+      "ref": "REQ-CLINIC-01",
+      "question": "Какие права на измерения у `USER` и `SUPPORT_LEAD`, какой объём данных карточки клиента доступен SUPPORT_LEAD при сбросе 2FA, и что именно означает «прямой доступ к PHI» для ADMIN?",
+      "blocking": false
+    },
+    {
+      "id": "Q-19",
+      "audience": "analyst",
+      "ref": "REQ-AUTH-01",
+      "question": "Входят ли в scope восстановление и смена пароля? Если да — требуется отдельная спецификация; если нет — это следует зафиксировать явно.",
+      "blocking": false
+    },
+    {
+      "id": "Q-20",
+      "audience": "analyst",
+      "ref": "REQ-API-07",
+      "question": "Удаление измерения физическое или логическое, сохраняется ли запись для аудита и обязательного срока хранения медицинских данных?",
+      "blocking": false
+    },
+    {
+      "id": "Q-21",
+      "audience": "analyst",
+      "ref": "REQ-REG-02",
+      "question": "DEF-06: владение Email при регистрации не подтверждается, при этом Email служит идентификатором входа, каналом 2FA и адресом уведомлений безопасности. Требуется решение: Email считается пригодным идентификатором только после подтверждения (код/ссылка) или аккаунт с неподтверждённым Email допустим? Плюс правило для DEF-23: в каком состоянии Email проверяется на уникальность и в каком случае возвращается 409 Conflict — и до, и после подтверждения контактов?",
+      "blocking": true
+    },
+    {
+      "id": "Q-22",
+      "audience": "analyst",
+      "ref": "REQ-REG-04",
+      "question": "DEF-06: телефон при регистрации не верифицируется, хотя номер используется как идентификатор входа (REQ-AUTH-01) и как канал доставки OTP. Требуется решение: обязательна ли верификация номера до активации учётной записи, что происходит с аккаунтом до подтверждения и допустимо ли использование неподтверждённого номера для входа и доставки OTP?",
+      "blocking": true
+    },
+    {
+      "id": "Q-23",
+      "audience": "security",
+      "ref": "REQ-2FA-04",
+      "question": "DEF-06: уведомление о сбросе 2FA отправляется на Email, владение которым при регистрации не подтверждалось, поэтому адресат уведомления может не быть владельцем канала. Требуется решение по безопасности: является ли подтверждённый Email обязательным условием выполнения сброса 2FA и отправки уведомления, и какое поведение требуется, если Email не подтверждён (запретить сброс, потребовать иной канал, считать операцию невыполненной)?",
+      "blocking": true
+    },
+    {
+      "id": "Q-24",
+      "audience": "analyst",
+      "ref": "REQ-CLINIC-02",
+      "question": "DEF-07: не описаны закрепление врача за пациентом (`assignedDoctorId`) и включение врача в отделение (источник `departmentId` для CHIEF), поэтому правило ABAC «только закреплённые пациенты / своё отделение» не проверяемо. Требуется решение: кто и на каком основании создаёт, изменяет и отзывает закрепление, где хранится принадлежность к отделению и какое предусловие должен предоставлять API, чтобы тест мог подтвердить видимость данных для врача и для CHIEF?",
+      "blocking": true
+    },
+    {
+      "id": "Q-25",
+      "audience": "analyst",
+      "ref": "REQ-CLINIC-03",
+      "question": "DEF-08: REQ-CLINIC-03 требует брать `doctorId`/`departmentId` только из JWT, а контракт экспорта (§3.3.5) принимает `departmentId` query-параметром; приоритет и поведение при расхождении не заданы. Требуется решение: какой источник считается истиной и что возвращается при несовпадении параметра с claim — 400, 403 или игнорирование параметра? Отдельно по DEF-26: требуется ли явный отказ при попытке подмены идентификатора в теле/URI вместо молчаливого игнорирования, и что возвращается при отсутствии claim?",
+      "blocking": true
+    },
+    {
+      "id": "Q-26",
+      "audience": "analyst",
+      "ref": "REQ-API-01",
+      "question": "DEF-06: контракт `POST /api/v1/auth/register` возвращает 201 Created как окончательный успех, шага подтверждения контактов в спецификации нет. Требуется решение: остаётся ли 201 окончательным ответом или до подтверждения контактов вводится промежуточное состояние/код, и какие коды (201, 409 и др.) должен возвращать регистрация, пока Email/телефон не подтверждены?",
+      "blocking": true
+    },
+    {
+      "id": "Q-27",
+      "audience": "backend",
+      "ref": "REQ-API-02",
+      "question": "DEF-01 и DEF-03: контракт `POST /api/v1/auth/login` задаёт 200/401/423 без измеримых условий блокировки и без промежуточного состояния второго фактора. Требуется решение по матрице ответов login: какие код и тело возвращаются в каждом случае — превышен лимит неудачных попыток (401 или 423), требуется второй фактор (какой код и идентификатор challenge), пароль верен и второй фактор не требуется (200 с парой токенов)?",
+      "blocking": true
+    }
+  ],
+  "escalations": [],
+  "outcome": "PARTIAL",
+  "outcome_reason": "Публикация выполнена полностью по утверждённому scope: Jira 12 объектов (5 Epic + 7 Task) и Qase 57 (6 suites + 51 case), все подтверждены перечитыванием по ключам. SUCCESS невозможен: 17 из 25 требований локально заблокированы 9 High-дефектами, 16 Task отложены как DEFERRED_BLOCKED, 19 блокирующих вопросов из 27 без ответа."
+}

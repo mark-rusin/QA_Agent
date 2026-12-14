@@ -6,12 +6,12 @@ description: Анализ и аудит требований к ПО (Confluence
 ## 1. Purpose (Назначение и цель)
 **Системная компетенция:** Глубинный статический анализ, декомпозиция и критический аудит требований к программному обеспечению (Confluence / PRD / OpenAPI).
 
-**Продуктовая задача:** Автоматическое выявление дефектов документирования (пробелы, противоречия, неоднозначности, неполнота, нетестируемые формулировки, потенциальные уязвимости безопасности и комплаенса) на этапе до передачи требований в разработку и тестирование. Скилл формирует выверенный отчет `requirements_review.md` и реестр адресованных вопросов стейкхолдерам.
+**Продуктовая задача:** Автоматическое выявление дефектов документирования (пробелы, противоречия, неоднозначности, неполнота, нетестируемые формулировки, потенциальные уязвимости безопасности и комплаенса) на этапе до передачи требований в разработку и тестирование. Скилл формирует выверенный JSON-артефакт `requirements_review.json` и реестр адресованных вопросов стейкхолдерам.
 
 ---
 
 ## 2. Inputs (Входные данные и переменные)
-* **`confluence_page_content`** *(text / markdown, обязательный)*: Исходный текст страницы требований из Confluence / Wiki.
+* **`confluence_page_content`** *(text / markdown, обязательный)*: Замаскированный текст требований (файл `artifacts/{RUN_ID}/requirements_masked.md`); агент читает файл, а не получает текст в промпте.
 * **`project_context`** *(string, обязательный)*: Доменная область и контекст системы (например, *"Единая MedTech-платформа авторизации и доступа к клиническим данным"*).
 * **`compliance_standards`** *(array of strings, опциональный)*: Регуляторные стандарты (например, `["HIPAA", "GDPR", "OAuth 2.0 / OIDC", "SMART on FHIR"]`).
 * **`sources_map`** *(object, обязательный)*: Карта идентификаторов страниц и разделов для обеспечения трассируемости (`REQ-ID -> Confluence Anchor/Section`).
@@ -43,7 +43,7 @@ description: Анализ и аудит требований к ПО (Confluence
    * **`Medium`:** Создает неоднозначность алгоритма, отсутствие деталей интерфейсного отклика или некорректный статус-код ошибки.
    * **`Low`:** Минорная неполнота описания, косметические опечатки.
 3. Сгруппируй уточняющие вопросы по ролям адресатов (**Системный аналитик**, **Разработчик (Backend/Frontend)**, **Комплаенс / ИБ**).
-4. Зафиксируй итоговый результат в артефакте `runs/{RUN_ID}/out/requirements_review.md`.
+4. Зафиксируй итоговый результат в артефакте `artifacts/{RUN_ID}/requirements_review.json`.
 
 ---
 
@@ -55,44 +55,94 @@ description: Анализ и аудит требований к ПО (Confluence
 
 ---
 
-## 5. Output Contract (Структура артефакта `requirements_review.md`)
+## 5. Output Contract (артефакт `requirements_review.json`)
 
-Файл артефакта сохраняется по пути `runs/{RUN_ID}/out/requirements_review.md` и содержит следующие секции:
+Канонический артефакт — **JSON** `artifacts/{RUN_ID}/requirements_review.json`; схема — `.opencode/schemas/review.schema.json`, проверка — `node scripts/qa-artifacts.mjs validate artifacts/{RUN_ID} --stage qg1`. Markdown-отчёт `reports/requirements_review.md` — производный рендер оркестратора, скилл его не пишет.
+
+| Блок JSON | Обязательное содержание |
+|---|---|
+| `source` | `type` (`confluence`/`raw_text`), `page_id`, `url`, `masked_file` |
+| `scope` | `in_scope[]`, `out_of_scope[]` |
+| `summary` | `goal`, `requirements_total`, `findings_total`, `findings_by_severity{High,Medium,Low}`, `risks_total`, `questions_total` |
+| `requirements[]` | `id`, `title`, `section`, `status` (`OK`/`DEFECT`/`UNKNOWN`/`OUT_OF_SCOPE`), `finding_ids[]` |
+| `findings[]` | `id` (`DEF-NN`), `req_ids[]`, `section`, `category` (`Gap`/`Ambiguity`/`Contradiction`/`Untestable`/`Security`), `severity`, `description`, `impact`, `evidence`, `status` |
+| `risks[]` | `id` (`RISK-…`), `category`, `standard`, `severity`, `description`, `recommendation`, `req_ids[]` |
+| `questions[]` | `id` (`Q-NN`), `audience` (`analyst`/`backend`/`frontend`/`security`), `ref`, `question`, `blocking` |
+| `gate` | `id` = `GATE-QG1`, `status`, `reasons[]` |
+
+Минимальный пример:
+
+```json
+{
+  "run_id": "20261214T120000Z-fixture",
+  "artifact": "ART-REVIEW",
+  "version": 1,
+  "generated_at": "2026-12-14T12:00:00Z",
+  "source": { "type": "confluence", "page_id": "123", "url": null, "title": null, "masked_file": "requirements_masked.md" },
+  "project_context": "MedTech auth platform",
+  "compliance_standards": ["HIPAA"],
+  "scope": { "in_scope": ["REQ-A-01…03"], "out_of_scope": ["UI"] },
+  "summary": {
+    "goal": "Регистрация, вход, аудит",
+    "requirements_total": 3,
+    "findings_total": 1,
+    "findings_by_severity": { "High": 1, "Medium": 0, "Low": 0 },
+    "risks_total": 1,
+    "questions_total": 1
+  },
+  "requirements": [
+    { "id": "REQ-A-02", "title": "Вход", "section": "2", "status": "DEFECT", "finding_ids": ["DEF-01"] }
+  ],
+  "findings": [
+    {
+      "id": "DEF-01",
+      "req_ids": ["REQ-A-02"],
+      "section": "2",
+      "category": "Gap",
+      "severity": "High",
+      "description": "Не указан лимит попыток входа",
+      "impact": "Невозможен детерминированный тест brute-force",
+      "evidence": "«лимит попыток не указан»",
+      "status": "OPEN",
+      "resolution": null
+    }
+  ],
+  "risks": [
+    { "id": "RISK-SEC-01", "category": "Security", "severity": "High", "description": "Перебор пароля", "recommendation": "Порог и окно блокировки", "req_ids": ["REQ-A-02"] }
+  ],
+  "questions": [{ "id": "Q-01", "audience": "analyst", "ref": "REQ-A-02", "question": "Сколько попыток до блокировки?", "blocking": true }],
+  "gate": { "id": "GATE-QG1", "status": "PASSED", "reasons": [] }
+}
+```
+
+Структура человекочитаемого рендера (проверь, что JSON даёт все эти секции):
 
 ```markdown
-# 📋 Отчет по анализу и аудиту требований (Requirements Review Report)
+# Отчет по анализу и аудиту требований (Requirements Review Report)
 
-## 1. Краткая выжимка и Scope задачи
-* **Проект / Модуль:** [Наименование и версия]
-* **Цель системы:** [Краткое резюме функционала в 2-3 предложениях]
-* **Анализируемый объем (In-Scope):** [Перечень исследованных компонентов]
-* **Исключено из анализа (Out-of-Scope):** [Исключения]
+## 1. Краткая выжимка и Scope
+* Цель системы, In-Scope, Out-of-Scope, итоговые счётчики
 
-## 2. Сводная матрица классифицированных проблем и пробелов
-| № | Связанный REQ-ID / Раздел | Тип проблемы | Описание найденного дефекта / пробела | Влияние на разработку и тестирование | Критичность (High / Medium / Low) |
-|---|---|---|---|---|---|
-| 1 | REQ-AUTH-03 | Пробел / Неполнота | Не указано точное число попыток ввода пароля для блокировки | Невозможно написать детерминированный автотест на Brute-force | High |
+## 2. Сводная матрица классифицированных проблем
+| № | DEF-ID | REQ-ID / Раздел | Тип | Описание | Влияние | Критичность | Статус |
 
-## 3. Реестр потенциальных рисков (Безопасность, Архитектура, UX)
-| Risk-ID | Категория риска | Нарушаемый стандарт / Правило | Описание потенциального риска / Уязвимости | Рекомендация по устранению |
-|---|---|---|---|---|
-| RISK-SEC-01 | Security / IDOR | HIPAA / ABAC | Возможность передачи чужого ID пациента при валидном токене врача | Извлекать doctorId строго из JWT |
+## 3. Реестр рисков
+| Risk-ID | Категория | Стандарт | Описание | Рекомендация | Критичность | REQ-ID |
 
-## 4. Сгруппированные вопросы к стейкхолдерам для уточнения
-### 💡 Вопросы к Системному аналитику (Business & Logic)
-1. **[REQ-2FA-02]:** Какой канал доставки OTP является приоритетным, если у пользователя привязаны и Email, и Telegram? Какой TTL (время жизни) кода?
+## 4. Вопросы к стейкхолдерам
+### Аналитик / Backend / Frontend / ИБ
+1. **Q-01 / REQ-A-02:** … [blocking]
 
-### 🛠️ Вопросы к Разработчикам (Technical & API Contracts)
-1. **[Section 3.1]:** Какой унифицированный JSON-формат ошибок (RFC 7807) возвращается при `400 Bad Request`?
+## 5. Реестр требований
+| REQ-ID | Раздел | Требование | Статус | Дефекты |
 
-### 🛡️ Вопросы к Специалисту по ИБ / Комплаенс (Security & Compliance)
-1. **[REQ-2FA-03]:** Должна ли при сбросе 2FA происходить автоматическая инвалидация (Revocation) всех активных Refresh-токенов пользователя?
+## 6. Вывод по GATE-QG1
 ```
 
 ---
 
 ## 6. Completion Criteria (Критерии успешного завершения)
 1. 100% требований из входного документа проанализированы и получили статус проверки.
-2. Сформирован файл `runs/{RUN_ID}/out/requirements_review.md`, удовлетворяющий структуре Output Contract.
+2. Сформирован файл `artifacts/{RUN_ID}/requirements_review.json`, проходящий `schemas/review.schema.json` и `validate --stage qg1`.
 3. Все обнаруженные проблемы имеют критичность (`High`/`Medium`/`Low`) и привязаны к конкретным `REQ-ID`.
 4. Отсутствуют выдуманные факты и несуществующие требования (проверено по правилу Zero-Hallucination).

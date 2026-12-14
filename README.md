@@ -1,24 +1,43 @@
 # QA Agent — MedTech (Confluence → Jira / Qase)
 
-Автономный QA-оркестратор для OpenCode V2: аудит требований из Confluence, декомпозиция в задачи Jira и проектирование тест-кейсов Qase с трассируемостью `REQ-ID → RISK-ID → JIRA-ID → QASE-TC-ID`.
+Мультиагентный QA-оркестратор для OpenCode V2: аудит требований из Confluence, декомпозиция в задачи Jira и проектирование тест-кейсов Qase с трассируемостью `REQ-ID → RISK-ID → JIRA-ID → QASE-TC-ID`.
+
+## Архитектура
+
+Один оркестратор + три специализированных субагента. Каждый субагент работает по своему скиллу, в отдельной дочерней сессии, с чистым контекстом и только со своим артефактом.
+
+| Агент | Режим | Скилл | Пишет |
+|---|---|---|---|
+| `qa-orchestrator` | primary (по умолчанию) | — | `state.json`, `manifest.json`, `publication.json`, `traceability.json`; читает и пишет Confluence/Jira/Qase |
+| `requirement-reviewer` | subagent | `requirement-review` | `requirements_review.json` |
+| `task-designer` | subagent | `task-design` | `jira_tasks.json` |
+| `test-designer` | subagent | `test-design` | `qase_test_suite.json` |
+
+Границы заданы инструкциями и скиллами (`AGENTS.md`, `.opencode/agents/*`, `.opencode/skills/*`): субагенты не пишут во внешние системы, единственная точка внешней записи — оркестратор. В frontmatter субагентов остался минимальный `permissions` — только `read`-deny на `.opencode/.env*` и `.opencode/secrets/*`; правки, `shell`, сабагенты и прочее открыты, потому что проект учебный и жёсткие запреты мешают отладке. Остальные границы держатся на инструкциях и механическом валидаторе `scripts/qa-artifacts.mjs`.
 
 ## Что внутри
 
 | Путь | Назначение |
 |---|---|
-| `.opencode/AGENTS.md` | Спецификация поведения агента (роль, scope, workflow, Quality Gates, правила публикации) |
-| `.opencode/skills/requirement-review/` | Аудит требований → `requirements_review.md` |
-| `.opencode/skills/task-design/` | Декомпозиция в задачи Jira → `jira_tasks.json` |
-| `.opencode/skills/test-design/` | Тест-дизайн Qase → `qase_test_suite.json` |
-| `.opencode/plugins/confluence.ts` | MCP-инструмент `confluence_get_page` (Confluence REST API v2) |
-| `.opencode/opencode.json` | MCP-серверы `jira` (remote) и `qase` (local) |
-| `.opencode/.env.example` | Шаблон секретов |
-| `runs/{RUN_ID}/` | Изолированные результаты запуска: `out/` и `scratch/` |
+| `.opencode/AGENTS.md` | Общий контракт для всех агентов: домен, пути, артефакты, инварианты `POL-*`, Gates, эскалация |
+| `.opencode/agents/qa-orchestrator.md` | Workflow, делегирование, Self-Refine, HITL-публикация, финализация |
+| `.opencode/agents/requirement-reviewer.md` | Аудит требований: дефекты, риски, вопросы |
+| `.opencode/agents/task-designer.md` | Декомпозиция в Epic/Task, Functional BDD + Technical AC |
+| `.opencode/agents/test-designer.md` | Тест-модель Qase: позитивные, негативные, граничные сценарии |
+| `.opencode/skills/*/SKILL.md` | Методики этапов и Output Contract |
+| `.opencode/schemas/*.schema.json` | JSON-схемы всех артефактов |
+| `.opencode/references/artifacts.md` | Контракты и примеры артефактов |
+| `.opencode/references/integrations.md` | Адаптеры, идемпотентность, HITL, секреты |
+| `.opencode/references/failure-escalation.md` | Классы сбоев, partial failures, payload эскалации |
+| `.opencode/plugins/confluence.ts` | MCP-инструмент `confluence_get_page` |
+| `.opencode/opencode.json` | `default_agent`, MCP-серверы `jira` (remote) и `qase` (local) |
+| `scripts/qa-artifacts.mjs` | `init` / `validate` / `render` артефактов запуска |
+| `artifacts/{RUN_ID}/` | Результаты запуска: JSON-артефакты + `reports/*.md` |
 
 ## Требования
 
 - OpenCode V2
-- Node.js 20+ (для плагина и `npx @qase/mcp-server`)
+- Node.js 20+ (для плагина, скриптов и `npx @qase/mcp-server`)
 - Доступ к Confluence, Jira и Qase
 
 ## Установка
@@ -49,32 +68,59 @@
 5. Проверить типы:
 
    ```sh
-   npm run typecheck
+   npm run check
    ```
 
 ## Запуск
 
-Попросите агента выполнить пайплайн по странице Confluence, например:
+Агент по умолчанию — `qa-orchestrator`. Запрос человеку достаточно указать источник и проекты:
 
 ```text
 Проанализируй требования по странице Confluence <URL/pageId> и выполни полный цикл:
-requirement-review → task-design + test-design → summary.
+аудит → задачи Jira → тест-кейсы Qase. Jira: KAN, Qase: MT.
 ```
 
-Публикация в Jira/Qase выполняется только после Quality Gate 2 и явного подтверждения человека (`AGENTS.md` §7.2). Артефакты пишутся в `runs/{RUN_ID}/out`:
+Публикация в Jira/Qase выполняется только после `GATE-QG2` и явного подтверждения человека (`AGENTS.md` §6, `POL-HITL`).
 
-- `requirements_review.md`
-- `jira_tasks.json`
-- `qase_test_suite.json`
-- `agent_summary.md` (включая матрицу трассируемости)
+## Артефакты запуска
+
+```text
+artifacts/{RUN_ID}/
+├── manifest.json               # итог: gates, счётчики, покрытие, вопросы, эскалации
+├── state.json                  # состояние и делегирования субагентов
+├── requirements_masked.md      # замаскированный вход
+├── requirements_review.json    # аудит требований
+├── jira_tasks.json             # пакет задач
+├── qase_test_suite.json        # тест-модель
+├── traceability.json           # матрица REQ → RISK → Jira → Qase
+├── publication.json            # approvals + per-item статусы публикации
+├── reports/                    # Markdown-рендеры для людей
+│   ├── requirements_review.md
+│   ├── traceability.md
+│   └── agent_summary.md
+├── attempts/                   # версии артефактов при Self-Refine (не коммитятся)
+└── raw_failed/                 # сырой вывод после 2 неудачных попыток (не коммитятся)
+```
+
+JSON — канонический формат: он валидируется по схеме и используется следующими этапами. Markdown в `reports/` — производный рендер из JSON (вручную не правится).
+
+```sh
+node scripts/qa-artifacts.mjs init artifacts/{RUN_ID} --run-id {RUN_ID} --page-id <id> --jira-project <KEY> --qase-project <CODE>
+node scripts/qa-artifacts.mjs validate artifacts/{RUN_ID} --stage qg2
+node scripts/qa-artifacts.mjs render artifacts/{RUN_ID}
+```
+
+`validate` сначала проверяет сам набор схем в `.opencode/schemas/` (отсутствующая или битая схема — код выхода 2, а не пропуск проверки), затем валидирует артефакты: уникальность `local_id`, разрешимость `parent_local_id`, покрытие `REQ-ID`, наличие негативных тестов на `High`-риски, согласованность счётчиков, per-item статусы публикации и маскирование. Код выхода 1 — гейт не пройден.
+
+Результаты предыдущей одноагентной версии лежат в `runs/` и остаются нетронутыми (путь исключён из git).
 
 ## Ключи проектов
 
-`MED` / `MEDTECH` / `KAN` / `MT` в примерах — только иллюстрации. Фактические `project_key` и `project_code` передаются на входе и проверяются на доступность (`jira.listJiraProjects`, `qase_list {entity: "project"}`).
+`MED` / `MEDTECH` / `KAN` / `MT` в примерах — только иллюстрации. Фактические `project_key` и `project_code` передаются на входе и проверяются на доступность (`listJiraProjects`, `qase_list {entity: "project"}`).
 
 ## Безопасность
 
-- `.env`, `.opencode/secrets/` и `runs/` исключены из git корневым `.gitignore`.
-- В репозитории нет реальных токенов; в артефактах PII/PHI маскируются (`***`).
+- `.env`, `.opencode/secrets/`, `runs/`, `artifacts/*/attempts/`, `artifacts/*/raw_failed/` исключены из git.
+- В репозитории нет реальных токенов; PII/PHI в артефактах маскируются (`***`), валидатор блокирует незамаскированные значения.
 - Перед публикацией репозитория проверьте `git status` и историю на случай ранее закоммиченных секретов.
 - При подозрении на утечку отзовите токен Confluence/Qase и выпустите новый.

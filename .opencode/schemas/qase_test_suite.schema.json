@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "qase_test_suite.schema.json",
+  "title": "ART-QASE — тест-модель Qase",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "artifact",
+    "version",
+    "generated_at",
+    "project_code",
+    "totals",
+    "suites",
+    "coverage",
+    "self_verification"
+  ],
+  "properties": {
+    "run_id": { "type": "string", "pattern": "^[0-9]{8}T[0-9]{6}Z-[a-z0-9-]+$" },
+    "artifact": { "const": "ART-QASE" },
+    "version": { "type": "integer", "minimum": 1 },
+    "generated_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T" },
+    "project_code": { "type": "string", "minLength": 1 },
+    "suite_target_id": { "type": ["integer", "null"] },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["suites", "cases", "by_type", "by_severity"],
+      "properties": {
+        "suites": { "type": "integer", "minimum": 0 },
+        "cases": { "type": "integer", "minimum": 0 },
+        "by_type": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["positive", "negative", "boundary"],
+          "properties": {
+            "positive": { "type": "integer", "minimum": 0 },
+            "negative": { "type": "integer", "minimum": 0 },
+            "boundary": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "by_severity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["critical", "high", "medium", "low"],
+          "properties": {
+            "critical": { "type": "integer", "minimum": 0 },
+            "high": { "type": "integer", "minimum": 0 },
+            "medium": { "type": "integer", "minimum": 0 },
+            "low": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "suites": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["local_id", "qase_suite_id", "title", "cases"],
+        "properties": {
+          "local_id": { "type": "string", "pattern": "^SUITE-[A-Z0-9-]+$" },
+          "qase_suite_id": { "type": ["integer", "null"] },
+          "title": { "type": "string", "minLength": 3 },
+          "description": { "type": "string" },
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "local_id",
+                "qase_case_id",
+                "title",
+                "req_ids",
+                "severity",
+                "type",
+                "preconditions",
+                "steps"
+              ],
+              "properties": {
+                "local_id": { "type": "string", "pattern": "^TC-[A-Z0-9-]+$" },
+                "qase_case_id": { "type": ["integer", "null"] },
+                "title": { "type": "string", "minLength": 5 },
+                "req_ids": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+                "risk_ids": { "type": "array", "items": { "type": "string" } },
+                "severity": { "enum": ["critical", "high", "medium", "low"] },
+                "priority": { "enum": ["high", "medium", "low"] },
+                "type": { "enum": ["positive", "negative", "boundary"] },
+                "automation": { "enum": ["automated", "manual"] },
+                "preconditions": { "type": "string", "minLength": 1 },
+                "postconditions": { "type": "string" },
+                "steps": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["position", "action", "expected_result"],
+                    "properties": {
+                      "position": { "type": "integer", "minimum": 1 },
+                      "action": { "type": "string", "minLength": 3 },
+                      "input_data": { "type": "string" },
+                      "expected_result": { "type": "string", "minLength": 3 }
+                    }
+                  }
+                },
+                "tags": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requirements_total", "covered", "positive_coverage"],
+      "properties": {
+        "requirements_total": { "type": "integer", "minimum": 0 },
+        "covered": { "type": "integer", "minimum": 0 },
+        "positive_coverage": { "type": "integer", "minimum": 0 },
+        "uncovered": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["req_id", "reason"],
+            "properties": {
+              "req_id": { "type": "string" },
+              "reason": { "type": "string", "minLength": 3 }
+            }
+          }
+        },
+        "high_risks_covered": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "self_verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["duplicates_checked", "masking_checked", "schema_checked", "atomic_negative_checked"],
+      "properties": {
+        "duplicates_checked": { "type": "boolean" },
+        "masking_checked": { "type": "boolean" },
+        "schema_checked": { "type": "boolean" },
+        "atomic_negative_checked": { "type": "boolean" },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

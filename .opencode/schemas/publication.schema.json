@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "publication.schema.json",
+  "title": "ART-PUB — approvals и per-item mapping публикации",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["run_id", "artifact", "updated_at", "jira", "qase"],
+  "properties": {
+    "run_id": { "type": "string", "pattern": "^[0-9]{8}T[0-9]{6}Z-[a-z0-9-]+$" },
+    "artifact": { "const": "ART-PUB" },
+    "updated_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T" },
+    "approvals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jira": { "$ref": "#/$defs/approval" },
+        "qase": { "$ref": "#/$defs/approval" }
+      }
+    },
+    "jira": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/entry" }
+    },
+    "qase": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approved_by", "approved_at", "approved_scope", "mode"],
+      "properties": {
+        "approved_by": { "type": "string", "minLength": 1 },
+        "approved_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T" },
+        "approved_scope": { "enum": ["unblocked_only", "all", "selected"] },
+        "mode": { "enum": ["create", "dry_run"] },
+        "items": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["external_id", "type", "status", "timestamp"],
+      "properties": {
+        "external_id": { "type": ["string", "integer", "null"] },
+        "type": { "type": "string", "minLength": 1 },
+        "status": {
+          "enum": [
+            "CREATED",
+            "SKIPPED_DUPLICATE",
+            "DEFERRED_BLOCKED",
+            "FAILED_RETRYABLE",
+            "FAILED_PERMANENT",
+            "UNKNOWN"
+          ]
+        },
+        "timestamp": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T" },
+        "suite_local_id": { "type": ["string", "null"] },
+        "req_ids": { "type": "array", "items": { "type": "string" } },
+        "risk_ids": { "type": "array", "items": { "type": "string" } },
+        "error": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

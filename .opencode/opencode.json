@@ -1,5 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "default_agent": "qa-orchestrator",
   "instructions": [".opencode/AGENTS.md"],
   "mcp": {
     "servers": {

@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "manifest.schema.json",
+  "title": "ART-MANIFEST — машиночитаемый итог запуска",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "artifact",
+    "version",
+    "created_at",
+    "updated_at",
+    "source",
+    "project",
+    "artifacts",
+    "gates",
+    "counts",
+    "coverage",
+    "open_questions",
+    "escalations",
+    "outcome",
+    "outcome_reason"
+  ],
+  "properties": {
+    "run_id": { "type": "string", "pattern": "^[0-9]{8}T[0-9]{6}Z-[a-z0-9-]+$" },
+    "artifact": { "const": "ART-MANIFEST" },
+    "version": { "type": "integer", "minimum": 1 },
+    "created_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T" },
+    "updated_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "masked_file"],
+      "properties": {
+        "type": { "enum": ["confluence", "raw_text"] },
+        "page_id": { "type": ["string", "null"] },
+        "url": { "type": ["string", "null"] },
+        "masked_file": { "type": "string", "minLength": 1 },
+        "masked_at": { "type": "string" }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jira_project_key": { "type": ["string", "null"] },
+        "qase_project_code": { "type": ["string", "null"] },
+        "qase_suite_id": { "type": ["integer", "null"] }
+      }
+    },
+    "inputs": { "type": "object", "additionalProperties": true },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "path", "producer", "status"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1 },
+          "producer": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["OK", "MISSING", "INVALID", "SUPERSEDED"] }
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["qg1", "qg2", "jira", "qase", "final"],
+      "properties": {
+        "qg1": { "enum": ["PENDING", "PASSED", "FAILED", "ESCALATED"] },
+        "qg2": { "enum": ["PENDING", "PASSED", "FAILED", "ESCALATED"] },
+        "jira": { "enum": ["NOT_STARTED", "PENDING", "PASSED", "PARTIAL", "FAILED"] },
+        "qase": { "enum": ["NOT_STARTED", "PENDING", "PASSED", "PARTIAL", "FAILED"] },
+        "final": { "enum": ["PENDING", "PASSED", "PARTIAL", "FAILED", "BLOCKED"] }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requirements", "findings", "high_findings", "risks", "epics", "tasks", "suites", "cases"],
+      "properties": {
+        "requirements": { "type": "integer", "minimum": 0 },
+        "findings": { "type": "integer", "minimum": 0 },
+        "high_findings": { "type": "integer", "minimum": 0 },
+        "risks": { "type": "integer", "minimum": 0 },
+        "questions": { "type": "integer", "minimum": 0 },
+        "epics": { "type": "integer", "minimum": 0 },
+        "tasks": { "type": "integer", "minimum": 0 },
+        "blocked_tasks": { "type": "integer", "minimum": 0 },
+        "suites": { "type": "integer", "minimum": 0 },
+        "cases": { "type": "integer", "minimum": 0 },
+        "positive_cases": { "type": "integer", "minimum": 0 },
+        "negative_cases": { "type": "integer", "minimum": 0 },
+        "published_jira": { "type": "integer", "minimum": 0 },
+        "published_qase": { "type": "integer", "minimum": 0 },
+        "deferred_jira": { "type": "integer", "minimum": 0 },
+        "deferred_qase": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requirements_total", "jira_covered", "qase_positive_covered", "covered", "partial", "blocked"],
+      "properties": {
+        "requirements_total": { "type": "integer", "minimum": 0 },
+        "jira_covered": { "type": "integer", "minimum": 0 },
+        "qase_positive_covered": { "type": "integer", "minimum": 0 },
+        "covered": { "type": "integer", "minimum": 0 },
+        "partial": { "type": "integer", "minimum": 0 },
+        "blocked": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "audience", "question", "blocking"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "audience": { "enum": ["analyst", "backend", "frontend", "security", "human"] },
+          "ref": { "type": ["string", "null"] },
+          "question": { "type": "string", "minLength": 1 },
+          "blocking": { "type": "boolean" }
+        }
+      }
+    },
+    "escalations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step", "problem", "impact", "need"],
+        "properties": {
+          "step": { "type": "string", "minLength": 1 },
+          "problem": { "type": "string", "minLength": 1 },
+          "impact": { "type": "string", "minLength": 1 },
+          "need": { "type": "string", "minLength": 1 },
+          "done_so_far": { "type": "string" }
+        }
+      }
+    },
+    "outcome": { "enum": ["NOT_SET", "SUCCESS", "PARTIAL", "FAILED", "REQUIRES_HUMAN_DECISION"] },
+    "outcome_reason": { "type": "string", "minLength": 1 }
+  }
+}

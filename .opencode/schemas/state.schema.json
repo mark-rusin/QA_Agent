@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "state.schema.json",
+  "title": "ART-STATE — состояние запуска",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "current_step",
+    "status",
+    "outcome",
+    "quality_gate_1",
+    "quality_gate_2",
+    "publication_gate_jira",
+    "publication_gate_qase",
+    "final_gate",
+    "self_refine_attempts",
+    "open_questions",
+    "artifacts_created",
+    "last_updated"
+  ],
+  "properties": {
+    "run_id": { "type": "string", "pattern": "^[0-9]{8}T[0-9]{6}Z-[a-z0-9-]+$" },
+    "current_step": {
+      "enum": [
+        "STEP_0_MASKING",
+        "STEP_1_REQUIREMENT_REVIEW",
+        "STEP_2A_TASK_DESIGN",
+        "STEP_2B_TEST_DESIGN",
+        "STEP_3_SUMMARY",
+        "STEP_4_PUBLICATION",
+        "STEP_5_FINALIZE"
+      ]
+    },
+    "status": {
+      "enum": [
+        "NOT_STARTED",
+        "IN_PROGRESS",
+        "QUALITY_GATE_CHECK",
+        "WAITING_FOR_HUMAN",
+        "DONE",
+        "FAILED",
+        "PARTIAL"
+      ]
+    },
+    "outcome": { "enum": ["NOT_SET", "SUCCESS", "PARTIAL", "FAILED", "REQUIRES_HUMAN_DECISION"] },
+    "quality_gate_1": { "enum": ["PENDING", "PASSED", "FAILED", "ESCALATED"] },
+    "quality_gate_2": { "enum": ["PENDING", "PASSED", "FAILED", "ESCALATED"] },
+    "publication_gate_jira": { "enum": ["NOT_STARTED", "PENDING", "PASSED", "PARTIAL", "FAILED"] },
+    "publication_gate_qase": { "enum": ["NOT_STARTED", "PENDING", "PASSED", "PARTIAL", "FAILED"] },
+    "final_gate": { "enum": ["PENDING", "PASSED", "PARTIAL", "FAILED", "BLOCKED"] },
+    "self_refine_attempts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["jira_tasks", "qase_test_suite"],
+      "properties": {
+        "jira_tasks": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "qase_test_suite": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "requirements_review": { "type": "integer", "minimum": 0, "maximum": 2 }
+      }
+    },
+    "open_questions": { "type": "integer", "minimum": 0 },
+    "artifacts_created": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "delegations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["agent", "step", "status"],
+        "properties": {
+          "agent": { "enum": ["requirement-reviewer", "task-designer", "test-designer"] },
+          "step": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["RUNNING", "DONE", "BLOCKED", "FAILED"] },
+          "session_id": { "type": ["string", "null"] },
+          "started_at": { "type": ["string", "null"] },
+          "finished_at": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "publication": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "mode": { "type": "string" },
+        "jira": { "type": "object", "additionalProperties": true },
+        "qase": { "type": "object", "additionalProperties": true },
+        "deferred": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "last_updated": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}" }
+  }
+}
