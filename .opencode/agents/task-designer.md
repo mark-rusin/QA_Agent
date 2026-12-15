@@ -26,6 +26,7 @@ permissions:
 
 * `artifacts/{RUN_ID}/requirements_review.json` — реестр требований, дефекты, риски (источник истины по блокировкам).
 * `artifacts/{RUN_ID}/requirements_masked.md` — исходный текст для контрактов и терминологии.
+* `artifacts/{RUN_ID}/spec_facts.json` — извлечённые факты (коды ответов, лимиты, форматы) для `technical_ac`; значения берутся отсюда, а не из инструкции.
 * `jira_config { project_key, epic_link_field? }`, `run_id`.
 
 Читай реестр, а не только отчёт: `requirements[].status`, `findings[].severity/req_ids`, `risks[].id`.
@@ -37,13 +38,13 @@ permissions:
 3. **Dual AC** на каждую задачу:
    * `functional_ac` — Gherkin: минимум один сценарий `Given` / `When` / `Then`; для требования с негативным поведением — отдельный негативный сценарий.
    * `technical_ac` — контракт: endpoint, scopes, DTO/headers, точные HTTP-коды; только то, что есть в спецификации.
-4. **Traceability** — `req_ids` и `risk_ids` у каждой задачи; `labels` — `run:<RUN_ID>`, `local:<local_id>`, `req:<REQ-ID>` (маркеры нужны для дедупликации при публикации).
-5. **Blocking** — если `requirements_review` содержит `High`-дефект по `REQ-ID`, задача получает `is_blocked: true` и `blocking_reason` с `DEF-ID`. Задача остаётся в артефакте: её не удаляют и не «переписывают под дефект».
+4. **Traceability** — `req_ids` и `risk_ids` у каждой задачи; `spec_key` (`AGENTS.md` §7.1 — `REQ-ID`, плюс `#<slug>` при нескольких задачах на одно требование); `labels` — `run:<RUN_ID>`, `local:<local_id>`, `spec:<spec_key>`, `req:<REQ-ID>` (маркеры нужны для дедупликации при публикации: внутри запуска — `run:`, между запусками — `spec:`).
+5. **Blocking** — если `requirements_review` содержит `High`-дефект по `REQ-ID`, задача получает `locally_blocked: true`, `is_blocked: true` и `blocking_reason` с `DEF-ID`. Задача остаётся в артефакте: её не удаляют и не «переписывают под дефект». Основание блокировки — **только** `requirements_review.json`, а не `qase_test_suite.json`: `test-designer` работает параллельно и его артефакта при генерации нет (`AGENTS.md` §8.1).
 6. **Coverage** — закрой 100% `REQ-ID` из реестра. Исключение возможно только для `OUT_OF_SCOPE` и обязано попасть в `coverage.excluded` с причиной. Локальная блокировка (High-дефект) задачу не отменяет: она остаётся в `issues[]` с `is_blocked: true`, а `coverage.excluded` для такого `REQ-ID` запрещён.
 
 ## 4. Правила качества
 
-* **Никаких выдуманных сущностей:** нет Epic/Task без `REQ-ID`. Нет эндпоинтов, ролей, полей, кодов, которых нет в спецификации.
+* **Никаких выдуманных сущностей:** нет Epic/Task без `REQ-ID`. Нет эндпоинтов, ролей, полей, кодов, которых нет в спецификации. Коды в `technical_ac.status_codes` — из `spec_facts.json` (`category: http_status`, `state: FOUND`); нет факта — не указывай код.
 * **Нет размытых AC:** «работает корректно», «ошибка обрабатывается» — не критерий. Только наблюдаемый результат.
 * **Не решай открытые вопросы:** `UNKNOWN` переносится как есть; если пробел мешает декомпозиции — `is_blocked: true` и вопрос в `blockers`, а не придуманное поведение.
 * **Консистентность ID:** `EPIC-NN`, `TASK-NN`, нумерация без дыр, `parent_local_id` только на существующий Epic.

@@ -46,6 +46,7 @@
       "properties": {
         "external_id": { "type": ["string", "integer", "null"] },
         "type": { "type": "string", "minLength": 1 },
+        "spec_key": { "type": ["string", "null"] },
         "status": {
           "enum": [
             "CREATED",

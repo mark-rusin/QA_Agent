@@ -55,7 +55,9 @@
         "published_jira": { "type": "integer", "minimum": 0 },
         "published_qase": { "type": "integer", "minimum": 0 },
         "deferred_jira": { "type": "integer", "minimum": 0 },
-        "deferred_qase": { "type": "integer", "minimum": 0 }
+        "deferred_qase": { "type": "integer", "minimum": 0 },
+        "requires_human_decision": { "type": "boolean" },
+        "all_in_scope_blocked": { "type": "boolean" }
       }
     }
   }

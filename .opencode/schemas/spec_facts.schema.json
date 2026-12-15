@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spec_facts.schema.json",
+  "title": "ART-SPEC — извлечённые факты спецификации (значения, коды, лимиты)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["run_id", "artifact", "version", "generated_at", "source", "facts"],
+  "properties": {
+    "run_id": { "type": "string", "pattern": "^[0-9]{8}T[0-9]{6}Z-[a-z0-9-]+$" },
+    "artifact": { "const": "ART-SPEC" },
+    "version": { "type": "integer", "minimum": 1 },
+    "generated_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["masked_file"],
+      "properties": {
+        "masked_file": { "type": "string", "minLength": 1 },
+        "page_id": { "type": ["string", "null"] },
+        "extracted_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T" }
+      }
+    },
+    "facts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "category", "fact", "state", "values", "source"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^FACT-[A-Z0-9-]+$" },
+          "category": {
+            "enum": [
+              "password_policy",
+              "email_format",
+              "phone_format",
+              "attempt_limit",
+              "token_ttl",
+              "otp_policy",
+              "http_status",
+              "role_matrix",
+              "pagination",
+              "rate_limit",
+              "retention",
+              "other"
+            ]
+          },
+          "fact": { "type": "string", "minLength": 3 },
+          "state": { "enum": ["FOUND", "NOT_SPECIFIED", "CONTRADICTION"] },
+          "values": { "type": ["object", "null"] },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["section", "quote"],
+            "properties": {
+              "section": { "type": "string", "minLength": 1 },
+              "quote": { "type": ["string", "null"], "maxLength": 200 }
+            }
+          },
+          "question_ids": { "type": "array", "items": { "type": "string", "pattern": "^Q-[0-9]+$" } },
+          "req_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "missing_facts": { "type": "array", "items": { "type": "string" } },
+    "notes": { "type": ["string", "null"] }
+  }
+}

@@ -89,6 +89,20 @@
                 "priority": { "enum": ["high", "medium", "low"] },
                 "type": { "enum": ["positive", "negative", "boundary"] },
                 "automation": { "enum": ["automated", "manual"] },
+                "spec_key": { "type": "string", "minLength": 3 },
+                "spec_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["fact_id"],
+                    "properties": {
+                      "fact_id": { "type": "string", "pattern": "^FACT-[A-Z0-9-]+$" },
+                      "value": { "type": "string" }
+                    }
+                  }
+                },
+                "blocked_by": { "type": ["string", "null"] },
                 "preconditions": { "type": "string", "minLength": 1 },
                 "postconditions": { "type": "string" },
                 "steps": {
@@ -126,25 +140,29 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["req_id", "reason"],
+            "required": ["req_id", "reason", "def_id"],
             "properties": {
               "req_id": { "type": "string" },
-              "reason": { "type": "string", "minLength": 3 }
+              "reason": { "type": "string", "minLength": 3 },
+              "def_id": { "type": "string", "pattern": "^DEF-[0-9]+$" },
+              "locally_blocked": { "type": "boolean" }
             }
           }
         },
-        "high_risks_covered": { "type": "array", "items": { "type": "string" } }
+        "high_risks_covered": { "type": "array", "items": { "type": "string" } },
+        "locally_blocked": { "type": "boolean" }
       }
     },
     "self_verification": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["duplicates_checked", "masking_checked", "schema_checked", "atomic_negative_checked"],
+      "required": ["duplicates_checked", "masking_checked", "schema_checked", "atomic_negative_checked", "spec_facts_checked"],
       "properties": {
         "duplicates_checked": { "type": "boolean" },
         "masking_checked": { "type": "boolean" },
         "schema_checked": { "type": "boolean" },
         "atomic_negative_checked": { "type": "boolean" },
+        "spec_facts_checked": { "type": "boolean" },
         "notes": { "type": "string" }
       }
     }

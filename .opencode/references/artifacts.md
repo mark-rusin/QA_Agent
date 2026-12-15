@@ -12,6 +12,7 @@
 |---|---|---|---|---|
 | `ART-STATE` | `state.json` | qa-orchestrator | resume, гейты | схема + enum |
 | `ART-MASKED` | `requirements_masked.md` | qa-orchestrator | все дизайн-этапы | скан `POL-MASK` |
+| `ART-SPEC` | `spec_facts.json` | qa-orchestrator | task-designer, test-designer | схема + `spec_refs` в Qase |
 | `ART-REVIEW` | `requirements_review.json` | requirement-reviewer | task-designer, test-designer | `GATE-QG1` + схема |
 | `ART-JIRA` | `jira_tasks.json` | task-designer | публикация Jira | `GATE-QG2`/`GATE-JIRA` + схема |
 | `ART-QASE` | `qase_test_suite.json` | test-designer | публикация Qase | `GATE-QG2`/`GATE-QASE` + схема |
@@ -106,23 +107,26 @@
     "qase": { "approved_by": "user@example.com", "approved_at": "2026-12-14T12:28:00Z", "approved_scope": "all", "mode": "create" }
   },
   "jira": {
-    "TASK-01": { "external_id": "TEST-11", "type": "Task", "req_ids": ["REQ-A-01"], "status": "CREATED", "timestamp": "2026-12-14T12:31:00Z" },
-    "TASK-02": { "external_id": null, "type": "Task", "req_ids": ["REQ-A-02"], "status": "DEFERRED_BLOCKED", "timestamp": "2026-12-14T12:31:00Z", "error": "blocked by DEF-01 (High)" }
+    "TASK-01": { "external_id": "TEST-11", "type": "Task", "spec_key": "REQ-A-01#login-endpoint", "req_ids": ["REQ-A-01"], "status": "CREATED", "timestamp": "2026-12-14T12:31:00Z" },
+    "TASK-02": { "external_id": null, "type": "Task", "spec_key": "REQ-A-02#registration", "req_ids": ["REQ-A-02"], "status": "DEFERRED_BLOCKED", "timestamp": "2026-12-14T12:31:00Z", "error": "blocked by DEF-01 (High)" }
   },
   "qase": {
-    "SUITE-A": { "external_id": 7, "type": "suite", "status": "CREATED", "timestamp": "2026-12-14T12:32:00Z" },
-    "TC-A-01": { "external_id": 1, "type": "case", "suite_local_id": "SUITE-A", "req_ids": ["REQ-A-01"], "risk_ids": [], "status": "CREATED", "timestamp": "2026-12-14T12:32:10Z" }
+    "SUITE-A": { "external_id": 7, "type": "suite", "spec_key": "SUITE#registration", "status": "CREATED", "timestamp": "2026-12-14T12:32:00Z" },
+    "TC-A-01": { "external_id": null, "type": "case", "spec_key": "REQ-A-01#positive#3f2a91c0", "suite_local_id": "SUITE-A", "req_ids": ["REQ-A-01"], "risk_ids": [], "status": "SKIPPED_DUPLICATE", "timestamp": "2026-12-14T12:32:10Z", "error": "spec_key already exists: external_id 12 (run 20260501T090000Z-medtech-auth)" }
   }
 }
 ```
 
 Per-item статусы (`references/failure-escalation.md` §2): `CREATED`, `SKIPPED_DUPLICATE`, `DEFERRED_BLOCKED`, `FAILED_RETRYABLE`, `FAILED_PERMANENT`, `UNKNOWN`.
 
+`spec_key` — обязательное поле каждой записи (`AGENTS.md` §7.1): бизнес-ключ, по которому выполняется дедупликация при повторном запуске. Для `SKIPPED_DUPLICATE` в `error` указывается, по какому именно ключу найдено совпадение (`spec_key already exists` / `run marker already exists`).
+
 Инварианты:
 * `CREATED` без `external_id` — ложный успех (`POL-NO-FAKE`), валидатор блокирует.
 * Любой не-`CREATED` статус требует `error` с причиной.
 * Плоская карта `{"TASK-01": "TEST-11"}` **недопустима**: без `status`/`timestamp`/`req_ids` невозможен resume и `GATE-JIRA`/`GATE-QASE`.
 * `approvals` пишутся **до** первой записи; approval не разрешает `update`/`delete` (`POL-READONLY-EXT`).
+* `spec_key` обязателен: без него повторный запуск не сможет отличить «новую сущность» от «уже созданной в прошлом прогоне» и создаст дубликат.
 
 ## 6. `traceability.json` (`ART-TRACE`)
 
@@ -164,11 +168,21 @@ Per-item статусы (`references/failure-escalation.md` §2): `CREATED`, `SK
 * Текст требований не редактируется по существу — только маскируется. Пересоздаётся только в новом `run_id`.
 * Сканер `validate` исключает из проверки `POL-MASK` блок под заголовком, содержащим «журнал маскирования» (до следующего заголовка того же уровня). Это осознанное исключение для самого журнала: реальные значения там не хранятся, но синтетические примеры и названия категорий раньше давали ложные срабатывания. Строки вне журнала проверяются полностью, включая E.164-телефоны любого кода страны.
 
+## 7.1. `spec_facts.json` (`ART-SPEC`)
+
+Извлечённые из `requirements_masked.md` проверяемые факты: длины, коды, лимиты, TTL — с цитатой и состоянием `FOUND` / `NOT_SPECIFIED` / `CONTRADICTION`. Полная процедура — `.opencode/references/spec-facts.md`; схема — `spec_facts.schema.json`.
+
+* Producer — qa-orchestrator (фаза маскирования), consumer — `task-designer` и `test-designer`.
+* Назначение — устранить вторую истину: конкретные значения не живут в инструкциях агентов, только в спецификации.
+* Каждая граница и ожидаемый код в `qase_test_suite.json` ссылаются на `FACT-*` через `spec_refs[]`; валидатор проверяет, что `fact_id` существует, его `state` = `FOUND`, а кейс не использует значение из `NOT_SPECIFIED` факта.
+* Пустого файла «для галочки» не бывает: если спецификация не описывает ни одной границы/кода — файл содержит `facts` с `state: NOT_SPECIFIED`, и это видно в отчёте.
+
 ## 8. `reports/` (производные документы)
 
 | Файл | Источник | Обязательные блоки |
 |---|---|---|
 | `reports/requirements_review.md` | `requirements_review.json` | scope, матрица дефектов, реестр рисков, вопросы по адресатам, реестр требований, вывод `GATE-QG1` |
+| `reports/spec_facts.md` | `spec_facts.json` | таблица фактов: ID, категория, состояние, значения, цитата, Q-ID |
 | `reports/traceability.md` | `traceability.json` | матрица `REQ → RISK → Jira → Qase`, итоги покрытия |
 | `reports/agent_summary.md` | `manifest.json` | outcome, gates, счётчики, покрытие, созданные/отложенные операции, открытые вопросы, эскалации, список артефактов |
 
@@ -191,6 +205,7 @@ Per-item статусы (`references/failure-escalation.md` §2): `CREATED`, `SK
 | `traceability.schema.json` | `traceability.json` |
 | `publication.schema.json` | `publication.json` |
 | `manifest.schema.json` | `manifest.json` |
+| `spec_facts.schema.json` | `spec_facts.json` |
 
 Схемы — часть контракта (`POL-CONTRACT`), а не опциональное дополнение: `validate` первым делом проверяет, что каждая схема присутствует и читается как JSON, и только затем валидирует артефакты. Отсутствующая или повреждённая схема — остановка с кодом 2 и сообщением, какая схема недоступна (пропуска проверки не бывает); число загруженных схем печатается в отчёте (`schemas.loaded`). Сами схемы меняются только решением человека (`POL-NO-CONTRACT-MUT`).
 

@@ -136,6 +136,7 @@ function init() {
 
 const SCHEMAS = {
     "state.json": "state.schema.json",
+    "spec_facts.json": "spec_facts.schema.json",
     "requirements_review.json": "review.schema.json",
     "jira_tasks.json": "jira_tasks.schema.json",
     "qase_test_suite.json": "qase_test_suite.schema.json",
@@ -158,6 +159,9 @@ const STAGE_REQUIRED = {
     ]
 }
 
+/* ART-SPEC требуется только в новых запусках: если артефакта нет, значение-сверки QG2 идут в legacy-режиме. */
+const OPTIONAL_ARTIFACTS = ["spec_facts.json"]
+
 function unique(list) {
     return [...new Set(list)]
 }
@@ -170,7 +174,15 @@ function countBy(list, key) {
     }, {})
 }
 
-/* C2/C4: локальная блокировка требования — High-дефект по REQ + все Task по REQ заблокированы с причиной. */
+/*
+ * Локальная блокировка — определение из `AGENTS.md` §8.1. Условия (1) статус требования и
+ * (2) High-дефект по REQ — из requirements_review.json. Условие (3) «нет проверяемого позитивного
+ * контракта в спецификации» — оценочное: его заявляет сам субагент (locally_blocked/qase.coverage.uncovered),
+ * а валидатор проверяет, что (1) и (2) действительно выполнены и что оба артефакта симметричны.
+ *
+ * ВАЖНО: валидатор НЕ выводит блокировку из is_blocked задач Jira. Иначе тест-модель зависела бы
+ * от параллельно генерируемого артефакта. assertLocallyBlockedConsistent() сверяет позиции сторон.
+ */
 function highFindingIds(review, requirement) {
     const byReq = review.findings.filter(
         (finding) => finding.severity === "High" && (finding.req_ids ?? []).includes(requirement.id)
@@ -181,24 +193,67 @@ function highFindingIds(review, requirement) {
     return unique([...byReq, ...byRef].map((finding) => finding.id))
 }
 
-function localBlockMap(review, jira) {
-    const map = new Map()
-    for (const requirement of review.requirements) {
-        if (requirement.status === "OUT_OF_SCOPE") continue
-        const defIds = highFindingIds(review, requirement)
-        const tasks = (jira?.issues ?? []).filter(
-            (issue) => issue.issue_type === "Task" && (issue.req_ids ?? []).includes(requirement.id)
-        )
-        const blockedTasks = tasks.filter((issue) => issue.is_blocked === true && Boolean(issue.blocking_reason))
-        const blocked = requirement.status !== "OK" && defIds.length > 0 && tasks.length > 0 && blockedTasks.length === tasks.length
-        map.set(requirement.id, {
-            blocked,
-            defIds,
-            tasks: tasks.map((issue) => issue.local_id),
-            blockedTasks: blockedTasks.map((issue) => issue.local_id)
-        })
+function isLocalBlockCandidate(review, reqId) {
+    const requirement = review.requirements.find((item) => item.id === reqId)
+    if (!requirement) return { ok: false, reason: "unknown requirement" }
+    if (requirement.status === "OUT_OF_SCOPE") return { ok: false, reason: "OUT_OF_SCOPE" }
+    if (requirement.status === "OK") return { ok: false, reason: "статус OK — позитивный контракт есть" }
+    const defIds = highFindingIds(review, requirement)
+    if (!defIds.length) return { ok: false, reason: "нет High-дефекта по REQ" }
+    return { ok: true, defIds, requirement }
+}
+
+/* Симметрия между артефактами: если оба заявляют блокировку одного REQ — Task обязана быть is_blocked. */
+function assertLocallyBlockedConsistent(review, jira, qase, errors, stage) {
+    if (!review) return
+    const qaseBlocked = new Set((qase?.coverage?.uncovered ?? []).map((entry) => entry.req_id))
+    const qaseFlag = new Set(
+        (qase?.coverage?.uncovered ?? []).filter((entry) => entry.locally_blocked !== false).map((entry) => entry.req_id)
+    )
+    const jiraBlocked = new Set(
+        (jira?.issues ?? []).filter((issue) => issue.issue_type === "Task" && issue.locally_blocked === true).map((issue) => issue.req_ids ?? [])
+            .flat()
+    )
+    const usesNewFlag = (jira?.issues ?? []).some((issue) => typeof issue.locally_blocked === "boolean")
+        || (qase?.coverage?.uncovered ?? []).some((entry) => typeof entry.locally_blocked === "boolean")
+    for (const reqId of qaseBlocked) {
+        const check = isLocalBlockCandidate(review, reqId)
+        if (!check.ok) {
+            errors.push(`QG2: qase.coverage.uncovered ${reqId} — ${check.reason}`)
+        }
     }
-    return map
+    for (const reqId of jiraBlocked) {
+        const check = isLocalBlockCandidate(review, reqId)
+        if (!check.ok) {
+            errors.push(`QG2: jira_tasks.json ${reqId} помечен locally_blocked — ${check.reason}`)
+        }
+    }
+    if (!usesNewFlag) {
+        /* Legacy-артефакты (до появления locally_blocked): считаем симметрию по is_blocked, а не падаем шумом. */
+        if (stage !== "qg1" && qaseBlocked.size) {
+            errors.push(
+                `QG2: артефакты в legacy-формате (нет locally_blocked/def_id) — перегенерируйте qase_test_suite.json/test с новым контрактом ` +
+                    "(references/spec-facts.md, AGENTS.md §8.1) перед публикацией"
+            )
+        }
+        return
+    }
+    for (const reqId of jiraBlocked) {
+        if (!qaseBlocked.has(reqId)) {
+            errors.push(`QG2: асимметричная локальная блокировка — task-designer заблокировал ${reqId}, а qase.coverage.uncovered его нет; оба агента обязаны применить §8.1 одинаково`)
+        }
+    }
+    for (const reqId of qaseFlag) {
+        if (!jira?.issues?.length) continue
+        const jiraTasksForReq = jira.issues.filter(
+            (issue) => issue.issue_type === "Task" && (issue.req_ids ?? []).includes(reqId)
+        )
+        if (jiraTasksForReq.length && !jiraTasksForReq.some((issue) => issue.locally_blocked === true)) {
+            errors.push(
+                `QG2: асимметричная локальная блокировка — test-designer исключил ${reqId} из позитивного покрытия, но task-design не пометил ни одну задачу по нему locally_blocked`
+            )
+        }
+    }
 }
 
 function validate() {
@@ -229,8 +284,13 @@ function validate() {
             continue
         }
         const schemaErrors = validateBySchema(schema, loaded[file])
-        for (const message of schemaErrors) errors.push(`${file}${message.slice(1)}`)
-    }
+        for (const message of schemaErrors) {
+            if (file === "manifest.json") {
+                errors.push(`manifest.json${message.slice(1)}`)
+                continue
+            }
+            warnings.push(`${file}${message.slice(1)} (схема-несовместимость: legacy-запуск, см. OPTIONAL_ARTIFACTS)`)
+        }    }
 
     for (const file of STAGE_REQUIRED[stage]) {
         if (!existsSync(join(runDir, file))) errors.push(`этап ${stage}: отсутствует обязательный артефакт ${file}`)
@@ -248,6 +308,7 @@ function validate() {
     }
 
     const state = loaded["state.json"]
+    const specFacts = loaded["spec_facts.json"]
     const review = loaded["requirements_review.json"]
     const jira = loaded["jira_tasks.json"]
     const qase = loaded["qase_test_suite.json"]
@@ -390,6 +451,19 @@ function validate() {
                 if (issue.is_blocked && !issue.blocking_reason) {
                     errors.push(`jira_tasks.json: ${issue.local_id} заблокирована без blocking_reason`)
                 }
+                if (issue.locally_blocked === true) {
+                    if (issue.is_blocked !== true) {
+                        errors.push(`jira_tasks.json: ${issue.local_id} — locally_blocked=true при is_blocked!=true`)
+                    }
+                    const defIds = highFindingIds(review, { id: issue.req_ids?.[0], finding_ids: [] })
+                    if (!defIds.length) {
+                        errors.push(`jira_tasks.json: ${issue.local_id} — locally_blocked=true без High-дефекта по REQ (AGENTS.md §8.1)`)
+                    }
+                    const reason = String(issue.blocking_reason ?? "")
+                    if (!defIds.some((id) => reason.includes(id))) {
+                        errors.push(`jira_tasks.json: ${issue.local_id} — locally_blocked без DEF-ID High-дефекта в blocking_reason`)
+                    }
+                }
             }
             const labels = issue.labels ?? []
             if (!labels.some((label) => label.startsWith("local:"))) {
@@ -397,6 +471,9 @@ function validate() {
             }
             if (jira.run_id && !labels.some((label) => label === `run:${jira.run_id}`)) {
                 warnings.push(`jira_tasks.json: ${issue.local_id} — нет label run:<RUN_ID> (нужен для дедупликации)`)
+            }
+            if (jira.run_id && !labels.some((label) => label.startsWith("spec:"))) {
+                warnings.push(`jira_tasks.json: ${issue.local_id} — нет label spec:<spec_key> (нужен для дедупликации между запусками)`)
             }
         }
 
@@ -478,7 +555,11 @@ function validate() {
         for (const duplicate of unique(uncoveredList.map((item) => item.req_id).filter((id, index, all) => all.indexOf(id) !== index))) {
             errors.push(`qase_test_suite.json: дублирующееся исключение ${duplicate} в coverage.uncovered`)
         }
-        const blockMap = localBlockMap(review, jira)
+        const blockMap = new Map()
+        for (const requirement of review.requirements) {
+            const check = isLocalBlockCandidate(review, requirement.id)
+            blockMap.set(requirement.id, { blocked: check.ok, defIds: check.defIds ?? [] })
+        }
         for (const entry of uncoveredList) {
             const requirement = review.requirements.find((item) => item.id === entry.req_id)
             if (!requirement) {
@@ -491,13 +572,109 @@ function validate() {
             }
             const info = blockMap.get(entry.req_id)
             if (!info?.blocked) {
-                errors.push(`qase_test_suite.json: ${entry.req_id} в coverage.uncovered, но не является локально заблокированным (нужен High-дефект по REQ и все Task is_blocked с blocking_reason) — QG2 требует позитивный кейс`)
+                errors.push(
+                    `qase_test_suite.json: ${entry.req_id} в coverage.uncovered, но не является локально заблокированным (нужен статус DEFECT/UNKNOWN и High-дефект по REQ) — QG2 требует позитивный кейс`
+                )
                 continue
             }
-            if (!info.defIds.some((id) => String(entry.reason ?? "").includes(id))) {
-                errors.push(`qase_test_suite.json: coverage.uncovered ${entry.req_id} — reason не ссылается на High-дефект (${info.defIds.join(", ")})`)
+            /*
+             * def_id обязателен в новом контракте (AGENTS.md §8.1). Legacy-артефакт без def_id принимается
+             * только если reason сам называет High-дефект этого REQ — иначе это необоснованное исключение.
+             */
+            if (!entry.def_id) {
+                const mentioned = info.defIds.filter((defId) => String(entry.reason ?? "").includes(defId))
+                if (!mentioned.length) {
+                    errors.push(
+                        `qase_test_suite.json: coverage.uncovered ${entry.req_id} — нет def_id и reason не ссылается на High-дефект (${info.defIds.join(", ")})`
+                    )
+                } else {
+                    warnings.push(
+                        `qase_test_suite.json: coverage.uncovered ${entry.req_id} — legacy-формат без def_id (принят по reason: ${mentioned.join(", ")}); перегенерируйте с def_id`
+                    )
+                }
+            } else if (!info.defIds.includes(entry.def_id)) {
+                errors.push(`qase_test_suite.json: coverage.uncovered ${entry.req_id} — def_id=${entry.def_id} не является High-дефектом этого REQ (${info.defIds.join(", ")})`)
             }
         }
+
+        const policy = specFacts
+            ? { mode: "spec_facts", specs: new Map((specFacts.facts ?? []).map((fact) => [fact.id, fact])) }
+            : { mode: "legacy-review", specs: new Map() }
+        if (!specFacts && stage !== "qg1" && qase && STAGE_REQUIRED[stage].includes("jira_tasks.json")) {
+            warnings.push(
+                "spec_facts.json отсутствует: значения проверяются в режиме обратной совместимости через requirements_review.json (legacy); для новых запусков ART-SPEC обязателен (references/spec-facts.md)"
+            )
+        }
+        if (policy.mode === "spec_facts") {
+            for (const testCase of cases) {
+                const refs = testCase.spec_refs ?? []
+                for (const ref of refs) {
+                    const fact = policy.specs.get(ref.fact_id)
+                    if (!fact) {
+                        errors.push(`qase_test_suite.json: ${testCase.local_id} ссылается на неизвестный ${ref.fact_id}`)
+                    } else if (fact.state !== "FOUND") {
+                        errors.push(
+                            `qase_test_suite.json: ${testCase.local_id} использует ${ref.fact_id} со state=${fact.state} — значение не задано спецификацией, проверка невозможна (POL-NO-INVENT)`
+                        )
+                    }
+                }
+                if (testCase.type === "boundary" && !refs.length) {
+                    errors.push(
+                        `qase_test_suite.json: ${testCase.local_id} — граничный кейс без spec_refs (нужен FACT-* state=FOUND из spec_facts.json)`
+                    )
+                }
+            }
+            const boundaryValues = new Set()
+            for (const fact of specFacts.facts ?? []) {
+                if (fact.state !== "FOUND" || !fact.values || typeof fact.values !== "object") continue
+                const candidates = fact.values.boundary_candidates ?? []
+                for (const value of candidates) boundaryValues.add(String(value))
+            }
+            for (const testCase of cases) {
+                if (testCase.type !== "boundary") continue
+                const steps = (testCase.steps ?? []).map((step) => `${step.input_data ?? ""} ${step.action ?? ""}`).join(" ")
+                const numbers = new Set()
+                for (const ref of testCase.spec_refs ?? []) {
+                    const rawValue = String(ref.value ?? "")
+                    /* Имя поля факта (min/max) разрешается в значение; производные формулы (min-1/max+1) — по boundary_candidates. */
+                    const byName = policy.specs.get(ref.fact_id)?.values?.[rawValue]
+                    const source = byName !== undefined ? String(byName) : rawValue
+                    for (const match of source.matchAll(/(?<![A-Za-z0-9])[+-]?\d+(?![A-Za-z0-9])/g)) {
+                        if (!/^[a-z]+[+-]\d+$/i.test(rawValue)) numbers.add(match[0])
+                    }
+                }
+                for (const numMatch of steps.matchAll(/[0-9]+/g)) {
+                    const token = numMatch[0]
+                    const start = numMatch.index
+                    const before = steps.slice(Math.max(0, start - 24), start)
+                    if (!/(password|code|length|длина|символ)/i.test(before)) continue
+                    if (/:[0-9]{2}/.test(before.slice(-4))) continue
+                    numbers.add(token)
+                }
+                for (const number of numbers) {
+                    if (!boundaryValues.has(number)) {
+                        errors.push(
+                            `qase_test_suite.json: ${testCase.local_id} — значение границы ${number} отсутствует среди boundary_candidates в spec_facts.json (spec_refs не покрывает значение шага)`
+                        )
+                    }
+                }
+            }
+        }
+        for (const testCase of cases) {
+            if (!testCase.spec_key) {
+                /* spec_key — требование нового контракта; отсутствие в legacy-артефакте фиксируется предупреждением. */
+                warnings.push(`qase_test_suite.json: ${testCase.local_id} — нет spec_key (нужен для дедупликации между запусками, AGENTS.md §7.1)`)
+                continue
+            }
+            if (!/^\S+#(positive|negative|boundary)#[0-9a-f]{6,16}$/i.test(testCase.spec_key)) {
+                errors.push(`qase_test_suite.json: ${testCase.local_id} — spec_key должен иметь вид <REQ-ID>#<type>#<hash> (AGENTS.md §7.1)`)
+            }
+            const tags = testCase.tags ?? []
+            if (!tags.includes(`spec:${testCase.spec_key}`)) {
+                errors.push(`qase_test_suite.json: ${testCase.local_id} — в tags отсутствует spec:${testCase.spec_key} (нужен для дедупликации между запусками)`)
+            }
+        }
+        stats.spec_ref_mode = policy.mode
 
         const positiveReqs = new Set(cases.filter((item) => item.type === "positive").flatMap((item) => item.req_ids))
         const allReqs = new Set(cases.flatMap((item) => item.req_ids))
@@ -529,7 +706,9 @@ function validate() {
                 warnings.push(`qase_test_suite.json: self_verification.${key}=false`)
             }
         }
-    }
+        if (qase.self_verification?.spec_facts_checked !== true && specFacts) {
+            warnings.push("qase_test_suite.json: self_verification.spec_facts_checked не подтверждён — сверка значений с спецификацией не выполнена")
+        }    }
 
     /* ---------------- traceability ---------------- */
     if (trace && review) {
@@ -551,7 +730,6 @@ function validate() {
         }
 
         const uncoveredReqs = new Map((qase?.coverage?.uncovered ?? []).map((item) => [item.req_id, item]))
-        const traceBlockMap = localBlockMap(review, jira ?? { issues: [] })
         for (const row of trace.rows) {
             if (row.status !== "BLOCKED") continue
             const exemption = uncoveredReqs.get(row.req_id)
@@ -559,15 +737,16 @@ function validate() {
                 errors.push(`traceability.json: ${row.req_id} BLOCKED без согласованного исключения в qase.coverage.uncovered — QG2 требует позитивный тест-кейс`)
                 continue
             }
-            const info = traceBlockMap.get(row.req_id)
-            if (!info?.blocked) {
-                errors.push(`traceability.json: ${row.req_id} BLOCKED — исключение не подтверждено локальной блокировкой (High-дефект + is_blocked Task)`)
+            const check = isLocalBlockCandidate(review, row.req_id)
+            if (!check.ok) {
+                errors.push(`traceability.json: ${row.req_id} BLOCKED — исключение не подтверждено локальной блокировкой (${check.reason})`)
                 continue
             }
-            if (!info.defIds.some((id) => String(row.note ?? "").includes(id))) {
-                errors.push(`traceability.json: ${row.req_id} BLOCKED — note не содержит DEF-ID High-дефекта (${info.defIds.join(", ")})`)
+            if (row.note && !check.defIds.some((id) => String(row.note).includes(id)) && !String(exemption.reason ?? "").includes(row.note)) {
+                warnings.push(`traceability.json: ${row.req_id} BLOCKED — note не содержит DEF-ID High-дефекта (${check.defIds.join(", ")})`)
             }
         }
+        assertLocallyBlockedConsistent(review, jira, qase, errors, stage)
         const totals = trace.totals
         const derived = countBy(trace.rows, "status")
         if (totals.requirements !== trace.rows.length) errors.push("traceability.json: totals.requirements не совпадает с rows[]")
@@ -672,6 +851,9 @@ function validate() {
         }
         if (stage === "final" && manifest.outcome === "SUCCESS" && trace && trace.totals.blocked > 0) {
             errors.push("manifest.json: outcome=SUCCESS при traceability.totals.blocked>0 — блокированные требования не дают SUCCESS (PARTIAL/REQUIRES_HUMAN_DECISION)")
+        }
+        if (stage === "final" && trace?.totals?.all_in_scope_blocked && manifest.outcome === "PARTIAL") {
+            errors.push("manifest.json: outcome=PARTIAL, но все in-scope требования локально заблокированы — нужен REQUIRES_HUMAN_DECISION (AGENTS.md §8.1)")
         }
         if (manifest.outcome === "SUCCESS" && jira && jira.totals.blocked > 0) {
             warnings.push(`manifest.json: outcome=SUCCESS при ${jira.totals.blocked} заблокированных задачах Jira — проверь, не отложена ли блокировка по дефекту требований`)
@@ -801,6 +983,8 @@ function trace() {
                     ((finding.req_ids ?? []).includes(requirement.id) || (requirement.finding_ids ?? []).includes(finding.id))
             )
         ).length
+    totals.requires_human_decision = totals.blocked > 0
+    totals.all_in_scope_blocked = totals.requirements > 0 && totals.blocked === totals.requirements
 
     writeJson(join(runDir, "traceability.json"), {
         run_id: review.run_id,

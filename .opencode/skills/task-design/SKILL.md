@@ -33,11 +33,13 @@ description: Декомпозиция требований в задачи Jira 
   * Целевой REST эндпоинт (`POST /api/v1/...`).
   * Требуемый OAuth2 Scope (`patient/Measurement.read`).
   * Схема валидации DTO / Headers.
-  * Точные HTTP Status Codes (`200 OK`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `423 Locked`).
+  * Точные HTTP Status Codes — **из `spec_facts.json`** (`category: http_status`, `state: FOUND`), а не из этого скилла; если спецификация код не задаёт, поле остаётся пустым с пометкой `notes: "статус не задан в спецификации (Q-ID)"`.
 
 ### Этап 3. Маппинг рисков и трассируемость
 3.1. Привязать к каждой задаче соответствующие `REQ-ID` и `RISK-ID`.
-3.2. Если в `requirements_review.json` задача содержит критический дефект требований (`High`), установить флаг `"is_blocked": true` и добавить блок `blocking_reason`. Задача остаётся в `issues[]`: `coverage.excluded` применяется только к `OUT_OF_SCOPE`, блокировка требование из Jira-скоупа не выводит.
+3.2. Если в `requirements_review.json` по `REQ-ID` есть критический дефект требований (`High`), установить `locally_blocked: true`, `is_blocked: true` и добавить блок `blocking_reason` = `<DEF-ID>: <причина>`. Задача остаётся в `issues[]`: `coverage.excluded` применяется только к `OUT_OF_SCOPE`, блокировка требование из Jira-скоупа не выводит.
+3.3. Основание для блокировки — **только** `requirements_review.json` и `requirements_masked.md`. Артефакт `qase_test_suite.json` в момент генерации отсутствует (`test-designer` идёт параллельно); ссылаться на него нельзя — симметрию проверяет валидатор QG2 по флагу `locally_blocked` (`AGENTS.md` §8.1).
+3.4. Поле `spec_key` — stable key для дедупликации между запусками (`AGENTS.md` §7.1): обычно `REQ-ID`; при нескольких задачах на одно требование — `REQ-ID#<slug>`, где slug неизменяем и не зависит от порядка генерации.
 
 ### Этап 4. Валидация контракта артефакта
 4.1. Сформировать массив задач в промежуточном формате Output Contract (см. §5).
@@ -49,10 +51,11 @@ description: Декомпозиция требований в задачи Jira 
 ## 4. Rules & Constraints (Правила и ограничения)
 
 1. **Strict Anti-Hallucination Policy (Запрет додумывания Эпиков и Задач):** Запрещено создавать Epic или Task, не основанный явно на `REQ-ID` из спецификации. Модель не должна выдумывать абстрактные эпики или дополнительные функциональные модули, отсутствующие в ТЗ. Суммарное покрытие артефакта — 100% `REQ-ID` либо явно обоснованные исключения.
-2. **Dual AC Rule:** Каждая задача обязана содержать как BDD-критерии для QA, так и технические контракты для бэкенда.
-3. **Traceability:** Каждая задача должна быть связана хотя бы с одним `REQ-ID`.
+2. **Dual AC Rule:** Каждая задача обязана содержать как BDD-критерии для QA, так и технические контракты для бэкенда. Конкретные HTTP-коды и лимиты в AC — из `spec_facts.json`, не из этого скилла.
+3. **Traceability:** Каждая задача должна быть связана хотя бы с одним `REQ-ID`; `spec_key` обязателен.
 4. **Masking:** Никаких явных Bearer-токенов или паролей в описаниях задач — только `***`.
 5. **No Monolithic Tasks:** Каждая задача должна быть выполнима за 1-3 дня одним разработчиком.
+6. **Blocking по своему входу:** локальная блокировка выводится только из `requirements_review.json`; `qase_test_suite.json` при генерации не существует (параллельный агент) и не является основанием (`AGENTS.md` §8.1).
 
 ---
 
@@ -95,18 +98,20 @@ description: Декомпозиция требований в задачи Jira 
       "priority": "High",
       "estimate_days": 2,
       "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-AUTH-01#login-endpoint",
       "blocking_reason": null,
       "functional_ac": [
         "Given активный пользователь с валидными учётными данными",
         "When отправлен запрос на вход",
-        "Then возвращается HTTP 200 и access/refresh токены"
+        "Then возвращается код из FACT-LOGIN-STATUS и access/refresh токены"
       ],
       "technical_ac": {
         "endpoint": "POST /api/v1/auth/login",
         "headers": { "Content-Type": "application/json" },
-        "status_codes": ["200 OK", "401 Unauthorized", "423 Locked"]
+        "status_codes": ["<коды из spec_facts.json: category=http_status, state=FOUND>"]
       },
-      "labels": ["run:20261213T190000Z-medtech-auth", "local:TASK-01", "req:REQ-AUTH-01", "risk:RISK-SEC-04"]
+      "labels": ["run:20261213T190000Z-medtech-auth", "local:TASK-01", "spec:REQ-AUTH-01#login-endpoint", "req:REQ-AUTH-01", "risk:RISK-SEC-04"]
     }
   ],
   "coverage": { "requirements_total": 3, "covered": 3, "excluded": [] }
@@ -116,8 +121,8 @@ description: Декомпозиция требований в задачи Jira 
 Примечания:
 * `project_key` в примере иллюстративен; фактический ключ передаётся во входе и проверяется через `listJiraProjects`.
 * `priority` — предлагаемое значение; допустимые значения поля Priority зависят от схемы проекта Jira и маппятся адаптером.
-* Ключи вида `MED-123` в артефакте не создаются: их присваивает Jira при публикации.
-* `labels` содержат `run:<RUN_ID>` и `local:<local_id>` — без них невозможна дедупликация при публикации.
+* Формат артефакта не меняется: в `jira_tasks.json` пишутся `local_id` (`TASK-NN`), а не ключи `MED-NNN` — их присваивает Jira при публикации.
+* `labels` содержат `run:<RUN_ID>`, `local:<local_id>` и `spec:<spec_key>` — без первых двух невозможен resume внутри запуска, без `spec:` — дедупликация при повторном анализе тех же требований в новом запуске.
 
 ---
 

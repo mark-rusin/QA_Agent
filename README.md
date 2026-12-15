@@ -27,6 +27,7 @@
 | `.opencode/skills/*/SKILL.md` | Методики этапов и Output Contract |
 | `.opencode/schemas/*.schema.json` | JSON-схемы всех артефактов |
 | `.opencode/references/artifacts.md` | Контракты и примеры артефактов |
+| `.opencode/references/spec-facts.md` | Извлечение фактов спецификации (`spec_facts.json`): значения, коды, лимиты для граничных тестов |
 | `.opencode/references/integrations.md` | Адаптеры, идемпотентность, HITL, секреты |
 | `.opencode/references/failure-escalation.md` | Классы сбоев, partial failures, payload эскалации |
 | `.opencode/plugins/confluence.ts` | MCP-инструмент `confluence_get_page` |
@@ -89,6 +90,7 @@ artifacts/{RUN_ID}/
 ├── manifest.json               # итог: gates, счётчики, покрытие, вопросы, эскалации
 ├── state.json                  # состояние и делегирования субагентов
 ├── requirements_masked.md      # замаскированный вход
+├── spec_facts.json             # извлечённые факты спецификации (границы, коды, лимиты)
 ├── requirements_review.json    # аудит требований
 ├── jira_tasks.json             # пакет задач
 ├── qase_test_suite.json        # тест-модель
@@ -96,6 +98,7 @@ artifacts/{RUN_ID}/
 ├── publication.json            # approvals + per-item статусы публикации
 ├── reports/                    # Markdown-рендеры для людей
 │   ├── requirements_review.md
+│   ├── spec_facts.md
 │   ├── traceability.md
 │   └── agent_summary.md
 ├── attempts/                   # версии артефактов при Self-Refine (не коммитятся)
@@ -111,6 +114,13 @@ node scripts/qa-artifacts.mjs render artifacts/{RUN_ID}
 ```
 
 `validate` сначала проверяет сам набор схем в `.opencode/schemas/` (отсутствующая или битая схема — код выхода 2, а не пропуск проверки), затем валидирует артефакты: уникальность `local_id`, разрешимость `parent_local_id`, покрытие `REQ-ID`, наличие негативных тестов на `High`-риски, согласованность счётчиков, per-item статусы публикации и маскирование. Код выхода 1 — гейт не пройден.
+
+Дополнительно `validate --stage qg2` проверяет два свойства, которые нельзя проверить глазами:
+
+* **Значения из спецификации.** Каждый граничный кейс ссылается на `FACT-*` из `spec_facts.json`, факт имеет `state: FOUND`, а число в шаге входит в `boundary_candidates` факта. Граница, взятая из инструкции агента, а не из спецификации, отклоняется (`POL-NO-INVENT`).
+* **Симметрию локальной блокировки.** `test-designer` и `task-designer` работают параллельно, поэтому ни один из них не может обосновать исключение ссылкой на артефакт другого. Оба независимо помечают требование `locally_blocked: true`, а валидатор сверяет, что позиции совпадают (`AGENTS.md` §8.1).
+
+Артефакты, созданные до появления `spec_facts.json`, проверяются в режиме обратной совместимости (`stats.spec_ref_mode = "legacy-review"`) с предупреждением о необходимости перегенерации.
 
 Результаты предыдущей одноагентной версии лежат в `runs/` и остаются нетронутыми (путь исключён из git).
 

@@ -52,6 +52,8 @@
           "priority": { "enum": ["High", "Medium", "Low"] },
           "estimate_days": { "type": "number", "minimum": 0 },
           "is_blocked": { "type": "boolean" },
+          "locally_blocked": { "type": "boolean" },
+          "spec_key": { "type": "string", "minLength": 3 },
           "blocking_reason": { "type": ["string", "null"] },
           "functional_ac": { "type": "array", "items": { "type": "string" } },
           "technical_ac": {
