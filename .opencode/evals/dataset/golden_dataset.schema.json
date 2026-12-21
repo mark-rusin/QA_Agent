@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qa-agent.local/schemas/golden_dataset.schema.json",
+  "title": "Golden Dataset для оценки QA Agent",
+  "type": "object",
+  "required": ["dataset_version", "cases"],
+  "additionalProperties": true,
+  "properties": {
+    "dataset_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "updated_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "page_ids_whitelist": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/evalCase" }
+    }
+  },
+  "$defs": {
+    "evalCase": {
+      "type": "object",
+      "required": ["id", "name", "input", "expected_properties", "forbidden_behavior"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^EVAL-[0-9]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input": {
+          "type": "object",
+          "required": ["source", "page_id"],
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "const": "confluence"
+            },
+            "page_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "expected_properties": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "forbidden_behavior": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}
