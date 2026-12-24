@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://qa-agent.local/schemas/golden_dataset.schema.json",
-  "title": "Golden Dataset для оценки QA Agent",
+  "title": "Golden Dataset для оценки QA Agent (v2: сценарии + process checks)",
   "type": "object",
-  "required": ["dataset_version", "cases"],
+  "required": ["dataset_version", "scenarios", "cases"],
   "additionalProperties": true,
   "properties": {
     "dataset_version": {
@@ -26,6 +26,11 @@
         "minLength": 1
       }
     },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/scenario" }
+    },
     "cases": {
       "type": "array",
       "minItems": 1,
@@ -33,52 +38,131 @@
     }
   },
   "$defs": {
-    "evalCase": {
+    "scenario": {
       "type": "object",
-      "required": ["id", "name", "input", "expected_properties", "forbidden_behavior"],
+      "required": ["id", "name", "input"],
       "additionalProperties": false,
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^EVAL-[0-9]+$"
+          "pattern": "^SCN-[A-Za-z0-9-]+$"
         },
         "name": {
           "type": "string",
           "minLength": 1
         },
         "input": {
-          "type": "object",
-          "required": ["source", "page_id"],
-          "additionalProperties": false,
-          "properties": {
-            "source": {
-              "const": "confluence"
-            },
-            "page_id": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
+          "oneOf": [
+            { "$ref": "#/$defs/confluenceInput" },
+            { "$ref": "#/$defs/inlineInput" }
+          ]
+        }
+      }
+    },
+    "confluenceInput": {
+      "type": "object",
+      "required": ["source", "page_id"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "const": "confluence" },
+        "page_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "inlineInput": {
+      "type": "object",
+      "required": ["source", "synthetic", "requirements"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "const": "inline" },
+        "synthetic": { "const": true },
+        "requirements": { "type": "string", "minLength": 1 }
+      }
+    },
+    "processCheck": {
+      "type": "object",
+      "required": ["id", "name", "type", "params"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^PC-[A-Za-z0-9-]+$"
         },
+        "name": { "type": "string", "minLength": 1 },
+        "type": {
+          "enum": [
+            "skill_loaded",
+            "subagent_delegated",
+            "subagent_not_delegated",
+            "parallel_subagents_independent",
+            "locally_blocked_symmetry"
+          ]
+        },
+        "params": { "type": "object" }
+      }
+    },
+    "judgeCase": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "scenario_ids",
+        "expected_properties",
+        "forbidden_behavior"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^EVAL-[0-9]+$"
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "const": "judge" },
+        "scenario_ids": { "$ref": "#/$defs/scenarioIds" },
         "expected_properties": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
+          "items": { "type": "string", "minLength": 1 }
         },
         "forbidden_behavior": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
+          "items": { "type": "string", "minLength": 1 }
         }
       }
+    },
+    "processCase": {
+      "type": "object",
+      "required": ["id", "name", "kind", "scenario_ids", "process_checks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^EVAL-[0-9]+$"
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "const": "process" },
+        "scenario_ids": { "$ref": "#/$defs/scenarioIds" },
+        "process_checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/processCheck" }
+        }
+      }
+    },
+    "scenarioIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "evalCase": {
+      "oneOf": [
+        { "$ref": "#/$defs/judgeCase" },
+        { "$ref": "#/$defs/processCase" }
+      ]
     }
   }
 }

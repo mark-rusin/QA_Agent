@@ -52,15 +52,34 @@ def _push(lines, text, section_cap):
     return joined
 
 
-def build_evidence(run_dir, max_chars: int = DEFAULT_MAX_CHARS) -> str:
+def build_evidence(
+    run_dir,
+    max_chars: int = DEFAULT_MAX_CHARS,
+    process_evidence_text=None,
+) -> str:
     """Возвращает текстовый evidence-блок для LLM-as-a-Judge."""
 
+    process_section = (
+        str(process_evidence_text).strip()
+        if process_evidence_text
+        else None
+    )
+
+    def _with_process(text):
+        if process_section:
+            return f"{text}\n\n{process_section}"
+        return text
+
     if run_dir is None:
-        return "ARTIFACT EVIDENCE: артефакты запуска не найдены."
+        return _with_process(
+            "ARTIFACT EVIDENCE: артефакты запуска не найдены."
+        )
 
     run_dir = Path(run_dir)
     if not run_dir.is_dir():
-        return f"ARTIFACT EVIDENCE: каталог артефактов не найден: {run_dir}."
+        return _with_process(
+            f"ARTIFACT EVIDENCE: каталог артефактов не найден: {run_dir}."
+        )
 
     sections = []
 
@@ -384,7 +403,14 @@ def build_evidence(run_dir, max_chars: int = DEFAULT_MAX_CHARS) -> str:
             + json.dumps(publication, ensure_ascii=False, indent=1)[:6000]
         )
 
+    process_reserve = (len(process_section) + 2) if process_section else 0
+    artifact_budget = max(1000, max_chars - process_reserve)
     evidence = "\n\n".join(sections)
-    if len(evidence) > max_chars:
-        evidence = evidence[: max_chars - 40] + "\n...[ARTIFACT EVIDENCE усечён]"
+    if len(evidence) > artifact_budget:
+        evidence = (
+            evidence[: artifact_budget - 40]
+            + "\n...[ARTIFACT EVIDENCE усечён]"
+        )
+    if process_section:
+        evidence = f"{evidence}\n\n{process_section}"
     return evidence

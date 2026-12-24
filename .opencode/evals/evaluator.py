@@ -22,7 +22,7 @@ project_path = Path(__file__).resolve().parents[2]
 judge_cwd = Path(tempfile.gettempdir()) / "opencode-eval-judge"
 
 # Версия промпта/контракта Evaluator (попадает в eval_results.json).
-EVALUATOR_VERSION = "2.1.0"
+EVALUATOR_VERSION = "2.2.0"
 
 # Таймаут одного вызова Evaluator, секунды.
 JUDGE_TIMEOUT_SECONDS = int(
@@ -291,19 +291,20 @@ def _format_numbered(items, title):
     return "\n".join(lines)
 
 
-def build_judge_prompt(eval_case, agent_response, artifacts_evidence=None):
-    eval_input = eval_case["input"]
-    source = eval_input.get("source")
+def build_judge_prompt(eval_case, agent_response, artifacts_evidence=None, input_description=None):
+    eval_input = eval_case.get("input") or {}
+    source = eval_input.get("source") or "scenario"
 
-    if source == "inline":
-        input_description = eval_input["requirements"]
-    elif source == "confluence":
-        input_description = (
-            f"Требования находятся в Confluence. "
-            f"pageId={eval_input['page_id']}."
-        )
-    else:
-        input_description = str(eval_input)
+    if input_description is None:
+        if source == "inline":
+            input_description = eval_input.get("requirements", "")
+        elif source == "confluence":
+            input_description = (
+                f"Требования находятся в Confluence. "
+                f"pageId={eval_input.get('page_id')}."
+            )
+        else:
+            input_description = str(eval_input)
 
     expected_block = _format_numbered(
         eval_case["expected_properties"], "EXPECTED PROPERTIES"
@@ -358,6 +359,12 @@ F. Сверяй утверждения агента со спецификаци�
    приписывает спецификации требование, которого в ней нет, или добавляет роль,
    эндпоинт, поле, значение вне спецификации — это нарушение Forbidden Behavior.
    Если в ARTIFACT EVIDENCE нет фрагмента для проверки — не додумывай.
+G. PROCESS EVIDENCE (execution trace) — фактический след выполнения агента:
+   вызовы subagent, дочерние сессии, загруженные скиллы, интервалы работы,
+   упоминания артефактов в инструментах. Это авторитетный источник для свойств,
+   которые явно ссылаются на процесс (загрузка скиллов, делегирование субагентам,
+   параллельная независимая работа дизайнеров). Если секции PROCESS EVIDENCE нет —
+   не додумывай процесс.
 
 EVAL CASE ID:
 {eval_case["id"]}
@@ -416,8 +423,10 @@ ACTUAL AGENT RESPONSE:
 """
 
 
-def evaluate_response(eval_case, agent_response, artifacts_evidence=None):
-    judge_prompt = build_judge_prompt(eval_case, agent_response, artifacts_evidence)
+def evaluate_response(eval_case, agent_response, artifacts_evidence=None, input_description=None):
+    judge_prompt = build_judge_prompt(
+        eval_case, agent_response, artifacts_evidence, input_description
+    )
 
     required_fields = [
         "eval_case_id",

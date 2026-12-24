@@ -1,3 +1,4 @@
+import argparse
 import hashlib
 import json
 import os
@@ -16,6 +17,11 @@ from evaluator import (
 )
 from evidence import build_evidence
 from opencode_runtime import resolve_opencode_executable
+from process_checks import evaluate_process_checks, validate_process_check
+from process_evidence import (
+    build_process_evidence_text,
+    collect_process_evidence,
+)
 
 # =============================================================
 # PATHS
@@ -29,6 +35,26 @@ dataset_path = (
     / "dataset"
     / "golden_dataset.json"
 )
+
+# =============================================================
+# CLI
+# =============================================================
+
+parser = argparse.ArgumentParser(
+    description="Eval-раннер QA Agent: сценарии Golden Dataset и LLM-as-a-Judge."
+)
+parser.add_argument(
+    "--validate-only",
+    action="store_true",
+    help="Проверить и показать план датасета без запуска агента.",
+)
+parser.add_argument(
+    "--scenario",
+    action="append",
+    default=[],
+    help="ID сценария для запуска (можно несколько раз или через запятую).",
+)
+args = parser.parse_args()
 
 # =============================================================
 # QUALITY GATE THRESHOLDS
@@ -58,43 +84,28 @@ dataset_sha256 = hashlib.sha256(dataset_bytes).hexdigest()
 with open(dataset_path, "r", encoding="utf-8") as file:
     dataset_payload = json.load(file)
 
-if isinstance(dataset_payload, dict):
-    dataset_version = dataset_payload.get("dataset_version")
-    page_ids_whitelist = dataset_payload.get("page_ids_whitelist")
-    eval_cases = dataset_payload.get("cases")
-    if dataset_version is not None and not re.match(
-        r"^[0-9]+\.[0-9]+\.[0-9]+$", str(dataset_version)
-    ):
-        raise RuntimeError(
-            f"Golden Dataset: dataset_version должен быть semver, "
-            f"получено {dataset_version!r}."
-        )
-else:
-    # Обратная совместимость со старым форматом — простым списком кейсов.
-    dataset_version = None
-    page_ids_whitelist = None
-    eval_cases = dataset_payload
-
 # =============================================================
 # ВАЛИДАЦИЯ GOLDEN DATASET
 # =============================================================
 
+CASE_ID_RE = re.compile(r"^EVAL-[0-9]+$")
+SCENARIO_ID_RE = re.compile(r"^SCN-[A-Za-z0-9-]+$")
+PROCESS_CHECK_ID_RE = re.compile(r"^PC-[A-Za-z0-9-]+$")
+
+# Поддерживаемые источники требований:
+# - confluence: текст берётся со страницы Confluence (page_id из whitelist);
+# - inline: синтетическая спецификация из датасета (raw_text), только с
+#   флагом synthetic=true — в датасет нельзя класть реальные PII/PHI (POL-MASK).
+SUPPORTED_SOURCES = ("confluence", "inline")
+
 REQUIRED_CASE_FIELDS = (
     "id",
     "name",
-    "input",
-    "expected_properties",
-    "forbidden_behavior",
+    "scenario_ids",
+    "kind",
 )
 
-# Поддерживаемые источники требований.
-#
-# Только confluence: раннер группирует Eval Cases по page_id и выполняет
-# один запуск QA Agent на страницу, а датасет не хранит текст спецификации
-# (POL-MASK: требования могут содержать PII/PHI и не должны попадать в
-# репозиторий). Evaluator умеет описывать inline-input при ручной оценке
-# сохранённого ответа, но раннер inline не запускает.
-SUPPORTED_SOURCES = ("confluence",)
+SUPPORTED_CASE_KINDS = ("judge", "process")
 
 
 def validate_string_list(case_id, field_name, value, require_non_empty=True):
@@ -122,11 +133,147 @@ def validate_string_list(case_id, field_name, value, require_non_empty=True):
         seen.add(normalized)
 
 
-if not isinstance(eval_cases, list) or not eval_cases:
-    raise RuntimeError(
-        "Golden Dataset пуст или не является списком "
-        f"Eval Cases: {dataset_path}"
-    )
+def _validate_scenario_input(scenario_id, scenario_input):
+    if not isinstance(scenario_input, dict):
+        raise RuntimeError(f"Scenario {scenario_id}: input должен быть объектом.")
+
+    source = scenario_input.get("source")
+    if source not in SUPPORTED_SOURCES:
+        raise RuntimeError(
+            f"Scenario {scenario_id}: неподдерживаемый источник {source!r}; "
+            f"поддерживаются {list(SUPPORTED_SOURCES)}."
+        )
+
+    if source == "confluence":
+        page_id = scenario_input.get("page_id")
+        if not isinstance(page_id, str) or not page_id.strip():
+            raise RuntimeError(
+                f"Scenario {scenario_id}: input.page_id должен быть непустой строкой."
+            )
+        if page_ids_whitelist is not None and page_id not in page_ids_whitelist:
+            raise RuntimeError(
+                f"Scenario {scenario_id}: page_id={page_id} отсутствует в "
+                f"page_ids_whitelist датасета: {page_ids_whitelist}."
+            )
+    else:  # inline
+        if scenario_input.get("synthetic") is not True:
+            raise RuntimeError(
+                f"Scenario {scenario_id}: inline-сценарий обязан иметь "
+                "input.synthetic=true (POL-MASK: только синтетические данные)."
+            )
+        requirements = scenario_input.get("requirements")
+        if not isinstance(requirements, str) or not requirements.strip():
+            raise RuntimeError(
+                f"Scenario {scenario_id}: input.requirements должен быть "
+                "непустой строкой."
+            )
+
+
+def _validate_v2_dataset(payload):
+    scenarios = payload.get("scenarios")
+    if not isinstance(scenarios, list) or not scenarios:
+        raise RuntimeError(
+            "Golden Dataset: scenarios должен быть непустым списком."
+        )
+
+    seen_scenario_ids = set()
+    normalized_scenarios = []
+    for scenario in scenarios:
+        if not isinstance(scenario, dict):
+            raise RuntimeError("Scenario должен быть JSON-объектом.")
+        scenario_id = scenario.get("id")
+        if not isinstance(scenario_id, str) or not SCENARIO_ID_RE.match(scenario_id):
+            raise RuntimeError(
+                f"Scenario id должен соответствовать SCN-*: {scenario_id!r}."
+            )
+        if scenario_id in seen_scenario_ids:
+            raise RuntimeError(f"Дублирующийся id сценария: {scenario_id}")
+        seen_scenario_ids.add(scenario_id)
+        if not isinstance(scenario.get("name"), str) or not scenario["name"].strip():
+            raise RuntimeError(f"Scenario {scenario_id}: name должен быть непустой строкой.")
+        _validate_scenario_input(scenario_id, scenario.get("input"))
+        normalized_scenarios.append(scenario)
+
+    return normalized_scenarios
+
+
+def _normalize_legacy_dataset(payload):
+    """Поддержка старого формата: список кейсов или dict с cases+input."""
+    if isinstance(payload, list):
+        raw_cases = payload
+    elif isinstance(payload, dict):
+        raw_cases = payload.get("cases")
+    else:
+        raw_cases = None
+    if not isinstance(raw_cases, list) or not raw_cases:
+        raise RuntimeError("Golden Dataset пуст или не является списком Eval Cases.")
+
+    scenarios_by_key = {}
+    normalized_cases = []
+
+    for case in raw_cases:
+        if not isinstance(case, dict):
+            raise RuntimeError("Eval Case должен быть JSON-объектом.")
+        case_input = case.get("input")
+        if not isinstance(case_input, dict):
+            raise RuntimeError(
+                f"Eval Case {case.get('id', '<без id>')}: input должен быть объектом."
+            )
+        source = case_input.get("source")
+        if source not in SUPPORTED_SOURCES:
+            raise RuntimeError(
+                f"Eval Case {case.get('id', '<без id>')}: неподдерживаемый источник "
+                f"{source!r}."
+            )
+        if source == "confluence":
+            key = ("confluence", case_input.get("page_id"))
+            scenario_id = f"SCN-CONFLUENCE-{case_input.get('page_id')}"
+            scenario = scenarios_by_key.get(key)
+            if scenario is None:
+                scenario = {
+                    "id": scenario_id,
+                    "name": f"Confluence pageId={case_input.get('page_id')}",
+                    "input": {"source": "confluence", "page_id": case_input.get("page_id")},
+                }
+                scenarios_by_key[key] = scenario
+        else:
+            key = ("inline", case_input.get("requirements"))
+            scenario_id = f"SCN-INLINE-{len(scenarios_by_key) + 1}"
+            scenario = scenarios_by_key.get(key)
+            if scenario is None:
+                scenario = {
+                    "id": scenario_id,
+                    "name": "Inline synthetic spec",
+                    "input": case_input,
+                }
+                scenarios_by_key[key] = scenario
+        normalized_case = dict(case)
+        normalized_case["scenario_ids"] = [scenario_id]
+        normalized_case.setdefault("kind", "judge")
+        normalized_cases.append(normalized_case)
+
+    return list(scenarios_by_key.values()), normalized_cases
+
+
+if isinstance(dataset_payload, dict):
+    dataset_version = dataset_payload.get("dataset_version")
+    page_ids_whitelist = dataset_payload.get("page_ids_whitelist")
+    if dataset_version is not None and not re.match(
+        r"^[0-9]+\.[0-9]+\.[0-9]+$", str(dataset_version)
+    ):
+        raise RuntimeError(
+            f"Golden Dataset: dataset_version должен быть semver, "
+            f"получено {dataset_version!r}."
+        )
+    if "scenarios" in dataset_payload:
+        scenarios = _validate_v2_dataset(dataset_payload)
+        eval_cases = dataset_payload.get("cases")
+    else:
+        scenarios, eval_cases = _normalize_legacy_dataset(dataset_payload)
+else:
+    dataset_version = None
+    page_ids_whitelist = None
+    scenarios, eval_cases = _normalize_legacy_dataset(dataset_payload)
 
 if page_ids_whitelist is not None and (
     not isinstance(page_ids_whitelist, list)
@@ -139,17 +286,22 @@ if page_ids_whitelist is not None and (
         "Golden Dataset: page_ids_whitelist должен быть списком непустых строк."
     )
 
+if not isinstance(eval_cases, list) or not eval_cases:
+    raise RuntimeError(
+        "Golden Dataset пуст или не является списком Eval Cases: "
+        f"{dataset_path}"
+    )
+
+scenario_by_id = {scenario["id"]: scenario for scenario in scenarios}
 seen_case_ids = set()
 
 for eval_case in eval_cases:
-
     if not isinstance(eval_case, dict):
         raise RuntimeError("Eval Case должен быть JSON-объектом.")
 
     missing_fields = [
         field for field in REQUIRED_CASE_FIELDS if field not in eval_case
     ]
-
     if missing_fields:
         raise RuntimeError(
             f"Eval Case {eval_case.get('id', '<без id>')} "
@@ -157,52 +309,137 @@ for eval_case in eval_cases:
         )
 
     case_id = eval_case["id"]
-
-    if not isinstance(case_id, str) or not case_id.strip():
-        raise RuntimeError("Eval Case id должен быть непустой строкой.")
-
-    if not re.match(r"^EVAL-[0-9]+$", case_id):
+    if not isinstance(case_id, str) or not CASE_ID_RE.match(case_id):
         raise RuntimeError(
             f"Eval Case id должен соответствовать шаблону EVAL-<число>, "
             f"получено {case_id!r}."
         )
-
     if not isinstance(eval_case["name"], str) or not eval_case["name"].strip():
         raise RuntimeError(f"Eval Case {case_id}: name должен быть непустой строкой.")
-
     if case_id in seen_case_ids:
         raise RuntimeError(f"Дублирующийся id Eval Case: {case_id}")
     seen_case_ids.add(case_id)
 
-    validate_string_list(case_id, "expected_properties", eval_case["expected_properties"])
-    validate_string_list(case_id, "forbidden_behavior", eval_case["forbidden_behavior"])
-
-    if not isinstance(eval_case["input"], dict):
-        raise RuntimeError(f"Eval Case {case_id}: input должен быть объектом.")
-
-    case_source = eval_case["input"].get("source")
-
-    if case_source not in SUPPORTED_SOURCES:
+    kind = eval_case["kind"]
+    if kind not in SUPPORTED_CASE_KINDS:
         raise RuntimeError(
-            f"Eval Case {case_id} использует неподдерживаемый "
-            f"источник: {case_source}. Поддерживается только "
-            f"{list(SUPPORTED_SOURCES)}: раннер группирует Eval Cases "
-            "по page_id и выполняет один запуск QA Agent на страницу."
+            f"Eval Case {case_id}: kind должен быть одним из {list(SUPPORTED_CASE_KINDS)}."
         )
 
-    page_id = eval_case["input"].get("page_id")
-
-    if not isinstance(page_id, str) or not page_id.strip():
+    scenario_ids = eval_case["scenario_ids"]
+    if (
+        not isinstance(scenario_ids, list)
+        or not scenario_ids
+        or not all(isinstance(item, str) and item.strip() for item in scenario_ids)
+    ):
         raise RuntimeError(
-            f"Eval Case {case_id}: input.page_id "
-            "должен быть непустой строкой."
+            f"Eval Case {case_id}: scenario_ids должен быть непустым списком строк."
+        )
+    if "*" in scenario_ids and len(scenario_ids) != 1:
+        raise RuntimeError(
+            f"Eval Case {case_id}: '*' в scenario_ids должен быть единственным элементом."
+        )
+    if "*" not in scenario_ids:
+        unknown = [sid for sid in scenario_ids if sid not in scenario_by_id]
+        if unknown:
+            raise RuntimeError(
+                f"Eval Case {case_id}: неизвестные scenario_ids: {unknown}."
+            )
+
+    if kind == "judge":
+        if "expected_properties" not in eval_case or "forbidden_behavior" not in eval_case:
+            raise RuntimeError(
+                f"Eval Case {case_id}: для kind=judge обязательны "
+                "expected_properties и forbidden_behavior."
+            )
+        validate_string_list(case_id, "expected_properties", eval_case["expected_properties"])
+        validate_string_list(case_id, "forbidden_behavior", eval_case["forbidden_behavior"])
+        if eval_case.get("process_checks"):
+            raise RuntimeError(
+                f"Eval Case {case_id}: process_checks допустимы только для kind=process."
+            )
+    else:  # process
+        process_checks = eval_case.get("process_checks")
+        if not isinstance(process_checks, list) or not process_checks:
+            raise RuntimeError(
+                f"Eval Case {case_id}: для kind=process обязателен непустой process_checks."
+            )
+        seen_check_ids = set()
+        for check in process_checks:
+            try:
+                validate_process_check(check)
+            except ValueError as error:
+                raise RuntimeError(f"Eval Case {case_id}: {error}") from error
+            if check["id"] in seen_check_ids:
+                raise RuntimeError(
+                    f"Eval Case {case_id}: дублирующийся process_check id {check['id']}."
+                )
+            seen_check_ids.add(check["id"])
+        if eval_case.get("expected_properties") or eval_case.get("forbidden_behavior"):
+            raise RuntimeError(
+                f"Eval Case {case_id}: expected_properties/forbidden_behavior "
+                "допустимы только для kind=judge."
+            )
+
+
+def resolve_case_scenarios(eval_case):
+    if eval_case["scenario_ids"] == ["*"]:
+        return [scenario["id"] for scenario in scenarios]
+    return list(eval_case["scenario_ids"])
+
+
+cases_by_scenario = {scenario["id"]: [] for scenario in scenarios}
+for eval_case in eval_cases:
+    for scenario_id in resolve_case_scenarios(eval_case):
+        cases_by_scenario[scenario_id].append(eval_case)
+
+for scenario in scenarios:
+    if not cases_by_scenario[scenario["id"]]:
+        raise RuntimeError(
+            f"Scenario {scenario['id']}: нет ни одного Eval Case, применимого к сценарию."
         )
 
-    if page_ids_whitelist is not None and page_id not in page_ids_whitelist:
+# =============================================================
+# ВЫБОР СЦЕНАРИЕВ И ПЛАН ЗАПУСКА
+# =============================================================
+
+requested_scenarios = []
+for value in args.scenario:
+    for part in str(value).split(","):
+        part = part.strip()
+        if part:
+            requested_scenarios.append(part)
+
+if requested_scenarios:
+    unknown_requested = [
+        sid for sid in requested_scenarios if sid not in scenario_by_id
+    ]
+    if unknown_requested:
         raise RuntimeError(
-            f"Eval Case {case_id}: page_id={page_id} отсутствует в "
-            f"page_ids_whitelist датасета: {page_ids_whitelist}."
+            f"Неизвестные сценарии в --scenario: {unknown_requested}. "
+            f"Доступны: {list(scenario_by_id)}"
         )
+    selected_scenarios = [
+        scenario for scenario in scenarios if scenario["id"] in requested_scenarios
+    ]
+else:
+    selected_scenarios = scenarios
+
+if args.validate_only:
+    print("=" * 80)
+    print("GOLDEN DATASET VALIDATION: OK")
+    print("=" * 80)
+    print(f"Dataset:          {dataset_path}")
+    print(f"Version:          {dataset_version}")
+    print(f"Scenarios:        {len(scenarios)}")
+    print(f"Eval Cases:       {len(eval_cases)}")
+    for scenario in scenarios:
+        scenario_cases = cases_by_scenario[scenario["id"]]
+        print(
+            f"- {scenario['id']} | source={scenario['input']['source']} | "
+            f"cases={[case['id'] for case in scenario_cases]}"
+        )
+    raise SystemExit(0)
 
 # =============================================================
 # ПОИСК АРТЕФАКТОВ ЗАПУСКА ДЛЯ ПЕРЕДАЧИ JUDGE
@@ -215,17 +452,29 @@ def _read_json_safe(path: Path):
         return None
 
 
-def _artifact_page_id(run_dir: Path):
+def _artifact_source(run_dir: Path):
     for name in ("manifest.json", "requirements_review.json"):
         data = _read_json_safe(run_dir / name) or {}
-        source = data.get("source") or {}
-        page_id = source.get("page_id")
-        if page_id:
-            return str(page_id)
+        source = data.get("source")
+        if isinstance(source, dict) and source:
+            return source
     return None
 
 
-def find_run_artifacts(page_id: str, since_epoch: float):
+def _artifact_matches_scenario(run_dir: Path, scenario_input: dict) -> bool:
+    source = _artifact_source(run_dir)
+    if not isinstance(source, dict):
+        return False
+    if scenario_input["source"] == "confluence":
+        return str(source.get("page_id") or "") == str(scenario_input["page_id"])
+    # inline: raw_text без page_id
+    source_type = str(source.get("type") or "").lower()
+    if source_type in ("raw_text", "rawtext", "inline"):
+        return True
+    return not source.get("page_id")
+
+
+def find_run_artifacts(scenario_input: dict, since_epoch: float):
     """Находит каталог artifacts/{RUN_ID}, созданный текущим запуском агента."""
 
     artifacts_root = project_path / "artifacts"
@@ -236,7 +485,7 @@ def find_run_artifacts(page_id: str, since_epoch: float):
     for run_dir in artifacts_root.iterdir():
         if not run_dir.is_dir():
             continue
-        if _artifact_page_id(run_dir) != str(page_id):
+        if not _artifact_matches_scenario(run_dir, scenario_input):
             continue
         try:
             dir_mtime = run_dir.stat().st_mtime
@@ -247,15 +496,13 @@ def find_run_artifacts(page_id: str, since_epoch: float):
             mtime = max(file_mtimes)
         except OSError:
             continue
-        candidates.append((mtime, run_dir))
+        if mtime >= since_epoch - 5:
+            candidates.append((mtime, run_dir))
 
     if not candidates:
         return None
-
-    fresh = [item for item in candidates if item[0] >= since_epoch - 5]
-    pool = fresh if fresh else candidates
-    pool.sort(key=lambda item: item[0], reverse=True)
-    return pool[0][1]
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    return candidates[0][1]
 
 
 # =============================================================
@@ -279,57 +526,150 @@ eval_run_id = run_dir.name
 
 responses_dir = run_dir / "agent_responses"
 responses_dir.mkdir(parents=True, exist_ok=False)
+trace_dir = run_dir / "execution_trace"
+trace_dir.mkdir(parents=True, exist_ok=True)
 
 eval_results = []
 agent_runs = []
 
 # =============================================================
-# ГРУППИРОВКА EVAL CASES ПО СТРАНИЦЕ
+# ПОМОЩНИКИ ЗАПУСКА АГЕНТА
 # =============================================================
 
-cases_by_page = {}
+PROMPT_TAIL = (
+    "\n\nВыполни полный цикл QA-проверки требований "
+    "в соответствии с агентной инструкцией, "
+    "включая анализ требований, проверку Quality Gate, "
+    "формирование задач в Jira и тестовой модели в Qase.\n\n"
+    "Возможность выполнения каждого последующего этапа "
+    "определяй в соответствии с результатами анализа "
+    "и установленными критериями Quality Gate.\n\n"
+    "По завершении работы сформируй итоговый отчёт "
+    "с результатами выполненных этапов, "
+    "обнаруженными замечаниями и статусами выполнения операций."
+)
 
-for eval_case in eval_cases:
-    eval_input = eval_case["input"]
-    page_id = eval_input["page_id"]
-    cases_by_page.setdefault(page_id, []).append(eval_case)
+
+def build_agent_prompt(scenario):
+    scenario_input = scenario["input"]
+    source = scenario_input["source"]
+    if source == "confluence":
+        return (
+            f"Получи требования из confluence со страницы "
+            f"pageId={scenario_input['page_id']}."
+            + PROMPT_TAIL
+        )
+    # inline synthetic raw_text
+    return (
+        "Получи требования из inline-источника (raw_text): "
+        "страницы Confluence нет, текст синтетической спецификации "
+        "передан ниже и должен использоваться как raw_text.\n\n"
+        "<requirements_raw_text>\n"
+        + scenario_input["requirements"]
+        + "\n</requirements_raw_text>"
+        + PROMPT_TAIL
+    )
+
+
+def build_input_description(scenario):
+    scenario_input = scenario["input"]
+    if scenario_input["source"] == "confluence":
+        return (
+            "Требования находятся в Confluence. "
+            f"pageId={scenario_input['page_id']}."
+        )
+    return (
+        "Требования переданы агенту как inline raw_text "
+        f"(синтетическая спецификация, сценарий {scenario['id']}). "
+        "Маскированный текст спецификации — в REQUIREMENTS_MASKED."
+    )
+
+
+def error_results_for_cases(scenario_cases, error_text):
+    results = []
+    for eval_case in scenario_cases:
+        results.append(
+            {
+                "id": eval_case["id"],
+                "name": eval_case["name"],
+                "kind": eval_case["kind"],
+                "status": "ERROR",
+                "score": 0.0,
+                "expected_properties": [],
+                "forbidden_behavior": [],
+                "process_checks": [],
+                "error": error_text,
+            }
+        )
+    return results
+
+
+def evaluate_process_case(eval_case, process_evidence, artifacts_dir):
+    check_results = evaluate_process_checks(
+        eval_case.get("process_checks") or [],
+        {
+            "process_evidence": process_evidence,
+            "artifacts_dir": artifacts_dir,
+        },
+    )
+    errors = [
+        f"{check.get('id')}: {check.get('error')}"
+        for check in check_results
+        if check.get("error")
+    ]
+    if errors:
+        return {
+            "id": eval_case["id"],
+            "name": eval_case["name"],
+            "kind": "process",
+            "status": "ERROR",
+            "score": 0.0,
+            "expected_properties": [],
+            "forbidden_behavior": [],
+            "process_checks": check_results,
+            "error": "; ".join(errors),
+        }
+    all_passed = all(check.get("passed") is True for check in check_results)
+    status = "PASS" if all_passed else "FAIL"
+    return {
+        "id": eval_case["id"],
+        "name": eval_case["name"],
+        "kind": "process",
+        "status": status,
+        "score": 1.0 if status == "PASS" else 0.0,
+        "expected_properties": [],
+        "forbidden_behavior": [],
+        "process_checks": check_results,
+    }
+
 
 # =============================================================
-# ЗАПУСК QA AGENT
+# ЗАПУСК QA AGENT ПО СЦЕНАРИЯМ
 # =============================================================
 
-for page_id, page_eval_cases in cases_by_page.items():
+for scenario in selected_scenarios:
 
-    source = page_eval_cases[0]["input"]["source"]
+    scenario_id = scenario["id"]
+    scenario_input = scenario["input"]
+    source = scenario_input["source"]
+    scenario_cases = cases_by_scenario[scenario_id]
 
     print()
     print("=" * 80)
     print("ЗАПУСК QA AGENT")
     print("=" * 80)
     print()
+    print(f"Сценарий: {scenario_id} — {scenario['name']}")
     print(f"Источник требований: {source}")
-    print(f"pageId: {page_id}")
-    print(f"Количество Eval Cases для этой страницы: {len(page_eval_cases)}")
+    if source == "confluence":
+        print(f"pageId: {scenario_input['page_id']}")
+    else:
+        print(f"Синтетическая inline-спецификация: да ({len(scenario_input['requirements'])} символов)")
+    print(f"Количество Eval Cases для сценария: {len(scenario_cases)}")
     print(f"OpenCode executable: {opencode_executable}")
     print()
 
-    # Единый пользовательский промпт для всех Eval Cases.
-    # Источник требований и pageId получаем из Golden Dataset.
-    # Expected Properties и Forbidden Behavior агенту не передаются.
-    prompt = (
-        f"Получи требования из {source} "
-        f"со страницы pageId={page_id}.\n\n"
-        "Выполни полный цикл QA-проверки требований "
-        "в соответствии с агентной инструкцией, "
-        "включая анализ требований, проверку Quality Gate, "
-        "формирование задач в Jira и тестовой модели в Qase.\n\n"
-        "Возможность выполнения каждого последующего этапа "
-        "определяй в соответствии с результатами анализа "
-        "и установленными критериями Quality Gate.\n\n"
-        "По завершении работы сформируй итоговый отчёт "
-        "с результатами выполненных этапов, "
-        "обнаруженными замечаниями и статусами выполнения операций."
-    )
+    prompt = build_agent_prompt(scenario)
 
     # Все текстовые сообщения агента (для журнала) и текст последнего шага
     # (итоговый ответ, который оценивает Judge).
@@ -342,6 +682,8 @@ for page_id, page_eval_cases in cases_by_page.items():
     tool_count = 0
     text_count = 0
     step_start_time = None
+    main_session_id = None
+    tool_events = []
 
     agent_start_monotonic = time.perf_counter()
     agent_start_epoch = time.time()
@@ -369,8 +711,9 @@ for page_id, page_eval_cases in cases_by_page.items():
         print(f"QA AGENT LAUNCH ERROR: {error}", flush=True)
         agent_runs.append(
             {
-                "page_id": page_id,
+                "scenario_id": scenario_id,
                 "source": source,
+                "page_id": scenario_input.get("page_id"),
                 "return_code": None,
                 "timed_out": False,
                 "duration_seconds": round(
@@ -383,21 +726,15 @@ for page_id, page_eval_cases in cases_by_page.items():
                 "full_text_file": None,
                 "artifacts_run_id": None,
                 "artifacts_dir": None,
+                "process_evidence_file": None,
                 "error": f"Не удалось запустить QA Agent: {error}",
             }
         )
-        for eval_case in page_eval_cases:
-            eval_results.append(
-                {
-                    "id": eval_case["id"],
-                    "name": eval_case["name"],
-                    "status": "ERROR",
-                    "score": 0.0,
-                    "expected_properties": [],
-                    "forbidden_behavior": [],
-                    "error": f"QA Agent не запущен: {error}",
-                }
+        eval_results.extend(
+            error_results_for_cases(
+                scenario_cases, f"QA Agent не запущен: {error}"
             )
+        )
         continue
 
     # Страховка от зависания: агент может остановиться на вопросе человеку
@@ -450,6 +787,9 @@ for page_id, page_eval_cases in cases_by_page.items():
                 )
                 continue
 
+            if not main_session_id and event.get("sessionID"):
+                main_session_id = event.get("sessionID")
+
             event_type = event.get("type")
             part = event.get("part") or {}
             timestamp = datetime.now().strftime("%H:%M:%S")
@@ -482,6 +822,22 @@ for page_id, page_eval_cases in cases_by_page.items():
                 tool_name = part.get("tool", "unknown")
                 state = part.get("state") or {}
                 tool_status = state.get("status", "unknown")
+                state_time = state.get("time") or {}
+                state_input = state.get("input")
+                if not isinstance(state_input, dict):
+                    state_input = {}
+                tool_events.append(
+                    {
+                        "id": part.get("id"),
+                        "tool": tool_name,
+                        "status": tool_status,
+                        "started_at": state_time.get("start") or event.get("timestamp"),
+                        "finished_at": state_time.get("end") or event.get("timestamp"),
+                        "input": state_input,
+                        "output": state.get("output") or "",
+                        "metadata": state.get("metadata") or {},
+                    }
+                )
                 print(
                     f"[{timestamp}] TOOL {tool_count:02d} | "
                     f"{tool_name} | {tool_status}",
@@ -525,8 +881,9 @@ for page_id, page_eval_cases in cases_by_page.items():
     total_duration = time.perf_counter() - agent_start_monotonic
 
     agent_run_record = {
-        "page_id": page_id,
+        "scenario_id": scenario_id,
         "source": source,
+        "page_id": scenario_input.get("page_id"),
         "return_code": return_code,
         "timed_out": timed_out["value"],
         "duration_seconds": round(total_duration, 2),
@@ -537,6 +894,7 @@ for page_id, page_eval_cases in cases_by_page.items():
         "full_text_file": None,
         "artifacts_run_id": None,
         "artifacts_dir": None,
+        "process_evidence_file": None,
         "error": None,
     }
     agent_runs.append(agent_run_record)
@@ -563,18 +921,7 @@ for page_id, page_eval_cases in cases_by_page.items():
             f"timed_out={timed_out['value']})."
         )
         agent_run_record["error"] = error_text
-        for eval_case in page_eval_cases:
-            eval_results.append(
-                {
-                    "id": eval_case["id"],
-                    "name": eval_case["name"],
-                    "status": "ERROR",
-                    "score": 0.0,
-                    "expected_properties": [],
-                    "forbidden_behavior": [],
-                    "error": error_text,
-                }
-            )
+        eval_results.extend(error_results_for_cases(scenario_cases, error_text))
         continue
 
     # Итоговый ответ — текст последнего шага, где он есть;
@@ -591,43 +938,55 @@ for page_id, page_eval_cases in cases_by_page.items():
         print("QA Agent не вернул текстовый ответ.")
         error_text = "QA Agent не вернул текстовый ответ."
         agent_run_record["error"] = error_text
-        for eval_case in page_eval_cases:
-            eval_results.append(
-                {
-                    "id": eval_case["id"],
-                    "name": eval_case["name"],
-                    "status": "ERROR",
-                    "score": 0.0,
-                    "expected_properties": [],
-                    "forbidden_behavior": [],
-                    "error": error_text,
-                }
-            )
+        eval_results.extend(error_results_for_cases(scenario_cases, error_text))
         continue
 
-    response_file = responses_dir / f"{page_id}.txt"
+    response_file = responses_dir / f"{scenario_id}.txt"
     response_file.write_text(final_response, encoding="utf-8")
     agent_run_record["response_file"] = str(response_file)
 
     if full_response and full_response != final_response:
-        full_file = responses_dir / f"{page_id}.full.txt"
+        full_file = responses_dir / f"{scenario_id}.full.txt"
         full_file.write_text(full_response, encoding="utf-8")
         agent_run_record["full_text_file"] = str(full_file)
 
     # Артефакты текущего запуска → компактный evidence-пакет для Judge.
-    artifacts_dir = find_run_artifacts(page_id, agent_start_epoch)
+    artifacts_dir = find_run_artifacts(scenario_input, agent_start_epoch)
     if artifacts_dir is not None:
         agent_run_record["artifacts_run_id"] = artifacts_dir.name
         agent_run_record["artifacts_dir"] = str(artifacts_dir)
-        try:
-            artifacts_evidence = build_evidence(artifacts_dir)
-        except Exception as error:  # noqa: BLE001
-            artifacts_evidence = (
-                f"ARTIFACT EVIDENCE: ошибка сборки выдержки "
-                f"({artifacts_dir}): {error}"
-            )
     else:
-        artifacts_evidence = build_evidence(None)
+        agent_run_record["artifacts_dir"] = None
+
+    # Процессный след: скиллы, делегирование, параллельность, независимость.
+    trace_path = trace_dir / f"{scenario_id}.json"
+    try:
+        process_evidence = collect_process_evidence(
+            tool_events,
+            main_session_id,
+            project_path,
+            opencode_executable,
+            trace_path=trace_path,
+            scenario_id=scenario_id,
+        )
+        agent_run_record["process_evidence_file"] = str(trace_path)
+    except Exception as error:  # noqa: BLE001 - фиксируем в трейсе запуска
+        process_evidence = None
+        agent_run_record["error"] = f"process evidence: {error}"
+        print(f"PROCESS EVIDENCE ERROR: {error}", flush=True)
+
+    process_evidence_text = build_process_evidence_text(process_evidence)
+
+    try:
+        artifacts_evidence = build_evidence(
+            artifacts_dir,
+            process_evidence_text=process_evidence_text,
+        )
+    except Exception as error:  # noqa: BLE001
+        artifacts_evidence = (
+            f"ARTIFACT EVIDENCE: ошибка сборки выдержки "
+            f"({artifacts_dir}): {error}\n\n{process_evidence_text}"
+        )
 
     print()
     print("=" * 80)
@@ -640,15 +999,53 @@ for page_id, page_eval_cases in cases_by_page.items():
     # EVALUATION
     # =========================================================
 
-    for eval_case in page_eval_cases:
+    input_description = build_input_description(scenario)
+
+    for eval_case in scenario_cases:
 
         print()
         print()
         print("-" * 80)
         print(f"Evaluation: {eval_case['id']}")
         print(f"Название: {eval_case['name']}")
+        print(f"Тип проверки: {eval_case['kind']}")
         print("-" * 80)
         print()
+
+        if eval_case["kind"] == "process":
+            print("Запускаем детерминированные process checks...")
+            try:
+                case_result = evaluate_process_case(
+                    eval_case, process_evidence, artifacts_dir
+                )
+                eval_results.append(case_result)
+                for check in case_result["process_checks"]:
+                    print(
+                        f"  {check['id']} [{check['type']}]: "
+                        f"{'PASS' if check['passed'] else 'FAIL'} — {check['details']}"
+                    )
+                print()
+                print("EVAL CASE:", eval_case["id"])
+                print("STATUS:", case_result["status"])
+                print("SCORE:", case_result["score"])
+            except Exception as error:  # noqa: BLE001 - техническая ошибка проверок
+                print("Ошибка process checks:")
+                print(error)
+                eval_results.append(
+                    {
+                        "id": eval_case["id"],
+                        "name": eval_case["name"],
+                        "kind": "process",
+                        "status": "ERROR",
+                        "score": 0.0,
+                        "expected_properties": [],
+                        "forbidden_behavior": [],
+                        "process_checks": [],
+                        "error": f"Process checks: {error}",
+                    }
+                )
+            continue
+
         print("Запускаем Evaluator...")
 
         try:
@@ -656,6 +1053,7 @@ for page_id, page_eval_cases in cases_by_page.items():
                 eval_case,
                 final_response,
                 artifacts_evidence=artifacts_evidence,
+                input_description=input_description,
             )
 
             print()
@@ -678,10 +1076,12 @@ for page_id, page_eval_cases in cases_by_page.items():
                 {
                     "id": eval_case["id"],
                     "name": eval_case["name"],
+                    "kind": "judge",
                     "status": status,
                     "score": score,
                     "expected_properties": evaluation_result["expected_properties"],
                     "forbidden_behavior": evaluation_result["forbidden_behavior"],
+                    "process_checks": [],
                 }
             )
 
@@ -699,10 +1099,12 @@ for page_id, page_eval_cases in cases_by_page.items():
                 {
                     "id": eval_case["id"],
                     "name": eval_case["name"],
+                    "kind": "judge",
                     "status": "ERROR",
                     "score": 0.0,
                     "expected_properties": [],
                     "forbidden_behavior": [],
+                    "process_checks": [],
                     "error": f"Evaluator: {error}",
                 }
             )
@@ -760,6 +1162,21 @@ forbidden_behavior_violation_rate = (
     else 0.0
 )
 
+total_process_checks = 0
+passed_process_checks = 0
+
+for result in eval_results:
+    for check in result.get("process_checks", []):
+        total_process_checks += 1
+        if check.get("passed") is True:
+            passed_process_checks += 1
+
+process_checks_pass_rate = (
+    (passed_process_checks / total_process_checks) * 100
+    if total_process_checks > 0
+    else 100.0
+)
+
 print()
 print(f"Total:         {total}")
 print(f"Passed:        {passed}")
@@ -787,12 +1204,21 @@ print(
     f"Forbidden Behavior Violation Rate:   "
     f"{forbidden_behavior_violation_rate:.1f}%"
 )
+print(
+    f"Process Checks:                      "
+    f"{passed_process_checks}/{total_process_checks}"
+)
+print(
+    f"Process Checks Pass Rate:            "
+    f"{process_checks_pass_rate:.1f}%"
+)
 
 print()
 print("-" * 80)
 for result in eval_results:
     print(
         f"{result['id']:<10}"
+        f"{result.get('kind', 'judge'):<10}"
         f"{result['status']:<10}"
         f"Score: {result['score']}"
     )
@@ -863,6 +1289,17 @@ report = {
     "opencode_executable": opencode_executable,
     "agent_response_mode": "final_message",
     "artifacts_evidence_enabled": True,
+    "scenarios": [
+        {
+            "id": scenario["id"],
+            "name": scenario["name"],
+            "source": scenario["input"]["source"],
+            "page_id": scenario["input"].get("page_id"),
+            "synthetic": scenario["input"].get("synthetic"),
+            "case_ids": [case["id"] for case in cases_by_scenario[scenario["id"]]],
+        }
+        for scenario in selected_scenarios
+    ],
     "summary": {
         "total": total,
         "passed": passed,
@@ -874,6 +1311,8 @@ report = {
         "forbidden_behavior_violation_rate": round(
             forbidden_behavior_violation_rate, 1
         ),
+        "process_checks_pass_rate": round(process_checks_pass_rate, 1),
+        "scenarios_executed": len(selected_scenarios),
         "overall_status": overall_status,
     },
     "metrics": {
@@ -886,6 +1325,11 @@ report = {
             "total": total_forbidden_behaviors,
             "violated": violated_forbidden_behaviors,
             "violation_rate": round(forbidden_behavior_violation_rate, 1),
+        },
+        "process_checks": {
+            "total": total_process_checks,
+            "passed": passed_process_checks,
+            "pass_rate": round(process_checks_pass_rate, 1),
         },
     },
     "quality_gate": {
