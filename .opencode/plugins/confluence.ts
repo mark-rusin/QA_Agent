@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
 import { Plugin } from "@opencode/plugin"
 
 const REQUIRED_ENV = ["CONFLUENCE_URL", "CONFLUENCE_EMAIL", "CONFLUENCE_API_TOKEN"] as const
@@ -10,9 +11,11 @@ const REQUIRED_ENV = ["CONFLUENCE_URL", "CONFLUENCE_EMAIL", "CONFLUENCE_API_TOKE
  * (e.g. a fresh clone started from another directory).
  */
 function loadDotEnvFallback() {
+    const pluginDir = dirname(fileURLToPath(import.meta.url))
     const candidates = [
         join(process.cwd(), ".opencode", ".env"),
-        join(process.cwd(), ".env")
+        join(process.cwd(), ".env"),
+        join(pluginDir, "..", ".env")
     ]
 
     for (const file of candidates) {

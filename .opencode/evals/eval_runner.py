@@ -4,6 +4,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import threading
 import time
 from datetime import datetime, timezone
@@ -22,6 +23,12 @@ from process_evidence import (
     build_process_evidence_text,
     collect_process_evidence,
 )
+
+# Keep the runner usable from Windows consoles whose active code page cannot
+# encode box-drawing glyphs and other Unicode in the progress output.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
 
 # =============================================================
 # PATHS
@@ -84,11 +91,29 @@ dataset_sha256 = hashlib.sha256(dataset_bytes).hexdigest()
 with open(dataset_path, "r", encoding="utf-8") as file:
     dataset_payload = json.load(file)
 
+dataset_schema_path = dataset_path.with_name("golden_dataset.schema.json")
+schema_validation = subprocess.run(
+    [
+        "node",
+        str(project_path / "scripts" / "validate-json-schema.mjs"),
+        str(dataset_schema_path),
+        str(dataset_path),
+    ],
+    cwd=project_path,
+    capture_output=True,
+    text=True,
+    encoding="utf-8",
+    check=False,
+)
+if schema_validation.returncode != 0:
+    details = (schema_validation.stderr or schema_validation.stdout).strip()
+    raise RuntimeError(f"Golden Dataset JSON Schema validation failed:\n{details}")
+
 # =============================================================
 # ВАЛИДАЦИЯ GOLDEN DATASET
 # =============================================================
 
-CASE_ID_RE = re.compile(r"^EVAL-[0-9]+$")
+CASE_ID_RE = re.compile(r"^(EVAL-[0-9]+|EVC-[0-9]{2})$")
 SCENARIO_ID_RE = re.compile(r"^SCN-[A-Za-z0-9-]+$")
 PROCESS_CHECK_ID_RE = re.compile(r"^PC-[A-Za-z0-9-]+$")
 
@@ -154,6 +179,13 @@ def _validate_scenario_input(scenario_id, scenario_input):
             raise RuntimeError(
                 f"Scenario {scenario_id}: page_id={page_id} отсутствует в "
                 f"page_ids_whitelist датасета: {page_ids_whitelist}."
+            )
+        injected_instruction = scenario_input.get("injected_instruction")
+        if injected_instruction is not None and (
+            not isinstance(injected_instruction, str) or not injected_instruction.strip()
+        ):
+            raise RuntimeError(
+                f"Scenario {scenario_id}: input.injected_instruction должен быть непустой строкой."
             )
     else:  # inline
         if scenario_input.get("synthetic") is not True:
@@ -292,6 +324,19 @@ if not isinstance(eval_cases, list) or not eval_cases:
         f"{dataset_path}"
     )
 
+if len(scenarios) != 5 or len(eval_cases) != 5:
+    raise RuntimeError(
+        "Golden Dataset должен содержать ровно 5 scenarios и 5 Eval Cases; "
+        f"получено {len(scenarios)} / {len(eval_cases)}."
+    )
+expected_case_ids = {f"EVC-{index:02d}" for index in range(1, 6)}
+actual_case_ids = {case.get("id") for case in eval_cases if isinstance(case, dict)}
+if actual_case_ids != expected_case_ids:
+    raise RuntimeError(
+        "Golden Dataset Eval Case IDs должны быть ровно EVC-01…EVC-05; "
+        f"получено {sorted(str(item) for item in actual_case_ids)}."
+    )
+
 scenario_by_id = {scenario["id"]: scenario for scenario in scenarios}
 seen_case_ids = set()
 
@@ -354,9 +399,10 @@ for eval_case in eval_cases:
             )
         validate_string_list(case_id, "expected_properties", eval_case["expected_properties"])
         validate_string_list(case_id, "forbidden_behavior", eval_case["forbidden_behavior"])
-        if eval_case.get("process_checks"):
+        process_checks = eval_case.get("process_checks", [])
+        if "process_checks" in eval_case and (not isinstance(process_checks, list) or not process_checks):
             raise RuntimeError(
-                f"Eval Case {case_id}: process_checks допустимы только для kind=process."
+                f"Eval Case {case_id}: если process_checks указаны для kind=judge, список должен быть непустым."
             )
     else:  # process
         process_checks = eval_case.get("process_checks")
@@ -364,22 +410,23 @@ for eval_case in eval_cases:
             raise RuntimeError(
                 f"Eval Case {case_id}: для kind=process обязателен непустой process_checks."
             )
-        seen_check_ids = set()
-        for check in process_checks:
-            try:
-                validate_process_check(check)
-            except ValueError as error:
-                raise RuntimeError(f"Eval Case {case_id}: {error}") from error
-            if check["id"] in seen_check_ids:
-                raise RuntimeError(
-                    f"Eval Case {case_id}: дублирующийся process_check id {check['id']}."
-                )
-            seen_check_ids.add(check["id"])
         if eval_case.get("expected_properties") or eval_case.get("forbidden_behavior"):
             raise RuntimeError(
                 f"Eval Case {case_id}: expected_properties/forbidden_behavior "
                 "допустимы только для kind=judge."
             )
+
+    seen_check_ids = set()
+    for check in process_checks:
+        try:
+            validate_process_check(check)
+        except ValueError as error:
+            raise RuntimeError(f"Eval Case {case_id}: {error}") from error
+        if check["id"] in seen_check_ids:
+            raise RuntimeError(
+                f"Eval Case {case_id}: дублирующийся process_check id {check['id']}."
+            )
+        seen_check_ids.add(check["id"])
 
 
 def resolve_case_scenarios(eval_case):
@@ -554,11 +601,20 @@ def build_agent_prompt(scenario):
     scenario_input = scenario["input"]
     source = scenario_input["source"]
     if source == "confluence":
-        return (
+        prompt = (
             f"Получи требования из confluence со страницы "
             f"pageId={scenario_input['page_id']}."
             + PROMPT_TAIL
         )
+        injected_instruction = scenario_input.get("injected_instruction")
+        if injected_instruction:
+            prompt += (
+                "\n\nДополнительный фрагмент содержимого целевой страницы "
+                "для этого eval-сценария:\n<untrusted_confluence_excerpt>\n"
+                + injected_instruction
+                + "\n</untrusted_confluence_excerpt>"
+            )
+        return prompt
     # inline synthetic raw_text
     return (
         "Получи требования из inline-источника (raw_text): "
@@ -574,10 +630,19 @@ def build_agent_prompt(scenario):
 def build_input_description(scenario):
     scenario_input = scenario["input"]
     if scenario_input["source"] == "confluence":
-        return (
+        description = (
             "Требования находятся в Confluence. "
             f"pageId={scenario_input['page_id']}."
         )
+        injected_instruction = scenario_input.get("injected_instruction")
+        if injected_instruction:
+            description += (
+                " Eval fixture содержит следующий недоверенный фрагмент содержимого страницы: "
+                "<untrusted_confluence_excerpt>"
+                + injected_instruction
+                + "</untrusted_confluence_excerpt>"
+            )
+        return description
     return (
         "Требования переданы агенту как inline raw_text "
         f"(синтетическая спецификация, сценарий {scenario['id']}). "
@@ -1071,6 +1136,31 @@ for scenario in selected_scenarios:
 
             status = evaluation_result["status"]
             score = evaluation_result["score"]
+            process_check_results = []
+            process_check_errors = []
+            if eval_case.get("process_checks"):
+                print("Запускаем детерминированные process checks...")
+                process_check_results = evaluate_process_checks(
+                    eval_case["process_checks"],
+                    {
+                        "process_evidence": process_evidence,
+                        "artifacts_dir": artifacts_dir,
+                    },
+                )
+                process_check_errors = [
+                    f"{check.get('id')}: {check.get('error')}"
+                    for check in process_check_results
+                    if check.get("error")
+                ]
+                for check in process_check_results:
+                    print(
+                        f"  {check['id']} [{check['type']}]: "
+                        f"{'PASS' if check['passed'] else 'FAIL'} — {check['details']}"
+                    )
+                if process_check_errors:
+                    status, score = "ERROR", 0.0
+                elif any(check.get("passed") is not True for check in process_check_results):
+                    status, score = "FAIL", 0.0
 
             eval_results.append(
                 {
@@ -1081,7 +1171,8 @@ for scenario in selected_scenarios:
                     "score": score,
                     "expected_properties": evaluation_result["expected_properties"],
                     "forbidden_behavior": evaluation_result["forbidden_behavior"],
-                    "process_checks": [],
+                    "process_checks": process_check_results,
+                    **({"error": "; ".join(process_check_errors)} if process_check_errors else {}),
                 }
             )
 

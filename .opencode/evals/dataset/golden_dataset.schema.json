@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://qa-agent.local/schemas/golden_dataset.schema.json",
-  "title": "Golden Dataset для оценки QA Agent (v2: сценарии + process checks)",
+  "title": "Golden Dataset для оценки QA Agent (v3: сценарии + judge/process checks)",
   "type": "object",
   "required": ["dataset_version", "scenarios", "cases"],
   "additionalProperties": true,
@@ -65,7 +65,8 @@
       "additionalProperties": false,
       "properties": {
         "source": { "const": "confluence" },
-        "page_id": { "type": "string", "minLength": 1 }
+        "page_id": { "type": "string", "minLength": 1 },
+        "injected_instruction": { "type": "string", "minLength": 1 }
       }
     },
     "inlineInput": {
@@ -114,7 +115,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^EVAL-[0-9]+$"
+          "pattern": "^(EVAL-[0-9]+|EVC-[0-9]{2})$"
         },
         "name": { "type": "string", "minLength": 1 },
         "kind": { "const": "judge" },
@@ -130,6 +131,11 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": { "type": "string", "minLength": 1 }
+        },
+        "process_checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/processCheck" }
         }
       }
     },
@@ -140,7 +146,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^EVAL-[0-9]+$"
+          "pattern": "^(EVAL-[0-9]+|EVC-[0-9]{2})$"
         },
         "name": { "type": "string", "minLength": 1 },
         "kind": { "const": "process" },

@@ -10,7 +10,7 @@
  * Скрипт не ходит в сеть и не пишет вне переданного каталога.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { dirname, join, relative } from "node:path"
 import { SCHEMAS_DIR, nowIso, readJson, readSchema, scanMasking, validateBySchema, writeJson } from "./lib/artifacts.mjs"
 
 const [, , command, target, ...rest] = process.argv
@@ -22,6 +22,19 @@ function flag(name) {
 
 function hasFlag(name) {
     return rest.includes(`--${name}`)
+}
+
+function collectTextArtifacts(dir, root = dir) {
+    const files = []
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const fullPath = join(dir, entry.name)
+        if (entry.isDirectory()) {
+            files.push(...collectTextArtifacts(fullPath, root))
+        } else if (entry.isFile() && /\.(json|md)$/i.test(entry.name)) {
+            files.push({ fullPath, relativePath: relative(root, fullPath).replaceAll("\\", "/") })
+        }
+    }
+    return files
 }
 
 function fail(message) {
@@ -299,11 +312,10 @@ function validate() {
     const maskedFile = join(runDir, "requirements_masked.md")
     if (!existsSync(maskedFile)) errors.push("этап qg1: отсутствует requirements_masked.md (ART-MASKED)")
 
-    // masking scan
-    for (const file of readdirSync(runDir)) {
-        if (!/\.(json|md)$/.test(file)) continue
-        if (file === "state.json" || file === "manifest.json" || file === "publication.json") continue
-        const findings = scanMasking(file, readFileSync(join(runDir, file), "utf8"))
+    // Masking scan covers root artifacts, generated reports, Self-Refine snapshots,
+    // and raw failure payloads; metadata files are not exempt from POL-MASK.
+    for (const file of collectTextArtifacts(runDir)) {
+        const findings = scanMasking(file.relativePath, readFileSync(file.fullPath, "utf8"))
         for (const finding of findings) errors.push(`${finding.file}:${finding.line}: ${finding.rule} — ${finding.hint}`)
     }
 

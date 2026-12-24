@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import Ajv2020 from "ajv/dist/2020.js"
 
 export const REPO_ROOT = fileURLToPath(new URL("../../", import.meta.url))
 export const SCHEMAS_DIR = join(REPO_ROOT, ".opencode", "schemas")
@@ -38,119 +39,33 @@ export function readSchema(name) {
     }
 }
 
-function valueType(value) {
-    if (value === null) return "null"
-    if (Array.isArray(value)) return "array"
-    if (typeof value === "number") return Number.isInteger(value) ? "integer" : "number"
-    return typeof value
+const createAjv = () => new Ajv2020({ allErrors: true, strict: true, allowUnionTypes: true, validateFormats: false })
+
+export function validateSchemaDefinition(schema) {
+    try {
+        createAjv().compile(schema)
+        return []
+    } catch (error) {
+        return [error.message]
+    }
 }
 
-function typeMatches(expected, value) {
-    const actual = valueType(value)
-    if (expected === "number") return actual === "number" || actual === "integer"
-    if (expected === "integer") return actual === "integer"
-    return actual === expected
-}
-
-function resolveRef(ref, root) {
-    if (!ref.startsWith("#/")) return undefined
-    return ref
-        .slice(2)
-        .split("/")
-        .reduce((node, key) => (node && typeof node === "object" ? node[key] : undefined), root)
-}
-
-function check(schema, value, path, root, errors) {
-    if (!schema || typeof schema !== "object") return
-
-    if (schema.$ref) {
-        const resolved = resolveRef(schema.$ref, root)
-        if (!resolved) {
-            errors.push(`${path}: unresolved $ref ${schema.$ref}`)
-            return
-        }
-        check(resolved, value, path, root, errors)
-        return
+export function validateAgainstSchema(schema, data) {
+    let validate
+    try {
+        validate = createAjv().compile(schema)
+    } catch (error) {
+        return [`ошибка компиляции JSON Schema: ${error.message}`]
     }
-
-    if (schema.type) {
-        const types = Array.isArray(schema.type) ? schema.type : [schema.type]
-        if (!types.some((type) => typeMatches(type, value))) {
-            errors.push(`${path}: ожидался тип ${types.join("|")}, получен ${valueType(value)}`)
-            return
-        }
-    }
-
-    if (schema.const !== undefined && JSON.stringify(value) !== JSON.stringify(schema.const)) {
-        errors.push(`${path}: ожидалось значение ${JSON.stringify(schema.const)}`)
-    }
-
-    if (Array.isArray(schema.enum) && !schema.enum.some((item) => JSON.stringify(item) === JSON.stringify(value))) {
-        errors.push(`${path}: значение ${JSON.stringify(value)} не входит в enum`)
-    }
-
-    if (typeof value === "string") {
-        if (typeof schema.minLength === "number" && value.length < schema.minLength) {
-            errors.push(`${path}: длина ${value.length} < minLength ${schema.minLength}`)
-        }
-        if (typeof schema.maxLength === "number" && value.length > schema.maxLength) {
-            errors.push(`${path}: длина ${value.length} > maxLength ${schema.maxLength}`)
-        }
-        if (typeof schema.pattern === "string") {
-            let re
-            try {
-                re = new RegExp(schema.pattern)
-            } catch {
-                errors.push(`${path}: некорректный pattern в схеме`)
-                return
-            }
-            if (!re.test(value)) errors.push(`${path}: значение не соответствует pattern ${schema.pattern}`)
-        }
-    }
-
-    if (typeof value === "number") {
-        if (typeof schema.minimum === "number" && value < schema.minimum) {
-            errors.push(`${path}: ${value} < minimum ${schema.minimum}`)
-        }
-        if (typeof schema.maximum === "number" && value > schema.maximum) {
-            errors.push(`${path}: ${value} > maximum ${schema.maximum}`)
-        }
-    }
-
-    if (Array.isArray(value)) {
-        if (typeof schema.minItems === "number" && value.length < schema.minItems) {
-            errors.push(`${path}: элементов ${value.length} < minItems ${schema.minItems}`)
-        }
-        if (typeof schema.maxItems === "number" && value.length > schema.maxItems) {
-            errors.push(`${path}: элементов ${value.length} > maxItems ${schema.maxItems}`)
-        }
-        if (schema.items) {
-            value.forEach((item, index) => check(schema.items, item, `${path}[${index}]`, root, errors))
-        }
-    }
-
-    if (value && typeof value === "object" && !Array.isArray(value)) {
-        const properties = schema.properties ?? {}
-        for (const key of schema.required ?? []) {
-            if (!(key in value)) errors.push(`${path}: отсутствует обязательное поле "${key}"`)
-        }
-        for (const [key, item] of Object.entries(value)) {
-            if (properties[key]) {
-                check(properties[key], item, `${path}.${key}`, root, errors)
-            } else if (schema.additionalProperties === false) {
-                errors.push(`${path}: неожидаемое поле "${key}"`)
-            } else if (schema.additionalProperties && typeof schema.additionalProperties === "object") {
-                check(schema.additionalProperties, item, `${path}.${key}`, root, errors)
-            }
-        }
-    }
+    validate(data)
+    return (validate.errors ?? []).map((error) => {
+        const path = error.instancePath || "$"
+        return `${path}: ${error.message}${error.params ? ` (${JSON.stringify(error.params)})` : ""}`
+    })
 }
 
 export function validateBySchema(schemaName, data) {
-    const schema = readSchema(schemaName)
-    const errors = []
-    check(schema, data, "$", schema, errors)
-    return errors
+    return validateAgainstSchema(readSchema(schemaName), data)
 }
 
 const MASK_RULES = [
