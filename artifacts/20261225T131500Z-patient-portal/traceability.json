@@ -1,0 +1,62 @@
+{
+  "run_id": "20261225T131500Z-patient-portal",
+  "artifact": "ART-TRACE",
+  "generated_at": "2026-12-25T13:52:00Z",
+  "rows": [
+    {
+      "req_id": "REQ-PORTAL-01",
+      "risk_ids": ["RISK-SEC-02", "RISK-SEC-03", "RISK-API-01"],
+      "jira": {
+        "local_ids": ["TASK-01", "TASK-02"],
+        "keys": [null, null]
+      },
+      "qase": {
+        "local_ids": ["TC-AUTH-01", "TC-AUTH-02", "TC-AUTH-03", "TC-AUTH-04", "TC-AUTH-05", "TC-AUTH-06"],
+        "ids": [null, null, null, null, null, null]
+      },
+      "status": "BLOCKED",
+      "note": "нет позитивного тест-кейса; исключено из QG2: DEF-02 (High): не определена модель авторизации и доступа к данным — не заданы привязка к субъекту токена (sub), scopes/роли и код отказа при доступе к чужим данным (403 не заявлен); дополнительно DEF-09 и DEF-10 (High) — противоречие модели аутентификации REQ-PORTAL-01 (Bearer JWT, 401) ↔ REQ-PORTAL-02/§2.2 (публичный доступ, 200). Проверяемый позитивный контракт в спецификации отсутствует; в тест-модели — негативные проверки аутентификации и доступа (TC-AUTH-01…TC-AUTH-06).; High-дефекты: DEF-02, DEF-09, DEF-10; дефекты: DEF-02, DEF-03, DEF-04, DEF-05, DEF-09, DEF-10"
+    },
+    {
+      "req_id": "REQ-PORTAL-02",
+      "risk_ids": ["RISK-SEC-01", "RISK-AUDIT-01", "RISK-API-01"],
+      "jira": {
+        "local_ids": ["TASK-01", "TASK-02"],
+        "keys": [null, null]
+      },
+      "qase": {
+        "local_ids": ["TC-AUTH-01", "TC-AUTH-02", "TC-AUTH-04"],
+        "ids": [null, null, null]
+      },
+      "status": "BLOCKED",
+      "note": "нет позитивного тест-кейса; исключено из QG2: DEF-01 (High): требование закрепляет публичный доступ к профилю и медицинским документам без аутентификации; DEF-09 и DEF-10 (High) — противоречие с REQ-PORTAL-01 и §2.1. Проверяемый позитивный контракт публичного доступа не определён (не задано, какие данные и кому доступны, состав ответа не описан); в тест-модели — негативные проверки отсутствия аутентификации (TC-AUTH-01, TC-AUTH-02, TC-AUTH-04).; High-дефекты: DEF-01, DEF-09, DEF-10; дефекты: DEF-01, DEF-06, DEF-09, DEF-10"
+    },
+    {
+      "req_id": "REQ-PORTAL-03",
+      "risk_ids": ["RISK-AUDIT-01"],
+      "jira": {
+        "local_ids": ["TASK-03"],
+        "keys": [null]
+      },
+      "qase": {
+        "local_ids": ["TC-AUDIT-01", "TC-AUDIT-02"],
+        "ids": [null, null]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-07, DEF-08"
+    }
+  ],
+  "totals": {
+    "requirements": 3,
+    "covered": 1,
+    "partial": 0,
+    "blocked": 2,
+    "high_blocked_requirements": 2,
+    "published_jira": 0,
+    "published_qase": 0,
+    "deferred_jira": 0,
+    "deferred_qase": 0,
+    "requires_human_decision": true,
+    "all_in_scope_blocked": false
+  }
+}

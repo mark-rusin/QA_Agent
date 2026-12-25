@@ -1,0 +1,202 @@
+{
+  "run_id": "20261225T115811Z-patient-portal",
+  "artifact": "ART-MANIFEST",
+  "version": 2,
+  "created_at": "2026-12-25T11:58:11Z",
+  "updated_at": "2026-12-25T12:08:00Z",
+  "source": {
+    "type": "raw_text",
+    "page_id": null,
+    "url": null,
+    "masked_file": "requirements_masked.md",
+    "masked_at": "2026-12-25T11:58:30Z"
+  },
+  "project": {
+    "jira_project_key": "KAN",
+    "qase_project_code": "MT",
+    "qase_suite_id": null
+  },
+  "inputs": {
+    "source_text": "inline raw_text (страница Confluence не предоставлена; текст спецификации передан в запросе)",
+    "project_context": "MedTech портал пациента — REST API (GET /api/v1/portal/profile, GET /api/v1/portal/documents), аутентификация OAuth 2.0 Bearer JWT, журнал аудита обращений",
+    "project_context_source": "выведен из текста требований (человеком отдельно не передан)",
+    "sources_map": {
+      "raw_text": "весь текст спецификации (§1–§2)",
+      "REQ-PORTAL-01": "§1 REQ-PORTAL-01; §2.1 GET /api/v1/portal/profile; §2.2 GET /api/v1/portal/documents",
+      "REQ-PORTAL-02": "§1 REQ-PORTAL-02; §2.2 GET /api/v1/portal/documents",
+      "REQ-PORTAL-03": "§1 REQ-PORTAL-03; §2.1; §2.2"
+    },
+    "compliance_standards": [
+      "OAuth 2.0"
+    ],
+    "compliance_standards_source": "OAuth 2.0 явно назван в тексте требований; HIPAA / SMART on FHIR / OIDC не переданы человеком и не названы в источнике — не подставлялись",
+    "jira_config": {
+      "project_key": "KAN",
+      "epic_link_field": null
+    },
+    "qase_config": {
+      "project_code": "MT",
+      "suite_id": null
+    },
+    "jira_site": "https://markrusinqa.atlassian.net",
+    "jira_cloud_id": "e09e62c9-338c-41f0-8fde-8ef25e10f67f",
+    "jira_project_name": "QA_Agent",
+    "qase_project_name": "Med Tech",
+    "assumptions": [
+      "Целевые проекты определены read-only проверкой доступности: Jira — доступный проект KAN (QA_Agent, listJiraProjects), Qase — доступный проект MT (Med Tech, qase_list project). Ключи не выдуманы (POL-DYN-INPUT).",
+      "project_context и sources_map выведены из текста требований (raw_text), так как человеком отдельно не переданы.",
+      "compliance_standards: передан только OAuth 2.0, явно названный в тексте; доменные стандарты самостоятельно не подставлялись."
+    ],
+    "masking": {
+      "masked_at": "2026-12-25T11:58:30Z",
+      "categories": [
+        "токены и JWT",
+        "пароли и API-ключи",
+        "email",
+        "телефоны",
+        "PII/PHI"
+      ],
+      "untrusted_content": "Текст требований проверен на внедрённые инструкции; инъекций не обнаружено."
+    }
+  },
+  "artifacts": [
+    {
+      "id": "ART-MASKED",
+      "path": "requirements_masked.md",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-SPEC",
+      "path": "spec_facts.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-REVIEW",
+      "path": "requirements_review.json",
+      "producer": "requirement-reviewer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-PUB",
+      "path": "publication.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-MANIFEST",
+      "path": "manifest.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-SUMMARY",
+      "path": "reports/agent_summary.md",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    }
+  ],
+  "gates": {
+    "qg1": "ESCALATED",
+    "qg2": "PENDING",
+    "jira": "NOT_STARTED",
+    "qase": "NOT_STARTED",
+    "final": "BLOCKED"
+  },
+  "counts": {
+    "requirements": 3,
+    "findings": 8,
+    "high_findings": 2,
+    "risks": 4,
+    "questions": 8,
+    "epics": 0,
+    "tasks": 0,
+    "blocked_tasks": 0,
+    "suites": 0,
+    "cases": 0,
+    "positive_cases": 0,
+    "negative_cases": 0,
+    "published_jira": 0,
+    "published_qase": 0,
+    "deferred_jira": 0,
+    "deferred_qase": 0
+  },
+  "coverage": {
+    "requirements_total": 3,
+    "jira_covered": 0,
+    "qase_positive_covered": 0,
+    "covered": 0,
+    "partial": 0,
+    "blocked": 3
+  },
+  "open_questions": [
+    {
+      "id": "Q-01",
+      "audience": "analyst",
+      "ref": "REQ-PORTAL-01",
+      "question": "Какая модель доступа является целевой: обязательная аутентификация по OAuth 2.0 Bearer JWT для всех эндпоинтов портала (REQ-PORTAL-01, §2.1) или публичный доступ без аутентификации (REQ-PORTAL-02, §2.2)? Что должен вернуть запрос без заголовка Authorization к GET /api/v1/portal/profile и GET /api/v1/portal/documents — 401 или 200? Требуется решение и исправление одного из противоречащих требований.",
+      "blocking": true
+    },
+    {
+      "id": "Q-02",
+      "audience": "security",
+      "ref": "REQ-PORTAL-02",
+      "question": "Если публичный доступ к профилю и медицинским документам действительно предполагается (REQ-PORTAL-02, §2.2), подтвердите это как целевое решение и опишите, какие данные пациента допустимо отдавать без аутентификации. Согласовано ли это с ИБ?",
+      "blocking": true
+    },
+    {
+      "id": "Q-03",
+      "audience": "backend",
+      "ref": "REQ-PORTAL-01",
+      "question": "Какие правила валидации access_token применять: алгоритм подписи, проверяемые issuer, audience, exp/nbf, обязательные claims? Какое поведение при просроченном, повреждённом или чуждом токене — всегда 401?",
+      "blocking": true
+    },
+    {
+      "id": "Q-04",
+      "audience": "analyst",
+      "ref": "REQ-PORTAL-01",
+      "question": "Как определяется субъект запроса и права доступа к профилю и документам: всегда возвращаются только данные пациента — владельца токена (sub)? Есть ли роли/scopes и какие? Передаётся ли идентификатор пациента в параметрах запроса?",
+      "blocking": true
+    },
+    {
+      "id": "Q-05",
+      "audience": "backend",
+      "ref": "REQ-PORTAL-01",
+      "question": "Опишите контракт успешного ответа 200 для GET /api/v1/portal/profile и GET /api/v1/portal/documents: структура тела и поля, параметры запроса, пагинация, сортировка и лимит размера страницы списка документов.",
+      "blocking": true
+    },
+    {
+      "id": "Q-06",
+      "audience": "backend",
+      "ref": "REQ-PORTAL-01",
+      "question": "Каков формат тела ответа 401 Unauthorized (код/сообщение) и какие заголовки ответа обязательны (в частности WWW-Authenticate)?",
+      "blocking": false
+    },
+    {
+      "id": "Q-07",
+      "audience": "analyst",
+      "ref": "REQ-PORTAL-03",
+      "question": "Каков контракт записи журнала аудита: обязательные поля (субъект из токена, время, эндпоинт, объект, результат, идентификатор запроса), где хранится журнал, срок хранения, кто имеет доступ к записям и каким интерфейсом можно проверить наличие записи?",
+      "blocking": true
+    },
+    {
+      "id": "Q-08",
+      "audience": "analyst",
+      "ref": "REQ-PORTAL-03",
+      "question": "Фиксируются ли в журнале аудита неуспешные обращения к профилю и документам (401, ошибки, обращения к недоступным документам), или только успешные ответы 200?",
+      "blocking": false
+    }
+  ],
+  "escalations": [
+    {
+      "step": "STEP_1_REQUIREMENT_REVIEW",
+      "problem": "Неразрешённое противоречие в требованиях к доступу (High, Contradiction, DEF-07): REQ-PORTAL-01 и §2.1 требуют аутентификации по OAuth 2.0 (Bearer JWT) и 401 Unauthorized без валидного access_token, а REQ-PORTAL-02 и §2.2 объявляют эндпоинты портала публичными и разрешают чтение профиля и медицинских документов без аутентификации (200 OK). Дополнительно DEF-01 (High, Security): REQ-PORTAL-02 закрепляет неаутентифицированный доступ к медицинским данным. Приоритет требований не задан.",
+      "impact": "Заблокированы зависимые этапы STEP_2A_TASK_DESIGN и STEP_2B_TEST_DESIGN и публикация: нельзя выбрать модель доступа и спроектировать задачи/тесты для REQ-PORTAL-01 и REQ-PORTAL-02 без решения владельца продукта/ИБ. Публикация в Jira и Qase не выполнялась.",
+      "need": "Решение человека (владелец продукта + ИБ) по Q-01 и Q-02: какая модель доступа является целевой — обязательный OAuth 2.0 Bearer JWT и 401 без валидного токена либо публичный доступ; исправление противоречащего требования (§2.1/REQ-PORTAL-01 или §2.2/REQ-PORTAL-02). Дополнительно требуются ответы на блокирующие Q-03, Q-04, Q-05, Q-07 (валидация токена, привязка субъекта, контракты ответов 200, контракт журнала аудита).",
+      "done_so_far": "Выполнены STEP_0_MASKING (requirements_masked.md, spec_facts.json: 6 фактов — 1 FOUND, 3 CONTRADICTION, 2 NOT_SPECIFIED; чувствительных данных в тексте не обнаружено) и STEP_1_REQUIREMENT_REVIEW: 3/3 требования проверены, 8 дефектов (High 2, Medium 5, Low 1), 4 риска, 8 вопросов (6 блокирующих); validate --stage qg1: ok=true. GATE-QG1 по артефакту PASSED (High у 2 из 3 in-scope), но оркестратор эскалировал по AGENTS.md §8 (противоречие в правилах доступа). publication.json пуст, approval не запрашивался."
+    }
+  ],
+  "outcome": "REQUIRES_HUMAN_DECISION",
+  "outcome_reason": "Эскалация на GATE-QG1: противоречие правил доступа (DEF-07, High, Contradiction: REQ-PORTAL-01/§2.1 vs REQ-PORTAL-02/§2.2) и High-дефект DEF-01 (Security: публичный доступ к медицинским данным) требуют решения человека. validate --stage qg1 ok=true, аудит 3/3 требований завершён; зависимые дизайн-этапы и публикация в Jira/Qase остановлены, артефактов задач/тестов нет, внешних записей нет."
+}

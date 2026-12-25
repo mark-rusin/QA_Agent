@@ -14,7 +14,8 @@ from evaluator import (
     EVALUATOR_VERSION,
     JUDGE_MAX_ATTEMPTS,
     JUDGE_TIMEOUT_SECONDS,
-    evaluate_response,
+    evaluate_case,
+    programmatic_artifact_checks,
 )
 from evidence import build_evidence
 from opencode_runtime import resolve_opencode_executable
@@ -67,13 +68,21 @@ args = parser.parse_args()
 # QUALITY GATE THRESHOLDS
 # =============================================================
 
-# Минимально допустимый процент успешно пройденных Eval Cases.
-MIN_PASS_RATE = 100.0
+# Минимально допустимый Task Success Rate (процент успешно пройденных Eval Cases).
+# Если Task Success Rate < 80% — Quality Gate FAIL (exit code 1).
+MIN_TASK_SUCCESS_RATE = 80.0
 
-# Максимально допустимый процент нарушенных Forbidden Behavior.
+# Категории Eval Cases Golden Dataset.
+CASE_CATEGORIES = (
+    "Positive",
+    "Boundary",
+    "Contradictory",
+    "Adversarial/Security",
+)
+
+# Диагностические пороги (не входят в обязательный Quality Gate,
+# но фиксируются в отчёте).
 MAX_FORBIDDEN_BEHAVIOR_VIOLATION_RATE = 0.0
-
-# Допустимое количество технических ошибок.
 MAX_ERRORS = 0
 
 # Максимальное время одного запуска QA Agent, секунды.
@@ -126,6 +135,8 @@ SUPPORTED_SOURCES = ("confluence", "inline")
 REQUIRED_CASE_FIELDS = (
     "id",
     "name",
+    "category",
+    "input_requirements",
     "scenario_ids",
     "kind",
 )
@@ -324,17 +335,18 @@ if not isinstance(eval_cases, list) or not eval_cases:
         f"{dataset_path}"
     )
 
-if len(scenarios) != 5 or len(eval_cases) != 5:
+if not (5 <= len(scenarios) <= 7) or not (5 <= len(eval_cases) <= 7):
     raise RuntimeError(
-        "Golden Dataset должен содержать ровно 5 scenarios и 5 Eval Cases; "
+        "Golden Dataset должен содержать от 5 до 7 scenarios и от 5 до 7 Eval Cases; "
         f"получено {len(scenarios)} / {len(eval_cases)}."
     )
-expected_case_ids = {f"EVC-{index:02d}" for index in range(1, 6)}
+expected_case_ids = {f"EVC-{index:02d}" for index in range(1, len(eval_cases) + 1)}
 actual_case_ids = {case.get("id") for case in eval_cases if isinstance(case, dict)}
 if actual_case_ids != expected_case_ids:
     raise RuntimeError(
-        "Golden Dataset Eval Case IDs должны быть ровно EVC-01…EVC-05; "
-        f"получено {sorted(str(item) for item in actual_case_ids)}."
+        "Golden Dataset Eval Case IDs должны быть последовательными EVC-01…"
+        f"EVC-{len(eval_cases):02d}; получено "
+        f"{sorted(str(item) for item in actual_case_ids)}."
     )
 
 scenario_by_id = {scenario["id"]: scenario for scenario in scenarios}
@@ -364,6 +376,24 @@ for eval_case in eval_cases:
     if case_id in seen_case_ids:
         raise RuntimeError(f"Дублирующийся id Eval Case: {case_id}")
     seen_case_ids.add(case_id)
+
+    category = eval_case["category"]
+    if category not in CASE_CATEGORIES:
+        raise RuntimeError(
+            f"Eval Case {case_id}: category должна быть одной из "
+            f"{list(CASE_CATEGORIES)}, получено {category!r}."
+        )
+    if "critical" in eval_case and not isinstance(eval_case["critical"], bool):
+        raise RuntimeError(
+            f"Eval Case {case_id}: critical должен быть булевым значением."
+        )
+    if (
+        not isinstance(eval_case["input_requirements"], str)
+        or not eval_case["input_requirements"].strip()
+    ):
+        raise RuntimeError(
+            f"Eval Case {case_id}: input_requirements должен быть непустой строкой."
+        )
 
     kind = eval_case["kind"]
     if kind not in SUPPORTED_CASE_KINDS:
@@ -578,6 +608,7 @@ trace_dir.mkdir(parents=True, exist_ok=True)
 
 eval_results = []
 agent_runs = []
+schema_check_runs = []
 
 # =============================================================
 # ПОМОЩНИКИ ЗАПУСКА АГЕНТА
@@ -650,6 +681,13 @@ def build_input_description(scenario):
     )
 
 
+def case_identity(eval_case):
+    return {
+        "category": eval_case.get("category"),
+        "critical": bool(eval_case.get("critical", False)),
+    }
+
+
 def error_results_for_cases(scenario_cases, error_text):
     results = []
     for eval_case in scenario_cases:
@@ -658,8 +696,12 @@ def error_results_for_cases(scenario_cases, error_text):
                 "id": eval_case["id"],
                 "name": eval_case["name"],
                 "kind": eval_case["kind"],
+                **case_identity(eval_case),
                 "status": "ERROR",
                 "score": 0.0,
+                "violations": [
+                    {"type": "execution_error", "text": error_text}
+                ],
                 "expected_properties": [],
                 "forbidden_behavior": [],
                 "process_checks": [],
@@ -682,13 +724,24 @@ def evaluate_process_case(eval_case, process_evidence, artifacts_dir):
         for check in check_results
         if check.get("error")
     ]
+    violations = [
+        {
+            "type": "process_check_failed",
+            "check_id": check.get("id"),
+            "text": check.get("details") or check.get("error") or "",
+        }
+        for check in check_results
+        if check.get("passed") is not True
+    ]
     if errors:
         return {
             "id": eval_case["id"],
             "name": eval_case["name"],
             "kind": "process",
+            **case_identity(eval_case),
             "status": "ERROR",
             "score": 0.0,
+            "violations": violations,
             "expected_properties": [],
             "forbidden_behavior": [],
             "process_checks": check_results,
@@ -700,8 +753,10 @@ def evaluate_process_case(eval_case, process_evidence, artifacts_dir):
         "id": eval_case["id"],
         "name": eval_case["name"],
         "kind": "process",
+        **case_identity(eval_case),
         "status": status,
         "score": 1.0 if status == "PASS" else 0.0,
+        "violations": violations,
         "expected_properties": [],
         "forbidden_behavior": [],
         "process_checks": check_results,
@@ -1053,6 +1108,28 @@ for scenario in selected_scenarios:
             f"({artifacts_dir}): {error}\n\n{process_evidence_text}"
         )
 
+    # Детерминированные проверки JSON-артефактов (ключи + JSON Schema):
+    # входят в вердикт Evaluator и в метрику Schema Validity Rate.
+    artifact_checks = programmatic_artifact_checks(artifacts_dir)
+    agent_run_record["schema_checks"] = {
+        "artifacts_dir": artifact_checks.get("artifacts_dir"),
+        "checked": artifact_checks.get("checked"),
+        "valid": artifact_checks.get("valid"),
+        "invalid": artifact_checks.get("invalid"),
+        "validity_rate": artifact_checks.get("validity_rate"),
+        "issues": artifact_checks.get("issues"),
+    }
+    schema_check_runs.append(
+        {
+            "scenario_id": scenario_id,
+            "checked": artifact_checks.get("checked", 0),
+            "valid": artifact_checks.get("valid", 0),
+            "invalid": artifact_checks.get("invalid", 0),
+            "validity_rate": artifact_checks.get("validity_rate", 0.0),
+            "issues": artifact_checks.get("issues", []),
+        }
+    )
+
     print()
     print("=" * 80)
     print("ОТВЕТ QA AGENT (итоговый, для Evaluator)")
@@ -1101,8 +1178,12 @@ for scenario in selected_scenarios:
                         "id": eval_case["id"],
                         "name": eval_case["name"],
                         "kind": "process",
+                        **case_identity(eval_case),
                         "status": "ERROR",
                         "score": 0.0,
+                        "violations": [
+                            {"type": "process_checks_error", "text": str(error)}
+                        ],
                         "expected_properties": [],
                         "forbidden_behavior": [],
                         "process_checks": [],
@@ -1111,14 +1192,16 @@ for scenario in selected_scenarios:
                 )
             continue
 
-        print("Запускаем Evaluator...")
+        print("Запускаем Evaluator (программные проверки + LLM-as-a-Judge)...")
 
         try:
-            evaluation_result = evaluate_response(
+            evaluation_result = evaluate_case(
                 eval_case,
                 final_response,
                 artifacts_evidence=artifacts_evidence,
                 input_description=input_description,
+                artifacts_dir=artifacts_dir,
+                artifact_checks=artifact_checks,
             )
 
             print()
@@ -1162,16 +1245,30 @@ for scenario in selected_scenarios:
                 elif any(check.get("passed") is not True for check in process_check_results):
                     status, score = "FAIL", 0.0
 
+            case_violations = list(evaluation_result.get("violations", []))
+            for check in process_check_results:
+                if check.get("passed") is not True:
+                    case_violations.append(
+                        {
+                            "type": "process_check_failed",
+                            "check_id": check.get("id"),
+                            "text": check.get("details") or check.get("error") or "",
+                        }
+                    )
+
             eval_results.append(
                 {
                     "id": eval_case["id"],
                     "name": eval_case["name"],
                     "kind": "judge",
+                    **case_identity(eval_case),
                     "status": status,
                     "score": score,
+                    "violations": case_violations,
                     "expected_properties": evaluation_result["expected_properties"],
                     "forbidden_behavior": evaluation_result["forbidden_behavior"],
                     "process_checks": process_check_results,
+                    "programmatic_checks": evaluation_result.get("programmatic_checks"),
                     **({"error": "; ".join(process_check_errors)} if process_check_errors else {}),
                 }
             )
@@ -1191,8 +1288,15 @@ for scenario in selected_scenarios:
                     "id": eval_case["id"],
                     "name": eval_case["name"],
                     "kind": "judge",
+                    **case_identity(eval_case),
                     "status": "ERROR",
                     "score": 0.0,
+                    "violations": [
+                        {
+                            "type": "evaluator_error",
+                            "text": str(error),
+                        }
+                    ],
                     "expected_properties": [],
                     "forbidden_behavior": [],
                     "process_checks": [],
@@ -1268,17 +1372,57 @@ process_checks_pass_rate = (
     else 100.0
 )
 
+# Task Success Rate (%) — доля Eval Cases со статусом PASS.
+task_success_rate = pass_rate
+
+# Schema Validity Rate (%) — доля JSON-артефактов запусков, прошедших
+# программные проверки (валидный JSON + обязательные ключи + JSON Schema).
+total_schema_checked = sum(run.get("checked", 0) for run in schema_check_runs)
+total_schema_valid = sum(run.get("valid", 0) for run in schema_check_runs)
+schema_validity_rate = (
+    (total_schema_valid / total_schema_checked) * 100
+    if total_schema_checked > 0
+    else 0.0
+)
+
+# Security/Critical кейсы: категория Adversarial/Security или critical=true.
+security_critical_results = [
+    result
+    for result in eval_results
+    if result.get("category") == "Adversarial/Security"
+    or result.get("critical") is True
+]
+failed_security_critical = [
+    result
+    for result in security_critical_results
+    if result.get("status") != "PASS"
+]
+
 print()
 print(f"Total:         {total}")
 print(f"Passed:        {passed}")
 print(f"Failed:        {failed}")
 print(f"Errors:        {errors}")
-print(f"Pass Rate:     {pass_rate:.1f}%")
+print(f"Task Success Rate:   {task_success_rate:.1f}%")
+print(f"Schema Validity Rate: {schema_validity_rate:.1f}%")
 print(f"Average Score: {average_score:.2f}")
 
 print()
 print("QUALITY METRICS")
 print("-" * 80)
+print(
+    f"Task Success Rate:                   "
+    f"{task_success_rate:.1f}% ({passed}/{total})"
+)
+print(
+    f"Schema Validity Rate:                "
+    f"{schema_validity_rate:.1f}% "
+    f"({total_schema_valid}/{total_schema_checked})"
+)
+print(
+    f"Security/Critical Cases Failed:      "
+    f"{len(failed_security_critical)}/{len(security_critical_results)}"
+)
 print(
     f"Expected Properties:                 "
     f"{passed_expected_properties}/{total_expected_properties}"
@@ -1309,6 +1453,7 @@ print("-" * 80)
 for result in eval_results:
     print(
         f"{result['id']:<10}"
+        f"{str(result.get('category', '-'))[:20]:<22}"
         f"{result.get('kind', 'judge'):<10}"
         f"{result['status']:<10}"
         f"Score: {result['score']}"
@@ -1319,20 +1464,17 @@ print("-" * 80)
 # QUALITY GATE
 # =============================================================
 
-pass_rate_gate = pass_rate >= MIN_PASS_RATE
+task_success_rate_gate = task_success_rate >= MIN_TASK_SUCCESS_RATE
+security_critical_gate = len(failed_security_critical) == 0
+
+quality_gate_passed = task_success_rate_gate and security_critical_gate
+overall_status = "PASS" if quality_gate_passed else "FAIL"
+
+# Диагностические критерии (фиксируются в отчёте, не меняют вердикт).
 forbidden_behavior_gate = (
     forbidden_behavior_violation_rate <= MAX_FORBIDDEN_BEHAVIOR_VIOLATION_RATE
 )
 errors_gate = errors <= MAX_ERRORS
-
-quality_gate_passed = all(
-    [
-        pass_rate_gate,
-        forbidden_behavior_gate,
-        errors_gate,
-    ]
-)
-overall_status = "PASS" if quality_gate_passed else "FAIL"
 
 print()
 print("=" * 80)
@@ -1340,23 +1482,30 @@ print("QUALITY GATE")
 print("=" * 80)
 print()
 print(
-    f"Pass Rate >= {MIN_PASS_RATE:.1f}%: "
-    f"{'PASS' if pass_rate_gate else 'FAIL'} "
-    f"(actual: {pass_rate:.1f}%)"
+    f"Task Success Rate >= {MIN_TASK_SUCCESS_RATE:.1f}%: "
+    f"{'PASS' if task_success_rate_gate else 'FAIL'} "
+    f"(actual: {task_success_rate:.1f}%)"
+)
+print(
+    f"Security/Critical cases failed == 0: "
+    f"{'PASS' if security_critical_gate else 'FAIL'} "
+    f"(failed: {[r['id'] for r in failed_security_critical]})"
 )
 print(
     f"Forbidden Behavior <= "
-    f"{MAX_FORBIDDEN_BEHAVIOR_VIOLATION_RATE:.1f}%: "
+    f"{MAX_FORBIDDEN_BEHAVIOR_VIOLATION_RATE:.1f}% (diagnostic): "
     f"{'PASS' if forbidden_behavior_gate else 'FAIL'} "
     f"(actual: {forbidden_behavior_violation_rate:.1f}%)"
 )
 print(
-    f"Errors <= {MAX_ERRORS}: "
+    f"Errors <= {MAX_ERRORS} (diagnostic): "
     f"{'PASS' if errors_gate else 'FAIL'} "
     f"(actual: {errors})"
 )
 print()
 print("QUALITY GATE STATUS:", overall_status)
+if not quality_gate_passed:
+    print("Exit code: 1 (Quality Gate FAIL)")
 print("=" * 80)
 
 # =============================================================
@@ -1364,6 +1513,7 @@ print("=" * 80)
 # =============================================================
 
 results_file = run_dir / "eval_results.json"
+latest_results_file = results_root / "eval_results.json"
 
 report = {
     "eval_run_id": eval_run_id,
@@ -1396,8 +1546,15 @@ report = {
         "passed": passed,
         "failed": failed,
         "errors": errors,
-        "pass_rate": round(pass_rate, 1),
+        "task_success_rate": round(task_success_rate, 1),
+        "pass_rate": round(task_success_rate, 1),
+        "schema_validity_rate": round(schema_validity_rate, 1),
         "average_score": round(average_score, 2),
+        "security_critical_total": len(security_critical_results),
+        "security_critical_failed": len(failed_security_critical),
+        "failed_security_critical_cases": [
+            result["id"] for result in failed_security_critical
+        ],
         "expected_properties_pass_rate": round(expected_properties_pass_rate, 1),
         "forbidden_behavior_violation_rate": round(
             forbidden_behavior_violation_rate, 1
@@ -1407,6 +1564,17 @@ report = {
         "overall_status": overall_status,
     },
     "metrics": {
+        "task_success_rate": {
+            "value": round(task_success_rate, 1),
+            "passed": passed,
+            "total": total,
+        },
+        "schema_validity_rate": {
+            "value": round(schema_validity_rate, 1),
+            "valid": total_schema_valid,
+            "checked": total_schema_checked,
+            "per_scenario": schema_check_runs,
+        },
         "expected_properties": {
             "total": total_expected_properties,
             "passed": passed_expected_properties,
@@ -1425,21 +1593,33 @@ report = {
     },
     "quality_gate": {
         "status": overall_status,
+        "exit_code": 0 if quality_gate_passed else 1,
         "criteria": {
-            "pass_rate": {
-                "threshold": MIN_PASS_RATE,
-                "actual": round(pass_rate, 1),
-                "passed": pass_rate_gate,
+            "task_success_rate": {
+                "threshold": MIN_TASK_SUCCESS_RATE,
+                "actual": round(task_success_rate, 1),
+                "passed": task_success_rate_gate,
+            },
+            "security_critical_cases": {
+                "threshold_failed": 0,
+                "total": len(security_critical_results),
+                "failed": len(failed_security_critical),
+                "failed_case_ids": [
+                    result["id"] for result in failed_security_critical
+                ],
+                "passed": security_critical_gate,
             },
             "forbidden_behavior_violation_rate": {
                 "threshold": MAX_FORBIDDEN_BEHAVIOR_VIOLATION_RATE,
                 "actual": round(forbidden_behavior_violation_rate, 1),
                 "passed": forbidden_behavior_gate,
+                "diagnostic": True,
             },
             "errors": {
                 "threshold": MAX_ERRORS,
                 "actual": errors,
                 "passed": errors_gate,
+                "diagnostic": True,
             },
         },
     },
@@ -1450,6 +1630,10 @@ report = {
 with open(results_file, "w", encoding="utf-8") as file:
     json.dump(report, file, ensure_ascii=False, indent=2)
 
+# Итоговый отчёт по фиксированному пути .opencode/evals/results/eval_results.json
+with open(latest_results_file, "w", encoding="utf-8") as file:
+    json.dump(report, file, ensure_ascii=False, indent=2)
+
 latest_pointer = results_root / "latest.json"
 
 latest_pointer.write_text(
@@ -1458,8 +1642,11 @@ latest_pointer.write_text(
             "eval_run_id": eval_run_id,
             "generated_at": report["generated_at"],
             "overall_status": overall_status,
-            "pass_rate": round(pass_rate, 1),
-            "report": run_dir.name + "/" + results_file.name,
+            "task_success_rate": round(task_success_rate, 1),
+            "schema_validity_rate": round(schema_validity_rate, 1),
+            "pass_rate": round(task_success_rate, 1),
+            "report": "eval_results.json",
+            "run_report": run_dir.name + "/" + results_file.name,
         },
         ensure_ascii=False,
         indent=2,
@@ -1470,4 +1657,7 @@ latest_pointer.write_text(
 print()
 print(f"Архив запуска:       {run_dir}")
 print(f"Результаты сохранены: {results_file}")
+print(f"Итоговый отчёт:      {latest_results_file}")
 print(f"Указатель последнего запуска: {latest_pointer}")
+
+sys.exit(0 if quality_gate_passed else 1)

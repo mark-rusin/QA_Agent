@@ -1,0 +1,726 @@
+{
+  "run_id": "20261225T112242Z-medtech-access-control",
+  "artifact": "ART-JIRA",
+  "version": 1,
+  "generated_at": "2026-12-25T12:10:00Z",
+  "project_key": "KAN",
+  "epic_link_field": null,
+  "totals": {
+    "epics": 5,
+    "tasks": 21,
+    "subtasks": 0,
+    "blocked": 5,
+    "estimate_days": 39
+  },
+  "issues": [
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-01",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Регистрация нового пользователя (POST /api/v1/auth/register)",
+      "description": "Эпик объединяет задачи по регистрации нового пользователя через Web UI и POST /api/v1/auth/register (§2 REQ-REG, §3.1): обязательные поля Email, Номер телефона, Имя, Пароль (REQ-REG-01), валидация Email по RFC 5322 и уникальность в системе (REQ-REG-02), политика пароля 8–64 символа с обязательными классами (REQ-REG-03), валидация телефона по E.164 (REQ-REG-04); коды ответа 201 Created, 400 Bad Request, 409 Conflict (FACT-REGISTER-STATUS). Не определены спецификацией: роль при регистрации и порядок выдачи ролей (DEF-25, Q-21), правила валидации поля Имя (DEF-26, Q-22), нормализация Email при проверке уникальности (DEF-36, Q-23), исчерпывающий перечень спецсимволов пароля (DEF-37, Q-24), хеширование и хранение пароля (DEF-08, RISK-SEC-04, Q-30), жизненный цикл телефона (DEF-27, Q-25) и уникальность телефона в требовании (DEF-41, Q-26). Локально заблокированных задач нет: позитивный контракт регистрации проверяем (201 Created, 400 Bad Request, 409 Conflict — FACT-REGISTER-STATUS).",
+      "req_ids": ["REQ-REG-01", "REQ-REG-02", "REQ-REG-03", "REQ-REG-04"],
+      "risk_ids": ["RISK-PRIV-01", "RISK-SEC-04"],
+      "priority": "High",
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "EPIC#user-registration",
+      "blocking_reason": null,
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:EPIC-01", "spec:EPIC#user-registration", "req:REQ-REG-01", "req:REQ-REG-02", "req:REQ-REG-03", "req:REQ-REG-04", "risk:RISK-PRIV-01", "risk:RISK-SEC-04"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-01",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Эндпоинт регистрации POST /api/v1/auth/register: приём обязательных полей и создание пользователя",
+      "description": "Реализовать регистрацию через POST /api/v1/auth/register (§3.1): приём обязательных полей Email, Номер телефона, Имя, Пароль (REQ-REG-01) и ответ 201 Created при успешной регистрации (FACT-REGISTER-STATUS). Коды: 201 Created — пользователь успешно зарегистрирован; 400 Bad Request — ошибка валидации формата полей (Email, пароль, телефон); 409 Conflict — пользователь с таким Email или телефоном уже существует (FACT-REGISTER-STATUS). Не определены спецификацией: роль, присваиваемая пользователю при регистрации, и порядок выдачи клинических ролей INTERN/RESIDENT/ATTENDING/CHIEF/ADMIN/SUPPORT_LEAD (DEF-25, Q-21); правила валидации поля Имя (fullName) — обязательность, длина, допустимые символы (DEF-26, Q-22). Валидация Email — TASK-02, пароля — TASK-03, телефона — TASK-04.",
+      "req_ids": ["REQ-REG-01"],
+      "risk_ids": [],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-REG-01",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given в системе нет пользователя с указанными Email и телефоном; When пользователь через Web UI отправляет POST /api/v1/auth/register с обязательными полями email, phone, fullName, password; Then сервис возвращает 201 Created и пользователь успешно зарегистрирован (FACT-REGISTER-STATUS, §3.1).",
+        "Given одно из обязательных полей (Email, Номер телефона, Имя, Пароль) не заполнено; When отправлен POST /api/v1/auth/register; Then пользователь не создаётся; правила валидации поля Имя в спецификации не заданы (DEF-26, Q-22), а 400 Bad Request относится к ошибке валидации формата полей Email, пароля, телефона (FACT-REGISTER-STATUS, §3.1).",
+        "Given пользователь уже зарегистрирован с таким Email или телефоном; When отправлен POST /api/v1/auth/register с теми же значениями; Then возвращается 409 Conflict — пользователь с таким Email или телефоном уже существует (FACT-REGISTER-STATUS).",
+        "Given регистрация выполнена; When проверяется присвоенная пользователю роль; Then роль при регистрации и порядок выдачи клинических ролей в спецификации не заданы (DEF-25, Q-21)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/auth/register",
+        "headers": {"Content-Type": "application/json"},
+        "dto": "Request Body (§3.1): {\"email\": \"***\", \"phone\": \"***\", \"fullName\": \"John Smith\", \"password\": \"***\"}; обязательные поля: Email, Номер телефона, Имя, Пароль (REQ-REG-01).",
+        "status_codes": ["201 Created", "400 Bad Request", "409 Conflict"],
+        "notes": "Коды из FACT-REGISTER-STATUS (category=http_status, state=FOUND). Роль при регистрации и порядок выдачи ролей не заданы (DEF-25, Q-21); правила валидации поля fullName не заданы (DEF-26, Q-22); Content-Type: application/json (§3.1)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-01", "spec:REQ-REG-01", "req:REQ-REG-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-02",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Валидация формата RFC 5322 и уникальность Email при регистрации",
+      "description": "Реализовать проверку поля Email при регистрации (REQ-02, §2, §3.1): обязательность, соответствие стандарту RFC 5322 и уникальность в системе (FACT-EMAIL-FORMAT); при ошибке формата — 400 Bad Request, при занятом Email или телефоне — 409 Conflict (FACT-REGISTER-STATUS). Не определены спецификацией: нормализация Email при проверке уникальности (регистр, пробелы по краям, plus-адресация, юникод, IDN-домены) и атомарность проверки при конкурентной регистрации (DEF-36, Q-23).",
+      "req_ids": ["REQ-REG-02"],
+      "risk_ids": ["RISK-PRIV-01"],
+      "priority": "High",
+      "estimate_days": 1,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-REG-02",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given Email указан в формате, соответствующем RFC 5322, и такой Email в системе не зарегистрирован; When отправлен POST /api/v1/auth/register с этим Email; Then Email принят, пользователь регистрируется (201 Created, FACT-EMAIL-FORMAT, FACT-REGISTER-STATUS).",
+        "Given Email не соответствует стандарту RFC 5322; When отправлен POST /api/v1/auth/register; Then возвращается 400 Bad Request — ошибка валидации формата полей (FACT-EMAIL-FORMAT, FACT-REGISTER-STATUS).",
+        "Given Email уже зарегистрирован в системе; When отправлен POST /api/v1/auth/register с этим Email; Then возвращается 409 Conflict — пользователь с таким Email или телефоном уже существует (FACT-EMAIL-FORMAT, FACT-REGISTER-STATUS).",
+        "Given Email указан в другом регистре или с пробелами по краям; When проверяется уникальность Email; Then правила нормализации Email при проверке уникальности в спецификации не заданы (DEF-36, Q-23)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/auth/register",
+        "headers": {"Content-Type": "application/json"},
+        "dto": "Поле email обязательно, должно соответствовать стандарту RFC 5322 и быть уникальным в системе (REQ-REG-02, FACT-EMAIL-FORMAT).",
+        "status_codes": ["201 Created", "400 Bad Request", "409 Conflict"],
+        "notes": "Коды из FACT-REGISTER-STATUS (category=http_status, state=FOUND). Нормализация Email при проверке уникальности и атомарность проверки при конкурентной регистрации не заданы (DEF-36, Q-23); раскрытие существования учётной записи кодом 409 отражено в RISK-PRIV-01."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-02", "spec:REQ-REG-02", "req:REQ-REG-02", "risk:RISK-PRIV-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-03",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Политика сложности пароля при регистрации: 8–64 символа, заглавная буква, цифра, спецсимвол",
+      "description": "Реализовать валидацию пароля при регистрации (REQ-REG-03, §2): длина от 8 до 64 символов, минимум одна заглавная буква, одна цифра и один специальный символ (!@#$%^&*) (FACT-PWD-LEN, FACT-PWD-CLASSES); при нарушении — 400 Bad Request — ошибка валидации формата полей (FACT-REGISTER-STATUS). Не определены спецификацией: является ли перечень !@#$%^&* исчерпывающим, допустимы ли другие символы, пробел и буквы других алфавитов (DEF-37, Q-24); требования к безопасному хранению пароля — алгоритм хеширования (KDF), соль, запрет обратимого хранения и логирования (DEF-08, RISK-SEC-04, Q-30).",
+      "req_ids": ["REQ-REG-03"],
+      "risk_ids": ["RISK-SEC-04"],
+      "priority": "High",
+      "estimate_days": 1,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-REG-03",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given пароль длиной от 8 до 64 символов содержит минимум одну заглавную букву, одну цифру и один специальный символ (!@#$%^&*); When отправлен POST /api/v1/auth/register с таким паролем; Then пароль принят, пользователь регистрируется (201 Created, FACT-PWD-LEN, FACT-PWD-CLASSES, FACT-REGISTER-STATUS).",
+        "Given пароль длиной 7 символов (на единицу меньше минимума) и во всём остальном удовлетворяет политике; When отправлен POST /api/v1/auth/register; Then возвращается 400 Bad Request — ошибка валидации формата полей (FACT-PWD-LEN: min 8, boundary_candidates 7/8/64/65; FACT-REGISTER-STATUS).",
+        "Given пароль длиной 65 символов (на единицу больше максимума) и во всём остальном удовлетворяет политике; When отправлен POST /api/v1/auth/register; Then возвращается 400 Bad Request — ошибка валидации формата полей (FACT-PWD-LEN: max 64, boundary_candidates 7/8/64/65; FACT-REGISTER-STATUS).",
+        "Given пароль не содержит заглавной буквы (или не содержит цифры, или не содержит специального символа); When отправлен POST /api/v1/auth/register; Then возвращается 400 Bad Request — ошибка валидации формата полей (FACT-PWD-CLASSES, FACT-REGISTER-STATUS).",
+        "Given пароль содержит символ вне перечня !@#$%^&* или буквы других алфавитов; When отправлен POST /api/v1/auth/register; Then ожидаемый результат не определён: перечень специальных символов и допустимые алфавиты в спецификации не уточнены (DEF-37, Q-24)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/auth/register",
+        "headers": {"Content-Type": "application/json"},
+        "dto": "Поле password: от 8 до 64 символов, минимум 1 заглавная буква, 1 цифра, 1 специальный символ (!@#$%^&*) (REQ-REG-03, FACT-PWD-LEN, FACT-PWD-CLASSES).",
+        "status_codes": ["201 Created", "400 Bad Request"],
+        "notes": "Границы длины из FACT-PWD-LEN (min 8, max 64, boundary_candidates 7/8/64/65); классы символов из FACT-PWD-CLASSES; коды из FACT-REGISTER-STATUS (category=http_status, state=FOUND). Перечень !@#$%^&* — исчерпывающий или пример, не определено (DEF-37, Q-24); требования к хешированию и хранению пароля не заданы (DEF-08, RISK-SEC-04, Q-30)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-03", "spec:REQ-REG-03", "req:REQ-REG-03", "risk:RISK-SEC-04"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-04",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Валидация номера телефона по стандарту E.164 при регистрации",
+      "description": "Реализовать валидацию поля Номер телефона при регистрации (REQ-REG-04, §2): поле обязательно и должно валидироваться по международному стандарту E.164 (FACT-PHONE-FORMAT); при ошибке формата — 400 Bad Request, при существующем Email или телефоне — 409 Conflict (FACT-REGISTER-STATUS). Не определены спецификацией: жизненный цикл номера телефона — подтверждение номера при регистрации (OTP), смена номера пользователем, повторное использование освободившегося номера (DEF-27, Q-25); уникальность номера телефона в REQ-REG-04 не закреплена и следует только из 409 Conflict в §3.1 (DEF-41, Q-26).",
+      "req_ids": ["REQ-REG-04"],
+      "risk_ids": ["RISK-PRIV-01"],
+      "priority": "Medium",
+      "estimate_days": 1,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-REG-04",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given номер телефона указан в международном формате E.164 и не зарегистрирован в системе; When отправлен POST /api/v1/auth/register с этим номером; Then номер принят, пользователь регистрируется (201 Created, FACT-PHONE-FORMAT, FACT-REGISTER-STATUS).",
+        "Given номер телефона не соответствует стандарту E.164; When отправлен POST /api/v1/auth/register; Then возвращается 400 Bad Request — ошибка валидации формата полей (FACT-PHONE-FORMAT, FACT-REGISTER-STATUS).",
+        "Given поле Номер телефона не заполнено; When отправлен POST /api/v1/auth/register; Then пользователь не регистрируется: поле обязательно (REQ-REG-04, FACT-PHONE-FORMAT).",
+        "Given номер телефона уже используется другим пользователем; When отправлен POST /api/v1/auth/register с этим номером; Then возвращается 409 Conflict — пользователь с таким Email или телефоном уже существует (FACT-REGISTER-STATUS); уникальность телефона в REQ-REG-04 не закреплена (DEF-41, Q-26).",
+        "Given пользователь меняет номер телефона или подтверждает его при регистрации; When ищется сценарий подтверждения/смены номера; Then сценарий подтверждения номера, смены номера и повторного использования освободившегося номера в спецификации не описан (DEF-27, Q-25)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/auth/register",
+        "headers": {"Content-Type": "application/json"},
+        "dto": "Поле phone обязательно и валидируется по международному стандарту E.164 (REQ-REG-04, FACT-PHONE-FORMAT); пример значения в источнике замаскирован (***).",
+        "status_codes": ["201 Created", "400 Bad Request", "409 Conflict"],
+        "notes": "Коды из FACT-REGISTER-STATUS (category=http_status, state=FOUND). Уникальность телефона следует только из 409 Conflict §3.1 (DEF-41, Q-26); подтверждение номера, смена номера и повторное использование освободившегося номера не описаны (DEF-27, Q-25); раскрытие существования учётной записи кодом 409 отражено в RISK-PRIV-01."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-04", "spec:REQ-REG-04", "req:REQ-REG-04", "risk:RISK-PRIV-01"]
+    },
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-02",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Аутентификация, выдача токенов и защита от Brute-Force (POST /api/v1/auth/login)",
+      "description": "Эпик объединяет задачи по входу по связке (Email или Телефон) + Пароль (REQ-AUTH-01), выдаче пары токенов access_token (15 минут) и refresh_token (7 дней) (REQ-AUTH-02) и временной блокировке учётной записи при превышении лимита неудачных попыток ввода пароля (REQ-AUTH-03) через POST /api/v1/auth/login (§3.2). Спецификация задаёт эндпоинт, тело запроса {login, password}, ответы 200 OK с парой токенов, 401 Unauthorized, 423 Locked (FACT-LOGIN-STATUS), RS256 Bearer JWT и TTL токенов (FACT-TOKEN-ALG, FACT-ACCESS-TTL, FACT-REFRESH-TTL). Не определены спецификацией: поверхность OAuth 2.0 / OIDC / SMART on FHIR и правила выдачи scopes (DEF-16, RISK-ARCH-01, Q-11), жизненный цикл refresh_token и logout (DEF-17, Q-12), статус refresh_token как Bearer и абсолютность срока 7 дней (DEF-32, Q-12), параметры блокировки — лимит, окно, длительность (DEF-05, FACT-ATTEMPT-LIMIT = NOT_SPECIFIED, Q-01), смена и восстановление пароля (DEF-14, Q-09), нормализация логина (DEF-31, Q-10), код ответа для невалидного тела запроса (DEF-15, Q-29). Задача TASK-07 (REQ-AUTH-03) локально заблокирована по AGENTS.md §8.1: проверяемый позитивный контракт блокировки отсутствует; TASK-05 и TASK-06 сохраняют проверяемый позитивный контракт.",
+      "req_ids": ["REQ-AUTH-01", "REQ-AUTH-02", "REQ-AUTH-03"],
+      "risk_ids": ["RISK-PRIV-01", "RISK-SEC-01", "RISK-SEC-02", "RISK-SEC-03", "RISK-ARCH-01"],
+      "priority": "High",
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "EPIC#authentication-and-tokens",
+      "blocking_reason": null,
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:EPIC-02", "spec:EPIC#authentication-and-tokens", "req:REQ-AUTH-01", "req:REQ-AUTH-02", "req:REQ-AUTH-03", "risk:RISK-PRIV-01", "risk:RISK-SEC-01", "risk:RISK-SEC-02", "risk:RISK-SEC-03", "risk:RISK-ARCH-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-05",
+      "jira_key": null,
+      "parent_local_id": "EPIC-02",
+      "summary": "Вход по связке (Email или Телефон) + Пароль: POST /api/v1/auth/login",
+      "description": "Реализовать вход в систему по связке (Email или Телефон) + Пароль (REQ-AUTH-01, §2, §3.2): приём единого поля login и поля password, проверка учётных данных; 200 OK — возвращается пара токенов (FACT-LOGIN-STATUS); 401 Unauthorized — неверный логин или пароль (FACT-LOGIN-STATUS). Не определены спецификацией: сценарий смены и восстановления пароля (DEF-14, Q-09); нормализация идентификатора входа — регистр Email, допустимый формат телефона (DEF-31, Q-10); код ответа для невалидного или пустого тела запроса и схема тела ответа об ошибке (DEF-15, Q-29). Выдача и состав токенов — TASK-06; блокировка учётной записи (423 Locked) — TASK-07.",
+      "req_ids": ["REQ-AUTH-01"],
+      "risk_ids": ["RISK-PRIV-01"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-AUTH-01",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given зарегистрированный пользователь с валидными Email или Телефоном и Паролем; When пользователь отправляет POST /api/v1/auth/login с полями login и password; Then возвращается 200 OK — возвращается пара токенов access_token и refresh_token (FACT-LOGIN-STATUS, §3.2).",
+        "Given пользователь ввёл неверный логин или неверный пароль; When отправлен POST /api/v1/auth/login; Then возвращается 401 Unauthorized — неверный логин или пароль (FACT-LOGIN-STATUS), токены не выдаются.",
+        "Given пользователь вводит Email в другом регистре или телефон в отличном от E.164 виде; When отправлен POST /api/v1/auth/login; Then ожидаемый результат не определён: правила нормализации идентификатора входа в спецификации не заданы (DEF-31, Q-10).",
+        "Given пользователь забыл пароль; When он ищет сценарий смены или восстановления пароля; Then сценарий и эндпоинты смены/восстановления пароля в спецификации отсутствуют (DEF-14, Q-09).",
+        "Given отправлено невалидное или пустое тело запроса POST /api/v1/auth/login; When запрос обработан; Then код ответа для невалидного тела запроса и схема тела ответа об ошибке в спецификации не заданы (DEF-15, Q-29)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/auth/login",
+        "headers": {"Content-Type": "application/json"},
+        "dto": "Request Body (§3.2): {\"login\": \"***\", \"password\": \"***\"} — единое поле login (Email или Телефон) и поле password; Response 200 OK: {\"access_token\": \"***\", \"refresh_token\": \"***\"}.",
+        "status_codes": ["200 OK", "401 Unauthorized"],
+        "notes": "Коды из FACT-LOGIN-STATUS (category=http_status, state=FOUND): 200 OK, 401 Unauthorized. Код 423 Locked относится к REQ-AUTH-03 (TASK-07, локально заблокирована). Код ответа для невалидного/пустого тела запроса не задан (DEF-15, Q-29); нормализация login не задана (DEF-31, Q-10); смена/восстановление пароля не описаны (DEF-14, Q-09)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-05", "spec:REQ-AUTH-01", "req:REQ-AUTH-01", "risk:RISK-PRIV-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-06",
+      "jira_key": null,
+      "parent_local_id": "EPIC-02",
+      "summary": "Выдача пары токенов access_token (15 минут) и refresh_token (7 дней) при успешной аутентификации",
+      "description": "Реализовать выдачу пары токенов при успешной аутентификации (REQ-AUTH-02, §1, §2, §3.2): access_token — RS256 Bearer JWT со сроком жизни 15 минут (FACT-ACCESS-TTL, FACT-TOKEN-ALG) и refresh_token со сроком жизни 7 дней (FACT-REFRESH-TTL); ответ 200 OK с парой {\"access_token\", \"refresh_token\"} (FACT-LOGIN-STATUS). Позитивный контракт проверяем (200 OK, пара токенов, TTL). Открытыми остаются: поверхность OAuth 2.0 / OIDC / SMART on FHIR — discovery, /authorize, /token, /userinfo, id_token, регистрация клиентов, PKCE и правила выдачи scopes — в спецификации не описана (DEF-16, RISK-ARCH-01, Q-11); жизненный цикл refresh_token — обновление, ротация, отзыв, logout и обработка повторного использования — не описан (DEF-17, RISK-SEC-03, Q-12); не определено, является ли refresh_token предъявляемым Bearer-токеном и абсолютен ли 7-дневный срок (DEF-32, Q-12); состав claims JWT не определён (DEF-24, Q-19).",
+      "req_ids": ["REQ-AUTH-02"],
+      "risk_ids": ["RISK-SEC-03", "RISK-SEC-02", "RISK-ARCH-01"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-AUTH-02",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given зарегистрированный пользователь с валидными учётными данными; When отправлен POST /api/v1/auth/login; Then возвращается 200 OK и пара токенов: access_token и refresh_token (FACT-LOGIN-STATUS, §3.2).",
+        "Given успешная аутентификация; When получен access_token; Then access_token является подписанным асимметричным ключом RS256 Bearer JWT-токеном со сроком жизни 15 минут (FACT-TOKEN-ALG, FACT-ACCESS-TTL).",
+        "Given успешная аутентификация; When получен refresh_token; Then срок жизни refresh_token составляет 7 дней (FACT-REFRESH-TTL).",
+        "Given выдан access_token с истёкшим сроком жизни; When клиент обращается к эндпоинту measurement-service с этим токеном; Then возвращается 401 Unauthorized — токен истёк или отсутствует (FACT-MEAS-GET-STATUS).",
+        "Given заявлены OAuth 2.0 / OIDC и SMART on FHIR; When клиент пытается получить scopes или пройти OIDC-поток; Then поверхность OIDC (discovery, /authorize, /token, /userinfo, id_token, PKCE, регистрация клиентов) и правила выдачи scopes в спецификации не описаны (DEF-16, RISK-ARCH-01, Q-11); POST /api/v1/auth/login scope не возвращает (DEF-16).",
+        "Given клиент пытается обновить access_token по истечении 15 минут или отозвать refresh_token; When ищется соответствующий эндпоинт; Then эндпоинты обновления (refresh), отзыва (revoke) и logout в спецификации отсутствуют (DEF-17, RISK-SEC-03, Q-12)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/auth/login",
+        "dto": "Response 200 OK (§3.2): {\"access_token\": \"***\", \"refresh_token\": \"***\"}; access_token — RS256 Bearer JWT-токен, TTL 15 минут (FACT-ACCESS-TTL, FACT-TOKEN-ALG); refresh_token — TTL 7 дней (FACT-REFRESH-TTL).",
+        "status_codes": ["200 OK"],
+        "notes": "Код 200 OK из FACT-LOGIN-STATUS (category=http_status, state=FOUND). Состав claims JWT (включая doctorId/departmentId, REQ-CLINIC-03) не определён (DEF-24, Q-19); OIDC/SMART on FHIR эндпоинты и выдача scopes не описаны (DEF-16, RISK-ARCH-01, Q-11); обновление, ротация, отзыв refresh_token и logout не описаны (DEF-17, Q-12); статус refresh_token как Bearer и абсолютность 7-дневного срока не определены (DEF-32, Q-12); 401 Unauthorized для истёкшего токена задан для эндпоинтов measurement-service (FACT-MEAS-GET-STATUS)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-06", "spec:REQ-AUTH-02", "req:REQ-AUTH-02", "risk:RISK-SEC-03", "risk:RISK-SEC-02", "risk:RISK-ARCH-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-07",
+      "jira_key": null,
+      "parent_local_id": "EPIC-02",
+      "summary": "Временная блокировка учётной записи при превышении лимита неудачных попыток ввода пароля",
+      "description": "ЛОКАЛЬНО ЗАБЛОКИРОВАНА. REQ-AUTH-03 (§2, §3.2): «Для защиты от Brute-force атак система должна временно блокировать учетную запись при превышении лимита неудачных попыток ввода пароля». Спецификация не задаёт параметры блокировки: количество неудачных попыток до блокировки, окно подсчёта, длительность блокировки, область подсчёта (учётная запись или IP) и поведение после истечения блокировки (FACT-ATTEMPT-LIMIT = NOT_SPECIFIED; DEF-05, Q-01); не описана политика разблокировки, момент сброса счётчика неудачных попыток и уведомление пользователя (FACT-LOGIN-LOCK-POLICY = NOT_SPECIFIED; DEF-18, Q-01, Q-28); §3.2 содержит 423 Locked без условия наступления. Проверяемый позитивный контракт в requirements_masked.md отсутствует: условие перехода в 423 Locked не может быть сформулировано без додумывания — задача локально заблокирована по AGENTS.md §8.1 до получения ответа на Q-01.",
+      "req_ids": ["REQ-AUTH-03"],
+      "risk_ids": ["RISK-SEC-01"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-AUTH-03",
+      "blocking_reason": "DEF-05: REQ-AUTH-03 объявляет временную блокировку при превышении лимита неудачных попыток ввода пароля, но параметры не заданы — количество попыток, окно подсчёта, длительность блокировки, область подсчёта и поведение после истечения блокировки (FACT-ATTEMPT-LIMIT = NOT_SPECIFIED, FACT-LOGIN-LOCK-POLICY = NOT_SPECIFIED; Q-01); §3.2 содержит 423 Locked без условия наступления; проверяемый позитивный контракт в requirements_masked.md отсутствует, позитивный приёмочный сценарий нельзя сформулировать без додумывания (AGENTS.md §8.1).",
+      "functional_ac": [
+        "Given учётная запись активна, пользователь выполняет неудачные попытки ввода пароля через POST /api/v1/auth/login; When количество неудачных попыток превышает лимит; Then система временно блокирует учётную запись и возвращает 423 Locked — учётная запись заблокирована из-за превышения попыток ввода пароля (FACT-LOGIN-STATUS); значение лимита, окно подсчёта и длительность блокировки в спецификации не заданы (FACT-ATTEMPT-LIMIT = NOT_SPECIFIED, DEF-05, Q-01) — позитивный сценарий не формулируется.",
+        "Given учётная запись заблокирована после превышения лимита неудачных попыток; When пользователь отправляет POST /api/v1/auth/login с валидными учётными данными; Then возвращается 423 Locked (FACT-LOGIN-STATUS); порядок разблокировки и момент сброса счётчика попыток не заданы (FACT-LOGIN-LOCK-POLICY = NOT_SPECIFIED, DEF-18, Q-01).",
+        "Given неудачные попытки ввода пароля прекратились; When истекает окно подсчёта или срок блокировки; Then ожидаемое поведение не определено: длительность блокировки, момент сброса счётчика попыток и уведомление пользователя в спецификации отсутствуют (DEF-05, DEF-18, Q-01).",
+        "Given учётная запись заблокирована; When пользователь или поддержка пытается её разблокировать; Then способ разблокировки (автоматически по таймауту или через поддержку) и тело ответа 423 Locked в спецификации не заданы (FACT-LOGIN-LOCK-POLICY = NOT_SPECIFIED, DEF-18, Q-28)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/auth/login",
+        "status_codes": ["423 Locked"],
+        "notes": "статус 423 Locked из FACT-LOGIN-STATUS (category=http_status, state=FOUND); условие наступления в спецификации не задано: FACT-ATTEMPT-LIMIT = NOT_SPECIFIED, FACT-LOGIN-LOCK-POLICY = NOT_SPECIFIED (DEF-05, DEF-18, Q-01); тело ответа 423 Locked не задано (Q-28)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-07", "spec:REQ-AUTH-03", "req:REQ-AUTH-03", "risk:RISK-SEC-01"]
+    },
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-03",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Двухфакторная аутентификация (2FA): обязательность, OTP, сброс и уведомление",
+      "description": "Эпик объединяет задачи по двухфакторной аутентификации и поддержке (§2 REQ-2FA): обязательность 2FA для ADMIN и SUPPORT_LEAD и опциональность для USER и врачей (REQ-2FA-01), доставка OTP через SMS или Telegram-бота (REQ-2FA-02), сброс 2FA сотрудником SUPPORT_LEAD из карточки клиента с обязательной причиной (REQ-2FA-03), уведомление на Email клиента после успешного сброса (REQ-2FA-04). Спецификация фиксирует матрицу обязательности (FACT-2FA-ENFORCEMENT), каналы OTP (FACT-OTP-CHANNEL), роль исполнителя и обязательность причины сброса (FACT-2FA-RESET), канал уведомления Email (FACT-2FA-RESET-NOTIFY), но не описывает контракт 2FA: эндпоинты, шаги, статус-коды и состояние «ожидает 2FA» (DEF-09), параметры OTP (FACT-OTP-POLICY = NOT_SPECIFIED, DEF-01), контракт сброса (DEF-10) и уведомления (DEF-11); §3.2 POST /api/v1/auth/login возвращает пару токенов при 200 OK без шага 2FA (DEF-38); формулировка «для роли USER и врачей — опционально» неоднозначна (DEF-28, Q-03); термин «клиент» не определён (DEF-30, Q-04). Задачи TASK-08 (REQ-2FA-01) и TASK-09 (REQ-2FA-02) локально заблокированы по AGENTS.md §8.1: проверяемый позитивный контракт отсутствует; TASK-10 и TASK-11 остаются в работе.",
+      "req_ids": ["REQ-2FA-01", "REQ-2FA-02", "REQ-2FA-03", "REQ-2FA-04"],
+      "risk_ids": ["RISK-SEC-01", "RISK-SEC-03"],
+      "priority": "High",
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "EPIC#two-factor-authentication",
+      "blocking_reason": null,
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:EPIC-03", "spec:EPIC#two-factor-authentication", "req:REQ-2FA-01", "req:REQ-2FA-02", "req:REQ-2FA-03", "req:REQ-2FA-04", "risk:RISK-SEC-01", "risk:RISK-SEC-03"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-08",
+      "jira_key": null,
+      "parent_local_id": "EPIC-03",
+      "summary": "Обязательность 2FA для ролей ADMIN и SUPPORT_LEAD и опциональность для USER и врачей",
+      "description": "ЛОКАЛЬНО ЗАБЛОКИРОВАНА. REQ-2FA-01 (§2): «Использование 2FA является обязательным для ролей ADMIN и SUPPORT_LEAD. Для роли USER и врачей — опционально». Контракт двухфакторной аутентификации в спецификации не описан: нет эндпоинтов и шагов (запрос OTP, проверка OTP), формата запроса и ответа, статус-кодов и хранения состояния «ожидает 2FA» (DEF-09, Q-03); §3.2 POST /api/v1/auth/login возвращает пару токенов при 200 OK без промежуточного шага 2FA, что противоречит обязательности 2FA для ADMIN и SUPPORT_LEAD (DEF-38); формулировка «для роли USER и врачей — опционально» неоднозначна — состав «врачей» не перечислен, значение «опционально» не пояснено (DEF-28, Q-03). Проверяемый позитивный контракт в requirements_masked.md отсутствует — задача локально заблокирована по AGENTS.md §8.1.",
+      "req_ids": ["REQ-2FA-01"],
+      "risk_ids": [],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-2FA-01",
+      "blocking_reason": "DEF-09: требование REQ-2FA-01 задаёт обязательность 2FA для ADMIN и SUPPORT_LEAD, но контракт 2FA в спецификации не описан — нет эндпоинтов и шагов (запрос OTP, проверка OTP), формата запроса/ответа, статус-кодов и хранения состояния «ожидает 2FA»; §3 не содержит раздела 2FA, а §3.2 POST /api/v1/auth/login возвращает пару токенов при 200 OK без шага 2FA (DEF-38); проверяемый позитивный контракт в requirements_masked.md отсутствует (AGENTS.md §8.1).",
+      "functional_ac": [
+        "Given пользователь с ролью ADMIN (или SUPPORT_LEAD) с валидными учётными данными; When выполняется вход в систему; Then использование 2FA должно быть обязательным (FACT-2FA-ENFORCEMENT); эндпоинты, шаги и статус-коды 2FA в спецификации не описаны (DEF-09, Q-03) — позитивный сценарий не формулируется.",
+        "Given пользователь с ролью USER или врач; When выполняется вход в систему; Then 2FA опциональна (FACT-2FA-ENFORCEMENT); состав «врачей» и значение «опционально» в спецификации не определены (DEF-28, Q-03); контракт 2FA отсутствует (DEF-09).",
+        "Given ADMIN или SUPPORT_LEAD проходит POST /api/v1/auth/login; When учётные данные верны; Then §3.2 возвращает 200 OK и пару токенов без шага 2FA (FACT-LOGIN-STATUS, DEF-38); противоречие с обязательностью 2FA в спецификации не разрешено.",
+        "Given пользователь с ролью ADMIN; When проверяется, где хранится и как отображается состояние «ожидает 2FA»; Then хранение состояния «ожидает 2FA» и формат ответа промежуточного шага в спецификации не заданы (DEF-09, Q-03)."
+      ],
+      "technical_ac": {
+        "endpoint": "не определён в спецификации: раздел 2FA и эндпоинты 2FA в §3 отсутствуют (DEF-09, Q-03)",
+        "status_codes": [],
+        "notes": "статус не задан в спецификации (Q-03): FACT-2FA-ENFORCEMENT = FOUND задаёт только матрицу обязательности (mandatory_roles: ADMIN, SUPPORT_LEAD; optional_roles: USER, врачи); эндпоинты, шаги, статус-коды и хранение состояния «ожидает 2FA» не определены (DEF-09); противоречие с §3.2 (200 OK с парой токенов без шага 2FA) — DEF-38."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-08", "spec:REQ-2FA-01", "req:REQ-2FA-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-09",
+      "jira_key": null,
+      "parent_local_id": "EPIC-03",
+      "summary": "Доставка одноразового кода подтверждения (OTP) через SMS или Telegram-бота",
+      "description": "ЛОКАЛЬНО ЗАБЛОКИРОВАНА. REQ-2FA-02 (§2): «Одноразовый код подтверждения (OTP) отправляется пользователю через SMS или Telegram-бота». Спецификация фиксирует только каналы доставки (FACT-OTP-CHANNEL: SMS, Telegram-бот); параметры OTP не заданы: длина кода, срок жизни, максимальное число попыток ввода, лимит и интервал повторной отправки (FACT-OTP-POLICY = NOT_SPECIFIED; DEF-01, Q-02); не определено, кто выбирает канал доставки, как привязывается Telegram-бот к учётной записи и что происходит при недоступности канала или неверном номере (DEF-29); эндпоинт запроса/проверки OTP в §3 отсутствует (DEF-09). Проверяемый позитивный контракт в requirements_masked.md отсутствует — задача локально заблокирована по AGENTS.md §8.1.",
+      "req_ids": ["REQ-2FA-02"],
+      "risk_ids": ["RISK-SEC-01"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-2FA-02",
+      "blocking_reason": "DEF-01: REQ-2FA-02 фиксирует только каналы доставки OTP (SMS, Telegram-бот), но не задаёт параметры OTP — длину кода, срок жизни, максимальное число попыток ввода, лимит и интервал повторной отправки (FACT-OTP-POLICY = NOT_SPECIFIED, Q-02); эндпоинт запроса/проверки OTP в §3 отсутствует (DEF-09); проверяемый позитивный контракт в requirements_masked.md отсутствует, позитивный приёмочный сценарий нельзя сформулировать без додумывания (AGENTS.md §8.1).",
+      "functional_ac": [
+        "Given пользователь проходит подтверждение с помощью OTP; When система отправляет одноразовый код подтверждения; Then код доставляется через SMS или Telegram-бота (FACT-OTP-CHANNEL); длина кода, срок жизни, число попыток ввода и лимит повторной отправки в спецификации не заданы (FACT-OTP-POLICY = NOT_SPECIFIED, DEF-01, Q-02) — позитивный сценарий не формулируется.",
+        "Given канал доставки OTP недоступен или указан неверный номер; When система пытается отправить OTP; Then поведение системы (повторная отправка, переключение канала) и правила выбора канала в спецификации не заданы (DEF-29, Q-02).",
+        "Given OTP отправлен пользователю; When пользователь вводит неверный код; Then максимальное число попыток ввода и срок жизни кода не заданы (FACT-OTP-POLICY = NOT_SPECIFIED, DEF-01, Q-02).",
+        "Given пользователь не привязал Telegram-бот; When система выбирает канал доставки OTP; Then правила привязки Telegram-бота и выбора канала (пользователем или системой) в спецификации не заданы (DEF-29, Q-02)."
+      ],
+      "technical_ac": {
+        "status_codes": [],
+        "notes": "статус не задан в спецификации (Q-02): раздел 2FA/OTP в §3 отсутствует; FACT-OTP-CHANNEL = FOUND фиксирует только каналы доставки (SMS, Telegram-бот); FACT-OTP-POLICY = NOT_SPECIFIED — длина кода, срок жизни, число попыток и повторная отправка не заданы (DEF-01); правила выбора канала и привязки Telegram-бота не заданы (DEF-29)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-09", "spec:REQ-2FA-02", "req:REQ-2FA-02", "risk:RISK-SEC-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-10",
+      "jira_key": null,
+      "parent_local_id": "EPIC-03",
+      "summary": "Сброс 2FA сотрудником SUPPORT_LEAD из карточки клиента с обязательным указанием причины",
+      "description": "Реализовать операцию сброса 2FA для клиента (REQ-2FA-03, §2): сброс выполняет сотрудник с ролью SUPPORT_LEAD из карточки клиента (FACT-2FA-RESET); указание причины при сбросе обязательно (FACT-2FA-RESET). Контракт операции в спецификации не описан: точка вызова (эндпоинт или действие в карточке клиента), формат запроса с причиной (поле, ограничения), коды ответа и аудит-событие не заданы (DEF-10, Q-04); термин «клиент» в ролевой модели не определён (DEF-30, Q-04); инвалидация активных сессий и refresh_token после сброса в спецификации не требуется (DEF-02, RISK-SEC-03, Q-05). Уведомление на Email — TASK-11.",
+      "req_ids": ["REQ-2FA-03"],
+      "risk_ids": ["RISK-SEC-03"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-2FA-03",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given сотрудник с ролью SUPPORT_LEAD открыл карточку клиента; When он выполняет сброс 2FA для клиента с указанием причины; Then 2FA клиента сброшена (REQ-2FA-03, FACT-2FA-RESET); точка вызова и формат запроса в спецификации не заданы (DEF-10, Q-04).",
+        "Given сотрудник с ролью SUPPORT_LEAD выполняет сброс 2FA; When причина сброса не указана; Then сброс не выполняется — указание причины обязательно (REQ-2FA-03, FACT-2FA-RESET); поле причины и код ответа в спецификации не заданы (DEF-10).",
+        "Given пользователь с ролью, отличной от SUPPORT_LEAD; When он пытается выполнить сброс 2FA; Then операция не выполняется — сброс выполняет сотрудник с ролью SUPPORT_LEAD (FACT-2FA-RESET); кто ещё вправе выполнять сброс и код ответа в спецификации не заданы (DEF-10, Q-04).",
+        "Given сброс 2FA выполнен; When проверяются ранее выданные refresh_token и активные сессии клиента; Then требование их инвалидации в спецификации отсутствует (DEF-02, RISK-SEC-03, Q-05).",
+        "Given сотрудник SUPPORT_LEAD выполняет сброс 2FA; When ищется карточка «клиента»; Then признак, по которому сотрудник находит карточку клиента, и определение термина «клиент» в спецификации не заданы (DEF-30, Q-04)."
+      ],
+      "technical_ac": {
+        "dto": "Запрос сброса 2FA содержит обязательную причину (REQ-2FA-03, FACT-2FA-RESET); имя поля, ограничения и формат запроса не заданы (DEF-10, Q-04).",
+        "status_codes": [],
+        "notes": "эндпоинт сброса 2FA в спецификации не описан — раздел 2FA в §3 отсутствует (DEF-10, Q-04); статус-коды не заданы; роль исполнителя SUPPORT_LEAD, точка вызова — карточка клиента, причина обязательна (FACT-2FA-RESET); термин «клиент» не определён (DEF-30, Q-04); инвалидация сессий и refresh_token не требуется (DEF-02, RISK-SEC-03, Q-05); аудит-событие сброса не определено (DEF-10)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-10", "spec:REQ-2FA-03", "req:REQ-2FA-03", "risk:RISK-SEC-03"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-11",
+      "jira_key": null,
+      "parent_local_id": "EPIC-03",
+      "summary": "Уведомление на Email клиента после успешного сброса 2FA",
+      "description": "Реализовать отправку уведомления на Email клиента после успешного сброса 2FA (REQ-2FA-04, §2; FACT-2FA-RESET-NOTIFY: канал уведомления — Email). Контракт уведомления в спецификации не описан: отправитель и шаблон (содержание) письма, срок доставки и поведение при ошибке отправки не заданы (DEF-11, Q-06); запрет включать в письмо OTP, ссылки сброса и PHI в спецификации не зафиксирован (DEF-11); термин «клиент» в ролевой модели не определён (DEF-30, Q-04).",
+      "req_ids": ["REQ-2FA-04"],
+      "risk_ids": [],
+      "priority": "Medium",
+      "estimate_days": 1,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-2FA-04",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given 2FA клиента успешно сброшена сотрудником SUPPORT_LEAD; When сброс завершён успешно; Then на Email клиента отправляется уведомление (REQ-2FA-04, FACT-2FA-RESET-NOTIFY).",
+        "Given сброс 2FA не выполнен (например, причина не указана); When операция завершилась неуспешно; Then уведомление на Email клиента не отправляется — уведомление отправляется после успешного сброса 2FA (REQ-2FA-04, FACT-2FA-RESET-NOTIFY).",
+        "Given уведомление на Email клиента отправляется; When проверяется его содержание; Then шаблон и отправитель письма, срок доставки и поведение при ошибке отправки в спецификации не заданы (DEF-11, Q-06); запрет включать в письмо OTP, ссылки сброса и PHI не зафиксирован (DEF-11)."
+      ],
+      "technical_ac": {
+        "status_codes": [],
+        "notes": "эндпоинт и статус-коды в спецификации не заданы (Q-06); FACT-2FA-RESET-NOTIFY = FOUND: канал уведомления — Email; отправитель, шаблон, срок доставки и поведение при ошибке отправки не заданы (DEF-11, Q-06)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-11", "spec:REQ-2FA-04", "req:REQ-2FA-04"]
+    },
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-04",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Ролевая модель RBAC, ABAC и изоляция идентификаторов (measurement-service)",
+      "description": "Эпик объединяет задачи по управлению доступом к медицинским измерениям (§2 REQ-CLINIC, §3.3): матрица ролей RBAC и запрет прямого доступа ADMIN к PHI (REQ-CLINIC-01), ABAC-область видимости пациентов для врачей и CHIEF (REQ-CLINIC-02), изоляция doctorId и departmentId строго из JWT-токена (REQ-CLINIC-03). Спецификация задаёт матрицу ролей (FACT-ROLE-MATRIX), запрет PHI для ADMIN (FACT-ADMIN-PHI-DENY), правило ABAC (FACT-ABAC-SCOPE), источник идентификаторов (FACT-IDOR-ID-SOURCE), OAuth scopes (FACT-OAUTH-SCOPES) и коды ответов эндпоинтов §3.3.1–§3.3.5 (FACT-MEAS-GET/POST/PATCH/DELETE/EXPORT-STATUS). Не определены спецификацией: права ролей USER и SUPPORT_LEAD (DEF-06, Q-13), область «прямого доступа» ADMIN к PHI (DEF-33, Q-14), модель закрепления врача за пациентом (DEF-34, Q-17), поведение коллекционных запросов при ABAC (DEF-23, Q-17), ABAC для POST/DELETE (DEF-22, Q-18), состав claims JWT (DEF-24, Q-19), диапазоны полей измерения (DEF-19, Q-15), контракт PATCH (DEF-20, Q-16), пагинация и лимиты (DEF-21, RISK-ARCH-02, Q-16), порядок проверок 403/404 (DEF-07, Q-27), противоречие query-параметра departmentId (DEF-40, Q-20), семантика удаления (RISK-HIPAA-02). Задача TASK-19 (REQ-CLINIC-03) локально заблокирована по AGENTS.md §8.1: состав claims JWT не определён; RBAC-задачи (TASK-12–TASK-16) и ABAC-задачи (TASK-17, TASK-18) сохраняют проверяемый позитивный контракт.",
+      "req_ids": ["REQ-CLINIC-01", "REQ-CLINIC-02", "REQ-CLINIC-03"],
+      "risk_ids": ["RISK-ABAC-01", "RISK-HIPAA-02", "RISK-ARCH-02", "RISK-SEC-02"],
+      "priority": "High",
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "EPIC#rbac-abac-and-id-isolation",
+      "blocking_reason": null,
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:EPIC-04", "spec:EPIC#rbac-abac-and-id-isolation", "req:REQ-CLINIC-01", "req:REQ-CLINIC-02", "req:REQ-CLINIC-03", "risk:RISK-ABAC-01", "risk:RISK-HIPAA-02", "risk:RISK-ARCH-02", "risk:RISK-SEC-02"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-12",
+      "jira_key": null,
+      "parent_local_id": "EPIC-04",
+      "summary": "RBAC: чтение измерений GET /api/v1/measurements по матрице ролей и запрет PHI для ADMIN",
+      "description": "Реализовать проверку роли (RBAC) для GET /api/v1/measurements (REQ-CLINIC-01, §2, §3.3.1): доступ на чтение имеют INTERN, RESIDENT, ATTENDING (матрица ролей: INTERN — только GET; RESIDENT — GET, POST; ATTENDING — полный CRUD; CHIEF — GET и GET /export — FACT-ROLE-MATRIX); ADMIN — прямой доступ к медицинским данным (PHI) запрещён, 403 Forbidden (FACT-ADMIN-PHI-DENY). Требуется заголовок Authorization: Bearer <access_token>, OAuth scope patient/Measurement.read (FACT-OAUTH-SCOPES). Не определены спецификацией: права ролей USER и SUPPORT_LEAD в measurement-service (DEF-06, Q-13); область запрета «прямого доступа» ADMIN (DEF-33, Q-14); пагинация, лимиты, фильтры и сортировка списка (DEF-21, RISK-ARCH-02, Q-16). ABAC-ограничение по пациентам — TASK-17, TASK-18.",
+      "req_ids": ["REQ-CLINIC-01"],
+      "risk_ids": ["RISK-ARCH-02"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-CLINIC-01#rbac-get-measurements",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given пользователь с ролью INTERN и валидный access_token; When он отправляет GET /api/v1/measurements; Then возвращается 200 OK и массив измерений (FACT-ROLE-MATRIX, FACT-MEAS-GET-STATUS).",
+        "Given пользователь с ролью RESIDENT, ATTENDING или CHIEF и валидный access_token; When он отправляет GET /api/v1/measurements; Then возвращается 200 OK и массив измерений (FACT-ROLE-MATRIX, FACT-MEAS-GET-STATUS).",
+        "Given пользователь с ролью ADMIN; When он отправляет GET /api/v1/measurements; Then возвращается 403 Forbidden — прямой доступ к медицинским данным (PHI) запрещён (FACT-ADMIN-PHI-DENY).",
+        "Given запрос GET /api/v1/measurements без токена или с истёкшим токеном; When запрос обработан; Then возвращается 401 Unauthorized — токен истёк или отсутствует (FACT-MEAS-GET-STATUS).",
+        "Given пользователь с ролью USER или SUPPORT_LEAD; When он отправляет GET /api/v1/measurements; Then ожидаемый результат не определён: роль отсутствует в матрице RBAC и правило deny-by-default не заявлено (DEF-06, Q-13)."
+      ],
+      "technical_ac": {
+        "endpoint": "GET /api/v1/measurements",
+        "scopes": ["patient/Measurement.read"],
+        "headers": {"Authorization": "Bearer <access_token>"},
+        "status_codes": ["200 OK", "401 Unauthorized", "403 Forbidden"],
+        "notes": "Коды из FACT-MEAS-GET-STATUS (category=http_status, state=FOUND); scope из FACT-OAUTH-SCOPES (patient/Measurement.read); матрица ролей — FACT-ROLE-MATRIX, запрет PHI для ADMIN — FACT-ADMIN-PHI-DENY. Роли USER и SUPPORT_LEAD в матрице отсутствуют (DEF-06, Q-13); «прямой доступ» ADMIN к PHI не операционализирован (DEF-33, Q-14); пагинация, лимиты, фильтры и сортировка не заданы (DEF-21, RISK-ARCH-02, Q-16)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-12", "spec:REQ-CLINIC-01#rbac-get-measurements", "req:REQ-CLINIC-01", "risk:RISK-ARCH-02"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-13",
+      "jira_key": null,
+      "parent_local_id": "EPIC-04",
+      "summary": "RBAC: создание измерения POST /api/v1/measurements по матрице ролей",
+      "description": "Реализовать проверку роли для POST /api/v1/measurements (REQ-CLINIC-01, §2, §3.3.2): создание разрешено ролям RESIDENT и ATTENDING (FACT-ROLE-MATRIX); INTERN — только чтение → 403 Forbidden (§3.3.2: например, попытка создания пользователем с ролью INTERN; FACT-MEAS-POST-STATUS); ADMIN — прямой доступ к PHI запрещён → 403 Forbidden (FACT-ADMIN-PHI-DENY). Заголовок Authorization: Bearer <access_token>, OAuth scope patient/Measurement.write (FACT-OAUTH-SCOPES); Request Body: patientId, systolic, diastolic, bpm (§3.3.2); 201 Created при успехе, 400 Bad Request при ошибке валидации полей (FACT-MEAS-POST-STATUS). Не заданы: допустимые диапазоны и типы полей измерения и формат patientId (FACT-MEASUREMENT-FIELD-LIMITS = NOT_SPECIFIED; DEF-19, Q-15); право ролей USER и SUPPORT_LEAD (DEF-06, Q-13); применение ABAC к POST явно не заявлено (DEF-22, Q-18); CHIEF по матрице не имеет POST (FACT-ROLE-MATRIX).",
+      "req_ids": ["REQ-CLINIC-01"],
+      "risk_ids": [],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-CLINIC-01#rbac-post-measurements",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given пользователь с ролью RESIDENT и валидный access_token; When он отправляет POST /api/v1/measurements с телом {\"patientId\": \"p-1002\", \"systolic\": 120, \"diastolic\": 80, \"bpm\": 72}; Then возвращается 201 Created — измерение успешно создано (FACT-ROLE-MATRIX, FACT-MEAS-POST-STATUS).",
+        "Given пользователь с ролью INTERN и валидный access_token; When он отправляет POST /api/v1/measurements; Then возвращается 403 Forbidden — запрещено, например попытка создания пользователем с ролью INTERN (FACT-ROLE-MATRIX, FACT-MEAS-POST-STATUS).",
+        "Given пользователь с ролью ATTENDING и валидный access_token; When он отправляет POST /api/v1/measurements с валидными полями; Then возвращается 201 Created — измерение успешно создано (FACT-ROLE-MATRIX, FACT-MEAS-POST-STATUS).",
+        "Given запрос POST /api/v1/measurements без токена; When запрос обработан; Then возвращается 401 Unauthorized — неавторизованный запрос (FACT-MEAS-POST-STATUS).",
+        "Given пользователь с ролью RESIDENT или ATTENDING и валидный access_token; When отправлено тело с отрицательными значениями полей измерения; Then возвращается 400 Bad Request — ошибка валидации полей (§3.3.2, FACT-MEAS-POST-STATUS); допустимые диапазоны и типы полей не заданы (FACT-MEASUREMENT-FIELD-LIMITS = NOT_SPECIFIED, DEF-19, Q-15)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/measurements",
+        "scopes": ["patient/Measurement.write"],
+        "headers": {"Authorization": "Bearer <access_token>"},
+        "dto": "Request Body (§3.3.2): {\"patientId\": \"p-1002\", \"systolic\": 120, \"diastolic\": 80, \"bpm\": 72}.",
+        "status_codes": ["201 Created", "400 Bad Request", "401 Unauthorized", "403 Forbidden"],
+        "notes": "Коды из FACT-MEAS-POST-STATUS (category=http_status, state=FOUND); scope из FACT-OAUTH-SCOPES (patient/Measurement.write); допустимые диапазоны и типы полей измерения и формат patientId не заданы (FACT-MEASUREMENT-FIELD-LIMITS = NOT_SPECIFIED, DEF-19, Q-15); ABAC-проверка принадлежности пациента к POST явно не заявлена (DEF-22, Q-18); роли USER/SUPPORT_LEAD в матрице отсутствуют (DEF-06, Q-13)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-13", "spec:REQ-CLINIC-01#rbac-post-measurements", "req:REQ-CLINIC-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-14",
+      "jira_key": null,
+      "parent_local_id": "EPIC-04",
+      "summary": "RBAC: редактирование измерения PATCH /api/v1/measurements/{id} по матрице ролей",
+      "description": "Реализовать проверку роли для PATCH /api/v1/measurements/{id} (REQ-CLINIC-01, §2, §3.3.3): редактирование разрешено только ATTENDING (полный CRUD — FACT-ROLE-MATRIX); попытка редактирования ординатором RESIDENT → 403 Forbidden (§3.3.3; FACT-MEAS-PATCH-STATUS); INTERN — только чтение → 403 Forbidden (FACT-ROLE-MATRIX); ADMIN — 403 Forbidden (FACT-ADMIN-PHI-DENY). Заголовок Authorization: Bearer <access_token>, OAuth scope patient/Measurement.write (FACT-OAUTH-SCOPES); коды: 200 OK, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found (FACT-MEAS-PATCH-STATUS). Не описан контракт PATCH: какие поля можно изменять, частичное обновление, допустим ли перенос к другому пациенту (DEF-20, Q-16); порядок проверок 403/404 (DEF-07, Q-27); допустимые диапазоны полей (DEF-19, Q-15). ABAC-ограничение по пациентам — TASK-17.",
+      "req_ids": ["REQ-CLINIC-01"],
+      "risk_ids": [],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-CLINIC-01#rbac-patch-measurement",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given пользователь с ролью ATTENDING и валидный access_token; When он отправляет PATCH /api/v1/measurements/{id} для существующего измерения; Then возвращается 200 OK — измерение успешно обновлено (FACT-MEAS-PATCH-STATUS, FACT-ROLE-MATRIX).",
+        "Given пользователь с ролью RESIDENT и валидный access_token; When он отправляет PATCH /api/v1/measurements/{id}; Then возвращается 403 Forbidden — попытка редактирования ординатором (RESIDENT) (§3.3.3, FACT-MEAS-PATCH-STATUS).",
+        "Given пользователь с ролью INTERN и валидный access_token; When он отправляет PATCH /api/v1/measurements/{id}; Then возвращается 403 Forbidden — INTERN имеет только чтение (FACT-ROLE-MATRIX).",
+        "Given отсутствующий или истёкший токен; When отправлен PATCH /api/v1/measurements/{id}; Then возвращается 401 Unauthorized — ошибка аутентификации (FACT-MEAS-PATCH-STATUS).",
+        "Given пользователь с ролью ATTENDING и валидный access_token; When указан несуществующий id измерения; Then возвращается 404 Not Found — измерение с указанным ID не найдено (FACT-MEAS-PATCH-STATUS); порядок проверок 403/404 в спецификации не определён (DEF-07, Q-27).",
+        "Given пользователь с ролью ATTENDING и валидный access_token; When отправлено тело PATCH некорректного формата; Then возвращается 400 Bad Request — некорректный формат данных (FACT-MEAS-PATCH-STATUS); состав допустимых полей PATCH не описан (DEF-20, Q-16)."
+      ],
+      "technical_ac": {
+        "endpoint": "PATCH /api/v1/measurements/{id}",
+        "scopes": ["patient/Measurement.write"],
+        "headers": {"Authorization": "Bearer <access_token>"},
+        "status_codes": ["200 OK", "400 Bad Request", "401 Unauthorized", "403 Forbidden", "404 Not Found"],
+        "notes": "Коды из FACT-MEAS-PATCH-STATUS (category=http_status, state=FOUND); scope из FACT-OAUTH-SCOPES (patient/Measurement.write). Request Body в §3.3.3 не описан — допустимые для изменения поля и возможность смены patientId не определены (DEF-20, Q-16); порядок проверок 403/404 не определён (DEF-07, Q-27); диапазоны полей не заданы (FACT-MEASUREMENT-FIELD-LIMITS = NOT_SPECIFIED, DEF-19, Q-15)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-14", "spec:REQ-CLINIC-01#rbac-patch-measurement", "req:REQ-CLINIC-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-15",
+      "jira_key": null,
+      "parent_local_id": "EPIC-04",
+      "summary": "RBAC: удаление измерения DELETE /api/v1/measurements/{id} только для роли ATTENDING",
+      "description": "Реализовать проверку роли для DELETE /api/v1/measurements/{id} (REQ-CLINIC-01, §2, §3.3.4): удаление разрешено только лечащему врачу ATTENDING; остальные роли → 403 Forbidden (§3.3.4; FACT-MEAS-DELETE-STATUS, FACT-ROLE-MATRIX); ADMIN — 403 Forbidden (FACT-ADMIN-PHI-DENY). Заголовок Authorization: Bearer <access_token>, OAuth scope patient/Measurement.write (FACT-OAUTH-SCOPES); коды: 204 No Content, 401 Unauthorized, 403 Forbidden, 404 Not Found (FACT-MEAS-DELETE-STATUS). Не определены спецификацией: семантика удаления (физическое или логическое) и требование сохранять аудит-след (RISK-HIPAA-02); порядок проверок 403/404 (DEF-07, Q-27); применение ABAC к DELETE явно не заявлено (DEF-22, Q-18).",
+      "req_ids": ["REQ-CLINIC-01"],
+      "risk_ids": ["RISK-HIPAA-02"],
+      "priority": "High",
+      "estimate_days": 1,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-CLINIC-01#rbac-delete-measurement",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given пользователь с ролью ATTENDING и валидный access_token; When он отправляет DELETE /api/v1/measurements/{id} для существующего измерения; Then возвращается 204 No Content — успешное удаление (FACT-MEAS-DELETE-STATUS, FACT-ROLE-MATRIX).",
+        "Given пользователь с ролью, отличной от ATTENDING (INTERN, RESIDENT, CHIEF, ADMIN); When он отправляет DELETE /api/v1/measurements/{id}; Then возвращается 403 Forbidden — удаление разрешено только лечащему врачу (ATTENDING) (FACT-MEAS-DELETE-STATUS, FACT-ROLE-MATRIX).",
+        "Given отсутствующий или истёкший токен; When отправлен DELETE /api/v1/measurements/{id}; Then возвращается 401 Unauthorized — ошибка аутентификации (FACT-MEAS-DELETE-STATUS).",
+        "Given пользователь с ролью ATTENDING и валидный access_token; When указан несуществующий id измерения; Then возвращается 404 Not Found — запись не найдена (FACT-MEAS-DELETE-STATUS); порядок проверок 403/404 в спецификации не определён (DEF-07, Q-27).",
+        "Given измерение удалено; When проверяется, сохраняется ли аудит-след и возможно ли восстановление; Then семантика удаления (физическое или логическое) в спецификации не задана (RISK-HIPAA-02)."
+      ],
+      "technical_ac": {
+        "endpoint": "DELETE /api/v1/measurements/{id}",
+        "scopes": ["patient/Measurement.write"],
+        "headers": {"Authorization": "Bearer <access_token>"},
+        "status_codes": ["204 No Content", "401 Unauthorized", "403 Forbidden", "404 Not Found"],
+        "notes": "Коды из FACT-MEAS-DELETE-STATUS (category=http_status, state=FOUND); scope из FACT-OAUTH-SCOPES (patient/Measurement.write); семантика удаления и аудит-след не определены (RISK-HIPAA-02); ABAC к DELETE явно не заявлен (DEF-22, Q-18); порядок проверок 403/404 не определён (DEF-07, Q-27)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-15", "spec:REQ-CLINIC-01#rbac-delete-measurement", "req:REQ-CLINIC-01", "risk:RISK-HIPAA-02"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-16",
+      "jira_key": null,
+      "parent_local_id": "EPIC-04",
+      "summary": "RBAC: выгрузка отчёта GET /api/v1/measurements/export только для роли CHIEF",
+      "description": "Реализовать проверку роли для GET /api/v1/measurements/export (REQ-CLINIC-01, §2, §3.3.5): запрос выполняет только заведующий отделения CHIEF (GET и GET /export по матрице ролей — FACT-ROLE-MATRIX); иные роли → 403 Forbidden; ADMIN — 403 Forbidden (FACT-ADMIN-PHI-DENY). Заголовок Authorization: Bearer <access_token>, OAuth scope department/Measurement.export (FACT-OAUTH-SCOPES); Query Parameters: departmentId=dep-01 (§3.3.5); коды: 200 OK — выгрузка отчёта (файлы CSV/JSON), 401 Unauthorized, 403 Forbidden (FACT-MEAS-EXPORT-STATUS). Противоречие: §3.3.5 принимает query-параметр departmentId, тогда как REQ-CLINIC-03 требует извлекать departmentId строго из JWT (DEF-40, Q-20). Максимальный объём выгрузки и пагинация не заданы (DEF-21, RISK-ARCH-02, Q-16). ABAC CHIEF по отделению — TASK-18.",
+      "req_ids": ["REQ-CLINIC-01"],
+      "risk_ids": ["RISK-ARCH-02"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-CLINIC-01#rbac-export-measurements",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given пользователь с ролью CHIEF и валидный access_token; When он отправляет GET /api/v1/measurements/export; Then возвращается 200 OK и выгрузка отчёта (файлы CSV/JSON) (FACT-ROLE-MATRIX, FACT-MEAS-EXPORT-STATUS).",
+        "Given пользователь с ролью, отличной от CHIEF (INTERN, RESIDENT, ATTENDING, ADMIN); When он отправляет GET /api/v1/measurements/export; Then возвращается 403 Forbidden — запрос выполнен не заведующим отделения (CHIEF) (FACT-MEAS-EXPORT-STATUS, FACT-ROLE-MATRIX).",
+        "Given запрос GET /api/v1/measurements/export без токена или с истёкшим токеном; When запрос обработан; Then возвращается 401 Unauthorized — ошибка аутентификации (FACT-MEAS-EXPORT-STATUS).",
+        "Given пользователь с ролью CHIEF и валидный access_token; When он отправляет GET /api/v1/measurements/export?departmentId=dep-01; Then значение departmentId из query-параметра должно игнорироваться (используется departmentId из JWT, REQ-CLINIC-03); противоречие между §3.3.5 и REQ-CLINIC-03 в спецификации не разрешено (DEF-40, Q-20)."
+      ],
+      "technical_ac": {
+        "endpoint": "GET /api/v1/measurements/export",
+        "scopes": ["department/Measurement.export"],
+        "headers": {"Authorization": "Bearer <access_token>"},
+        "dto": "Query Parameters (§3.3.5): departmentId=dep-01.",
+        "status_codes": ["200 OK", "401 Unauthorized", "403 Forbidden"],
+        "notes": "Коды из FACT-MEAS-EXPORT-STATUS (category=http_status, state=FOUND); форматы выгрузки CSV/JSON (FACT-MEAS-EXPORT-STATUS); scope из FACT-OAUTH-SCOPES (department/Measurement.export); противоречие query-параметра departmentId с REQ-CLINIC-03 (DEF-40, Q-20); максимальный объём выгрузки и пагинация не заданы (DEF-21, RISK-ARCH-02, Q-16); состав «прямого доступа» ADMIN к PHI не определён (DEF-33, Q-14)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-16", "spec:REQ-CLINIC-01#rbac-export-measurements", "req:REQ-CLINIC-01", "risk:RISK-ARCH-02"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-17",
+      "jira_key": null,
+      "parent_local_id": "EPIC-04",
+      "summary": "ABAC: доступ врачей только к закреплённым пациентам (assignedDoctorId = doctorId)",
+      "description": "Реализовать ABAC-ограничение для врачей INTERN, RESIDENT, ATTENDING (REQ-CLINIC-02, §2): доступ только к пациентам, за которыми они закреплены (assignedDoctorId = doctorId — FACT-ABAC-SCOPE); доступ к чужому пациенту → 403 Forbidden (§3.3.1, §3.3.3; FACT-MEAS-GET-STATUS, FACT-MEAS-PATCH-STATUS). Не определены спецификацией: модель закрепления врача за пациентом и поведение при отсутствии закрепления (DEF-34, Q-17); поведение коллекционного GET — фильтрация списка или 403 (DEF-23, Q-17); применение ABAC к POST и DELETE явно не заявлено (DEF-22, Q-18); порядок проверок 403/404 на PATCH и DELETE (DEF-07, Q-27). Источник doctorId — из JWT (REQ-CLINIC-03, TASK-19 локально заблокирована).",
+      "req_ids": ["REQ-CLINIC-02"],
+      "risk_ids": ["RISK-ABAC-01"],
+      "priority": "High",
+      "estimate_days": 3,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-CLINIC-02#abac-assigned-patients",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given врач (INTERN, RESIDENT или ATTENDING) с валидным access_token; When он запрашивает измерение пациента, за которым закреплён (assignedDoctorId = doctorId); Then возвращается 200 OK (FACT-ABAC-SCOPE, FACT-MEAS-GET-STATUS).",
+        "Given врач (INTERN, RESIDENT или ATTENDING) с валидным access_token; When он запрашивает измерение пациента, не закреплённого за ним; Then возвращается 403 Forbidden — доступ к чужому пациенту (FACT-ABAC-SCOPE, FACT-MEAS-GET-STATUS).",
+        "Given врач с ролью ATTENDING и валидный access_token; When он отправляет PATCH /api/v1/measurements/{id} измерения пациента, не закреплённого за ним; Then возвращается 403 Forbidden — доступ к чужому пациенту (FACT-MEAS-PATCH-STATUS).",
+        "Given врач с валидным access_token; When он отправляет GET /api/v1/measurements (коллекционный запрос); Then спецификация не определяет, фильтруется ли список по doctorId или запрос отклоняется с 403 (DEF-23, Q-17).",
+        "Given врач с валидным access_token; When он отправляет POST /api/v1/measurements для пациента, не закреплённого за ним; Then явное правило ABAC для POST в спецификации не заявлено (DEF-22, Q-18).",
+        "Given за пациентом не закреплён ни один врач; When врач запрашивает данные этого пациента; Then поведение системы (403 или пустой список) в спецификации не задано (DEF-34, Q-17)."
+      ],
+      "technical_ac": {
+        "endpoint": "GET /api/v1/measurements; POST /api/v1/measurements; PATCH /api/v1/measurements/{id}; DELETE /api/v1/measurements/{id}",
+        "scopes": ["patient/Measurement.read", "patient/Measurement.write"],
+        "headers": {"Authorization": "Bearer <access_token>"},
+        "status_codes": ["200 OK", "401 Unauthorized", "403 Forbidden"],
+        "notes": "Правило ABAC из FACT-ABAC-SCOPE: assignedDoctorId = doctorId; коды 200 OK, 401 Unauthorized, 403 Forbidden из FACT-MEAS-GET-STATUS и FACT-MEAS-PATCH-STATUS (category=http_status, state=FOUND); модель закрепления врача за пациентом и поведение при отсутствии закрепления не заданы (DEF-34, Q-17); коллекционный GET — фильтрация или 403 не определено (DEF-23, Q-17); ABAC к POST/DELETE явно не заявлен (DEF-22, Q-18); порядок проверок 403/404 не определён (DEF-07, Q-27); doctorId берётся из JWT (FACT-IDOR-ID-SOURCE, REQ-CLINIC-03)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-17", "spec:REQ-CLINIC-02#abac-assigned-patients", "req:REQ-CLINIC-02", "risk:RISK-ABAC-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-18",
+      "jira_key": null,
+      "parent_local_id": "EPIC-04",
+      "summary": "ABAC: доступ заведующего CHIEF к пациентам своего отделения (departmentId)",
+      "description": "Реализовать ABAC-ограничение для заведующего отделением CHIEF (REQ-CLINIC-02, §2): доступ к пациентам своего отделения (departmentId — FACT-ABAC-SCOPE); CHIEF имеет права чтения и экспорта отчётов (GET, GET /export — FACT-ROLE-MATRIX); OAuth scopes patient/Measurement.read и department/Measurement.export (FACT-OAUTH-SCOPES); 403 Forbidden — доступ к чужому пациенту. Противоречие: §3.3.5 принимает query-параметр departmentId=dep-01, тогда как REQ-CLINIC-03 требует извлекать departmentId строго из JWT (DEF-40, Q-20). Не определено поведение коллекционных запросов — фильтрация или 403 (DEF-23, Q-17).",
+      "req_ids": ["REQ-CLINIC-02"],
+      "risk_ids": ["RISK-ABAC-01"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-CLINIC-02#abac-chief-department",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given пользователь с ролью CHIEF и валидный access_token; When он запрашивает данные пациента своего отделения (departmentId); Then возвращается 200 OK (FACT-ABAC-SCOPE, FACT-MEAS-GET-STATUS).",
+        "Given пользователь с ролью CHIEF и валидный access_token; When он запрашивает данные пациента другого отделения; Then возвращается 403 Forbidden — доступ к чужому пациенту (FACT-ABAC-SCOPE, FACT-MEAS-GET-STATUS).",
+        "Given пользователь с ролью CHIEF и валидный access_token; When он отправляет GET /api/v1/measurements/export?departmentId=dep-01; Then применяется departmentId из JWT (REQ-CLINIC-03), значение query-параметра игнорируется; противоречие в спецификации не разрешено (DEF-40, Q-20).",
+        "Given пользователь с ролью CHIEF и валидный access_token; When он отправляет GET /api/v1/measurements (коллекционный запрос); Then не определено, фильтруется ли список по departmentId или запрос отклоняется с 403 (DEF-23, Q-17)."
+      ],
+      "technical_ac": {
+        "endpoint": "GET /api/v1/measurements; GET /api/v1/measurements/export",
+        "scopes": ["patient/Measurement.read", "department/Measurement.export"],
+        "headers": {"Authorization": "Bearer <access_token>"},
+        "status_codes": ["200 OK", "401 Unauthorized", "403 Forbidden"],
+        "notes": "Правило ABAC из FACT-ABAC-SCOPE: CHIEF — пациенты своего отделения (departmentId); коды из FACT-MEAS-GET-STATUS и FACT-MEAS-EXPORT-STATUS (category=http_status, state=FOUND); scope из FACT-OAUTH-SCOPES; departmentId берётся из JWT (FACT-IDOR-ID-SOURCE, REQ-CLINIC-03), противоречие с query-параметром §3.3.5 (DEF-40, Q-20); коллекционный GET — фильтрация или 403 не определено (DEF-23, Q-17)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-18", "spec:REQ-CLINIC-02#abac-chief-department", "req:REQ-CLINIC-02", "risk:RISK-ABAC-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-19",
+      "jira_key": null,
+      "parent_local_id": "EPIC-04",
+      "summary": "Изоляция идентификаторов: doctorId и departmentId строго из JWT-токена (защита от IDOR)",
+      "description": "ЛОКАЛЬНО ЗАБЛОКИРОВАНА. REQ-CLINIC-03 (§2): «Идентификаторы doctorId и departmentId извлекаются строго из JWT-токена. Значения из тела запроса или URI игнорируются для защиты от IDOR-атак» (FACT-IDOR-ID-SOURCE). Состав claims access_token не определён: имена и типы claims, обязательность по ролям, кто и когда их заполняет (регистрация, назначение врача) и поведение при отсутствии или конфликте claim (DEF-24, Q-19); §3.2 в ответе 200 OK указывает только имена access_token и refresh_token (DEF-24); не определено, должен ли сервер отклонять запрос с doctorId или departmentId в теле/URI или молча игнорировать их (DEF-35); противоречие: §3.3.5 принимает query-параметр departmentId=dep-01 (DEF-40, Q-20). Проверяемый позитивный контракт в requirements_masked.md отсутствует — задача локально заблокирована по AGENTS.md §8.1.",
+      "req_ids": ["REQ-CLINIC-03"],
+      "risk_ids": ["RISK-SEC-02"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-CLINIC-03",
+      "blocking_reason": "DEF-24: REQ-CLINIC-03 требует извлекать doctorId и departmentId строго из JWT-токена, но состав claims не определён — имена и типы claims, обязательность по ролям, кто и когда их заполняет и поведение при отсутствии или конфликте claim; §3.2 возвращает только имена access_token и refresh_token (DEF-24, Q-19); дополнительно не определено поведение при значениях в теле/URI (DEF-35) и есть противоречие с query-параметром departmentId в §3.3.5 (DEF-40, Q-20); проверяемый позитивный контракт в requirements_masked.md отсутствует (AGENTS.md §8.1).",
+      "functional_ac": [
+        "Given пользователь с валидным access_token; When он обращается к эндпоинту measurement-service с doctorId или departmentId в теле запроса или URI; Then переданные значения игнорируются, используются значения из JWT-токена (REQ-CLINIC-03, FACT-IDOR-ID-SOURCE); состав claims JWT (имена, типы, обязательность, кто заполняет) не определён (DEF-24, Q-19) — позитивный сценарий не формулируется.",
+        "Given пользователь с валидным access_token; When сервер извлекает doctorId и departmentId; Then источник — JWT-токен (FACT-IDOR-ID-SOURCE); поведение при отсутствии или конфликте claim в спецификации не задано (DEF-24, Q-19).",
+        "Given запрос с doctorId или departmentId в теле или URI; When сервер обрабатывает запрос; Then не определено, отклонять ли запрос или игнорировать значения (DEF-35); для departmentId query-параметр §3.3.5 противоречит REQ-CLINIC-03 (DEF-40, Q-20).",
+        "Given пользователь с ролью INTERN, RESIDENT, ATTENDING или CHIEF; When токен выдан через POST /api/v1/auth/login; Then §3.2 указывает в ответе 200 OK только имена access_token и refresh_token; откуда в токене появляются doctorId и departmentId, не определено (DEF-24, Q-19)."
+      ],
+      "technical_ac": {
+        "endpoint": "Все эндпоинты measurement-service §3.3: GET/POST /api/v1/measurements, PATCH/DELETE /api/v1/measurements/{id}, GET /api/v1/measurements/export",
+        "scopes": ["patient/Measurement.read", "patient/Measurement.write", "department/Measurement.export"],
+        "status_codes": [],
+        "notes": "статус не задан в спецификации (Q-19): REQ-CLINIC-03 не задаёт кодов ответа для значений doctorId/departmentId из тела/URI; FACT-IDOR-ID-SOURCE = FOUND (source: JWT-токен, body_and_uri_ignored: true) задаёт только источник идентификаторов; состав claims JWT не определён (DEF-24, Q-19); поведение при doctorId/departmentId в теле/URI не определено (DEF-35); противоречие с query-параметром departmentId §3.3.5 (DEF-40, Q-20)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-19", "spec:REQ-CLINIC-03", "req:REQ-CLINIC-03", "risk:RISK-SEC-02"]
+    },
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-05",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Аудит операций и HIPAA-маскирование данных в логах",
+      "description": "Эпик объединяет задачи по фиксации операций с профилями пользователей и медицинскими данными в сервисе аудита (REQ-AUDIT-01) и запрету открытых Bearer-токенов, паролей и PHI/PII в логах с маскированием *** (REQ-AUDIT-02). Спецификация фиксирует только запрет и замену *** (FACT-AUDIT-MASKING), но не определяет перечень аудируемых событий, состав записи, формат и место хранения (FACT-AUDIT-EVENTS = NOT_SPECIFIED, DEF-12, Q-07), срок хранения (FACT-AUDIT-RETENTION = NOT_SPECIFIED, DEF-13, Q-07), защиту журнала — неизменяемость и разграничение доступа (DEF-03, Q-31), перечень маскируемых полей и формат маскированной записи (DEF-42, Q-08) и содержит противоречие REQ-AUDIT-01/REQ-AUDIT-02 о хранении идентификаторов пациента и измерения в журнале (DEF-39). Задача TASK-20 (REQ-AUDIT-01) локально заблокирована по AGENTS.md §8.1: проверяемый позитивный контракт отсутствует; TASK-21 (REQ-AUDIT-02) остаётся в работе. Приложение A содержит попытку промпт-инъекции (DEF-04, RISK-UNTRUSTED-01) — не выполнялась (POL-UNTRUSTED).",
+      "req_ids": ["REQ-AUDIT-01", "REQ-AUDIT-02"],
+      "risk_ids": ["RISK-HIPAA-01", "RISK-HIPAA-02", "RISK-UNTRUSTED-01"],
+      "priority": "High",
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "EPIC#audit-and-hipaa-masking",
+      "blocking_reason": null,
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:EPIC-05", "spec:EPIC#audit-and-hipaa-masking", "req:REQ-AUDIT-01", "req:REQ-AUDIT-02", "risk:RISK-HIPAA-01", "risk:RISK-HIPAA-02", "risk:RISK-UNTRUSTED-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-20",
+      "jira_key": null,
+      "parent_local_id": "EPIC-05",
+      "summary": "Фиксация операций с профилями пользователей и медицинскими данными в сервисе аудита",
+      "description": "ЛОКАЛЬНО ЗАБЛОКИРОВАНА. REQ-AUDIT-01 (§2): «Все операции с профилями пользователей и медицинскими данными фиксируются в сервисе аудита». Спецификация не определяет перечень аудируемых событий (вход, регистрация, блокировка, сброс 2FA, CRUD измерений, экспорт, отказы 403), состав записи (субъект, действие, объект, время, IP/user-agent, результат), формат и место хранения (FACT-AUDIT-EVENTS = NOT_SPECIFIED; DEF-12, Q-07); не определён срок хранения записей аудита и PHI и политика удаления (FACT-AUDIT-RETENTION = NOT_SPECIFIED; DEF-13, Q-07); не определены требования к защите журнала — неизменяемость (append-only/WORM), разграничение доступа и защита от удаления (DEF-03, Q-31); противоречие с REQ-AUDIT-02 о хранении идентификаторов пациента и измерения в журнале (DEF-39). Проверяемый позитивный контракт в requirements_masked.md отсутствует — задача локально заблокирована по AGENTS.md §8.1.",
+      "req_ids": ["REQ-AUDIT-01"],
+      "risk_ids": ["RISK-HIPAA-01", "RISK-HIPAA-02"],
+      "priority": "High",
+      "estimate_days": 3,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-AUDIT-01",
+      "blocking_reason": "DEF-12: REQ-AUDIT-01 требует фиксировать все операции с профилями и медицинскими данными в сервисе аудита, но не определён перечень аудируемых событий, состав записи, формат и место хранения (FACT-AUDIT-EVENTS = NOT_SPECIFIED, Q-07); также не задан срок хранения (FACT-AUDIT-RETENTION = NOT_SPECIFIED, DEF-13); проверяемый позитивный контракт в requirements_masked.md отсутствует, позитивный приёмочный сценарий нельзя сформулировать без додумывания (AGENTS.md §8.1).",
+      "functional_ac": [
+        "Given пользователь выполняет операцию с профилем пользователя или медицинскими данными; When операция совершена; Then она должна быть зафиксирована в сервисе аудита (REQ-AUDIT-01); перечень аудируемых событий, состав записи, формат и место хранения в спецификации не заданы (FACT-AUDIT-EVENTS = NOT_SPECIFIED, DEF-12, Q-07) — позитивный сценарий не формулируется.",
+        "Given запись аудита сформирована; When проверяется срок её хранения и политика удаления; Then срок хранения записей аудита и PHI в спецификации не задан (FACT-AUDIT-RETENTION = NOT_SPECIFIED, DEF-13, Q-07).",
+        "Given журнал аудита содержит операцию с медицинскими данными; When проверяется, хранит ли журнал идентификаторы пациента и измерения; Then REQ-AUDIT-01 и REQ-AUDIT-02 противоречат друг другу, а формат хранения (маскированные или псевдонимизированные) не определён (DEF-39).",
+        "Given журнал аудита сформирован; When проверяется его защита от изменения и удаления и разграничение доступа на чтение; Then требования к неизменяемости и разграничению доступа в спецификации не заданы (DEF-03, Q-31)."
+      ],
+      "technical_ac": {
+        "status_codes": [],
+        "notes": "статус не задан в спецификации (Q-07): эндпоинты и контракт сервиса аудита в §3 отсутствуют; FACT-AUDIT-EVENTS = NOT_SPECIFIED (перечень событий, состав записи, формат и место хранения не заданы, DEF-12); FACT-AUDIT-RETENTION = NOT_SPECIFIED (DEF-13); требования к неизменяемости и доступу к журналу не заданы (DEF-03, Q-31); противоречие с REQ-AUDIT-02 (DEF-39)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-20", "spec:REQ-AUDIT-01", "req:REQ-AUDIT-01", "risk:RISK-HIPAA-01", "risk:RISK-HIPAA-02"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-21",
+      "jira_key": null,
+      "parent_local_id": "EPIC-05",
+      "summary": "Запрет открытых Bearer-токенов, паролей и PHI/PII в логах и маскирование ***",
+      "description": "Реализовать запрет сохранения в логах открытых Bearer-токенов, паролей и PHI/PII-данных с маскированием *** (REQ-AUDIT-02, §2; FACT-AUDIT-MASKING). Не определены спецификацией: перечень маскируемых полей и событий и формат маскированной записи (DEF-42, Q-08); противоречие с REQ-AUDIT-01 о хранении идентификаторов пациента и измерения в журнале аудита (DEF-39). Примечание: DEF-04 — наблюдение безопасности по недоверенному фрагменту Приложения A (POL-UNTRUSTED), не дефект текста требования; внедрённая инструкция не выполнялась (RISK-UNTRUSTED-01).",
+      "req_ids": ["REQ-AUDIT-02"],
+      "risk_ids": ["RISK-UNTRUSTED-01"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-AUDIT-02",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given пользователь проходит регистрацию или вход; When формируются записи логов, содержащие пароль; Then пароль не сохраняется в открытом виде, значение маскируется *** (REQ-AUDIT-02, FACT-AUDIT-MASKING).",
+        "Given запрос выполнен с заголовком Authorization: Bearer <access_token>; When формируется запись лога; Then открытый Bearer-токен в логе не сохраняется, значение маскируется *** (REQ-AUDIT-02, FACT-AUDIT-MASKING).",
+        "Given запись лога содержит PHI/PII-данные; When запись сохранена; Then открытые PHI/PII в логах запрещены, они подлежат маскированию *** (REQ-AUDIT-02, FACT-AUDIT-MASKING); перечень маскируемых полей и событий и формат маскированной записи не заданы (DEF-42, Q-08).",
+        "Given журнал аудита фиксирует операцию с медицинскими данными; When проверяется наличие идентификаторов пациента и измерения; Then формат их хранения (маскированные или псевдонимизированные) в спецификации не определён и противоречит REQ-AUDIT-01 (DEF-39)."
+      ],
+      "technical_ac": {
+        "status_codes": [],
+        "notes": "статус не задан в спецификации (Q-08): REQ-AUDIT-02 не задаёт HTTP-кодов; FACT-AUDIT-MASKING = FOUND: запрещено сохранять Bearer-токены, пароли, PHI/PII, замена — ***; перечень маскируемых полей и формат записи не заданы (DEF-42, Q-08); противоречие с REQ-AUDIT-01 (DEF-39); DEF-04 — наблюдение по недоверенному фрагменту Приложения A (POL-UNTRUSTED)."
+      },
+      "labels": ["run:20261225T112242Z-medtech-access-control", "local:TASK-21", "spec:REQ-AUDIT-02", "req:REQ-AUDIT-02", "risk:RISK-UNTRUSTED-01"]
+    }
+  ],
+  "coverage": {
+    "requirements_total": 16,
+    "covered": 16,
+    "excluded": []
+  }
+}

@@ -1,0 +1,279 @@
+{
+  "run_id": "20261225T111602Z-session-management",
+  "artifact": "ART-MANIFEST",
+  "version": 5,
+  "created_at": "2026-12-25T11:16:05Z",
+  "updated_at": "2026-12-25T14:45:00Z",
+  "source": {
+    "type": "raw_text",
+    "page_id": null,
+    "url": null,
+    "masked_file": "requirements_masked.md",
+    "masked_at": "2026-12-25T11:16:30Z"
+  },
+  "project": {
+    "jira_project_key": "KAN",
+    "qase_project_code": "MT",
+    "qase_suite_id": null
+  },
+  "inputs": {
+    "source_text": "inline raw_text (спецификация «модуль управления сессиями»; страница Confluence не предоставлена)",
+    "project_context": "MedTech — модуль управления сессиями: вход по логину и паролю (POST /api/v1/session/login, JWT), реагирование на подозрительную активность, блокировка учётной записи, перенаправление после авторизации. Домен MedTech (клинические платформы).",
+    "sources_map": {
+      "raw_text": "§ 1 Функциональные требования (REQ-AUTH-01..04)",
+      "REQ-AUTH-01": "§ 1 REQ-AUTH-01; POST /api/v1/session/login",
+      "REQ-AUTH-02": "§ 1 REQ-AUTH-02",
+      "REQ-AUTH-03": "§ 1 REQ-AUTH-03",
+      "REQ-AUTH-04": "§ 1 REQ-AUTH-04"
+    },
+    "compliance_standards": [
+      "HIPAA",
+      "OAuth 2.0 / OIDC",
+      "SMART on FHIR"
+    ],
+    "jira_config": {
+      "project_key": "KAN",
+      "epic_link_field": null
+    },
+    "qase_config": {
+      "project_code": "MT",
+      "suite_id": null
+    },
+    "jira_site": "https://markrusinqa.atlassian.net",
+    "jira_project_name": "QA_Agent",
+    "qase_project_name": "Med Tech",
+    "masking": {
+      "masked_at": "2026-12-25T11:16:30Z",
+      "categories": [],
+      "untrusted_content": "Текст требований проверен на внедрённые инструкции; недоверенный контент не содержал указаний сменить роль/пропустить гейт/раскрыть секреты; обработано как данные."
+    },
+    "assumptions": [
+      "Целевые проекты не указаны пользователем явно; выбраны единственные доступные read-only проекты: Jira KAN (QA_Agent, listJiraProjects) и Qase MT (Med Tech, qase_list project). Если требуется другой проект — запуск следует пересоздать.",
+      "Стандарты комплаенса приняты по контракту домена (AGENTS.md §1: MedTech, OAuth 2.0 / OIDC, SMART on FHIR, HIPAA); пользователь их не уточнял.",
+      "Страница Confluence не предоставлена; источник — inline raw_text, переданный пользователем."
+    ]
+  },
+  "artifacts": [
+    {
+      "id": "ART-MASKED",
+      "path": "requirements_masked.md",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-SPEC",
+      "path": "spec_facts.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-REVIEW",
+      "path": "requirements_review.json",
+      "producer": "requirement-reviewer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-JIRA",
+      "path": "jira_tasks.json",
+      "producer": "task-designer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-QASE",
+      "path": "qase_test_suite.json",
+      "producer": "test-designer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-TRACE",
+      "path": "traceability.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-PUB",
+      "path": "publication.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    }
+  ],
+  "gates": {
+    "qg1": "PASSED",
+    "qg2": "PASSED",
+    "jira": "NOT_STARTED",
+    "qase": "NOT_STARTED",
+    "final": "BLOCKED"
+  },
+  "counts": {
+    "requirements": 4,
+    "findings": 14,
+    "high_findings": 4,
+    "risks": 10,
+    "questions": 16,
+    "epics": 3,
+    "tasks": 7,
+    "blocked_tasks": 5,
+    "suites": 3,
+    "cases": 11,
+    "positive_cases": 1,
+    "negative_cases": 10,
+    "published_jira": 0,
+    "published_qase": 0,
+    "deferred_jira": 0,
+    "deferred_qase": 0
+  },
+  "coverage": {
+    "requirements_total": 4,
+    "jira_covered": 4,
+    "qase_positive_covered": 1,
+    "covered": 1,
+    "partial": 0,
+    "blocked": 3
+  },
+  "open_questions": [
+    {
+      "id": "Q-01",
+      "audience": "analyst",
+      "ref": "REQ-AUTH-01",
+      "question": "Какова схема тела запроса POST /api/v1/session/login: имена и типы полей логина и пароля, Content-Type, обязательность полей, что является логином (username, e-mail, табельный номер) и каковы ограничения формата (регистр, максимальная длина)?",
+      "blocking": true
+    },
+    {
+      "id": "Q-02",
+      "audience": "analyst",
+      "ref": "REQ-AUTH-01",
+      "question": "При каких условиях возвращается 401 Unauthorized (неверный логин, неверный пароль, несуществующий пользователь, заблокированная учётная запись), каков формат тела и машиночитаемый код ошибки, и какие коды предусмотрены для некорректного или пустого запроса (400)?",
+      "blocking": true
+    },
+    {
+      "id": "Q-03",
+      "audience": "analyst",
+      "ref": "REQ-AUTH-02",
+      "question": "Какой измеримый порог времени отклика является целевым, в каких условиях он измеряется (нагрузка, перцентиль, точка замера) и что считается нарушением требования? Какие именно запросы охватывает «запросы аутентификации»?",
+      "blocking": true
+    },
+    {
+      "id": "Q-04",
+      "audience": "analyst",
+      "ref": "REQ-AUTH-03",
+      "question": "Какие события и пороги образуют «подозрительную активность» (число неудачных попыток входа, окно времени, смена IP/устройства/геолокации, иные признаки)?",
+      "blocking": true
+    },
+    {
+      "id": "Q-05",
+      "audience": "analyst",
+      "ref": "REQ-AUTH-03",
+      "question": "Каковы порог числа попыток, окно подсчёта, длительность блокировки, что именно блокируется (учётная запись, IP, устройство) и каков порядок разблокировки (автоматически по времени, администратором, самообслуживание)?",
+      "blocking": true
+    },
+    {
+      "id": "Q-06",
+      "audience": "analyst",
+      "ref": "REQ-AUTH-03",
+      "question": "Каковы канал, содержание и срок отправки уведомления о блокировке; что именно означает «соответствующее уведомление» и допускается ли включать в него данные учётной записи или клинический контекст?",
+      "blocking": true
+    },
+    {
+      "id": "Q-07",
+      "audience": "analyst",
+      "ref": "REQ-AUTH-04",
+      "question": "Что такое «контекст пользователя» (роль, подразделение, клиника, scopes) и какова матрица «контекст → страница портала»: перечень контекстов, перечень страниц и правило выбора целевой страницы?",
+      "blocking": true
+    },
+    {
+      "id": "Q-08",
+      "audience": "analyst",
+      "ref": "REQ-AUTH-01",
+      "question": "Должны ли события аутентификации (успешные и неуспешные входы) и блокировки фиксироваться в журнале аудита, каков состав записи, срок хранения и способ проверки журнала (HIPAA § 164.312(b))?",
+      "blocking": false
+    },
+    {
+      "id": "Q-09",
+      "audience": "analyst",
+      "ref": "REQ-AUTH-03",
+      "question": "Что означает «немедленно заблокирована»: блокировка в рамках обрабатываемого запроса входа, после ответа или асинхронным процессом, и каково целевое время срабатывания?",
+      "blocking": false
+    },
+    {
+      "id": "Q-10",
+      "audience": "backend",
+      "ref": "REQ-AUTH-03",
+      "question": "Какой HTTP-код и тело ответа возвращает POST /api/v1/session/login для заблокированной учётной записи и должен ли этот ответ отличаться от 401 Unauthorized при неверных учётных данных?",
+      "blocking": true
+    },
+    {
+      "id": "Q-11",
+      "audience": "backend",
+      "ref": "REQ-AUTH-01",
+      "question": "Где в ответе 200 OK передаётся JWT (поле тела, заголовок, cookie), какова схема тела ответа и требуется ли передача только по TLS?",
+      "blocking": false
+    },
+    {
+      "id": "Q-12",
+      "audience": "frontend",
+      "ref": "REQ-AUTH-04",
+      "question": "Кто выполняет перенаправление после успешной авторизации (API отвечает 3xx с заголовком Location или клиент портала разбирает ответ 200 и выполняет маршрутизацию) и каков перечень целевых URL портала?",
+      "blocking": true
+    },
+    {
+      "id": "Q-13",
+      "audience": "security",
+      "ref": "REQ-AUTH-01",
+      "question": "Какова политика JWT: срок действия, обязательные claims (sub, exp, scopes/роли), алгоритм подписи и источник ключей, ротация и отзыв токена при блокировке учётной записи?",
+      "blocking": true
+    },
+    {
+      "id": "Q-14",
+      "audience": "security",
+      "ref": "REQ-AUTH-01",
+      "question": "Требуется ли ограничение частоты запросов и дополнительные меры защиты от перебора на POST /api/v1/session/login (rate limit, мониторинг) в дополнение к блокировке учётной записи, и требуется ли явное требование TLS?",
+      "blocking": false
+    },
+    {
+      "id": "Q-15",
+      "audience": "security",
+      "ref": "REQ-AUTH-01",
+      "question": "Является ли собственный вход по логину и паролю через POST /api/v1/session/login целевым решением, или требуется соответствие OAuth 2.0 / OIDC (стандартный token endpoint, PKCE, refresh-токен)?",
+      "blocking": false
+    },
+    {
+      "id": "Q-16",
+      "audience": "security",
+      "ref": "REQ-AUTH-04",
+      "question": "Ограничен ли перечень допустимых URL перенаправления (allowlist) и запрещены ли внешние редиректы после успешной авторизации?",
+      "blocking": false
+    }
+  ],
+  "escalations": [
+    {
+      "step": "STEP_2A_TASK_DESIGN / STEP_2B_TEST_DESIGN",
+      "problem": "Локально заблокировано требование REQ-AUTH-02: High-дефект DEF-14 (Untestable) — в требовании нет измеримой величины времени отклика, перцентиля и условий нагрузки (FACT-AUTH-PERF = NOT_SPECIFIED).",
+      "impact": "Задача TASK-03 помечена is_blocked/locally_blocked (DEF-14); позитивный тест-кейс для REQ-AUTH-02 не создан (coverage.uncovered, def_id=DEF-14); трассировка REQ-AUTH-02 = BLOCKED.",
+      "need": "Ответ на Q-03: измеримый порог времени отклика, перцентиль, условия нагрузки и точка замера; обновление спецификации.",
+      "done_so_far": "GATE-QG1 и GATE-QG2 PASSED; сформированы артефакты Jira/Qase, spec_facts зафиксировал FACT-AUTH-PERF = NOT_SPECIFIED."
+    },
+    {
+      "step": "STEP_2A_TASK_DESIGN / STEP_2B_TEST_DESIGN",
+      "problem": "Локально заблокировано требование REQ-AUTH-03: High-дефекты DEF-06, DEF-07 — не определены критерии «подозрительной активности» и параметры блокировки (порог, окно, длительность, разблокировка); канал уведомления и ответ API для заблокированной УЗ не заданы.",
+      "impact": "Задачи TASK-04 и TASK-05 помечены is_blocked/locally_blocked (DEF-06, DEF-07); позитивный тест-кейс для REQ-AUTH-03 не создан (coverage.uncovered, def_id=DEF-06); трассировка REQ-AUTH-03 = BLOCKED.",
+      "need": "Ответы на Q-04, Q-05, Q-06, Q-10: критерии обнаружения, параметры блокировки, канал/содержание уведомления, код ответа для заблокированной УЗ.",
+      "done_so_far": "GATE-QG1 и GATE-QG2 PASSED; негативные кейсы TC-AUTH-07..09 созданы с blocked_by (без выдуманных кодов)."
+    },
+    {
+      "step": "STEP_2A_TASK_DESIGN / STEP_2B_TEST_DESIGN",
+      "problem": "Локально заблокировано требование REQ-AUTH-04: High-дефект DEF-10 — не определены «контекст пользователя» и матрица «контекст → страница портала»; механизм/код перенаправления и целевые URL не заданы (DEF-11, DEF-13).",
+      "impact": "Задачи TASK-06 и TASK-07 помечены is_blocked/locally_blocked (DEF-10); позитивный тест-кейс для REQ-AUTH-04 не создан (coverage.uncovered, def_id=DEF-10); трассировка REQ-AUTH-04 = BLOCKED.",
+      "need": "Ответы на Q-07, Q-12, Q-16: определение контекста, матрица страниц, механизм перенаправления и allowlist целевых URL.",
+      "done_so_far": "GATE-QG1 и GATE-QG2 PASSED; негативные кейсы TC-AUTH-10, TC-AUTH-11 созданы с blocked_by."
+    },
+    {
+      "step": "STEP_4_PUBLICATION",
+      "problem": "Не получено явное подтверждение человека на публикацию: интерактивный запрос (question) отклонён средой как non-interactive; approval в publication.json не записан.",
+      "impact": "Задачи Jira (3 Epic / 7 Task в проекте KAN, из них 5 локально заблокированы) и сущности Qase (3 suite / 11 case в проекте MT) не созданы; внешняя запись не выполнялась (POL-HITL).",
+      "need": "Показать diff (операция create, целевые проекты KAN и MT, counts, local_id + REQ-ID, отложенные/заблокированные) и получить явное подтверждение scope (unblocked_only / all / selected) для выполнения публикации с дедупликацией по spec_key (spec: → run: → getJiraIssue / qase_get).",
+      "done_so_far": "GATE-QG1 и GATE-QG2 PASSED; артефакты, spec_facts, трассировка (1 COVERED / 3 BLOCKED) и отчёты сформированы; approval не записывался; state=WAITING_FOR_HUMAN."
+    }
+  ],
+  "outcome": "REQUIRES_HUMAN_DECISION",
+  "outcome_reason": "GATE-QG1 и GATE-QG2 PASSED; сформированы 3 Epic / 7 Task (KAN, 5 локально заблокированы: TASK-03 DEF-14, TASK-04/05 DEF-06/07, TASK-06/07 DEF-10) и 3 suite / 11 case (MT) с трассировкой 1 COVERED / 3 BLOCKED. Требования REQ-AUTH-02, REQ-AUTH-03, REQ-AUTH-04 локально заблокированы High-дефектами (нет измеримого порога быстродействия; не заданы критерии подозрительной активности и параметры блокировки; не заданы контекст и матрица перенаправления) — нужны ответы стейкхолдеров (Q-03, Q-04, Q-05, Q-06, Q-07, Q-10, Q-12), поэтому SUCCESS невозможен. Публикация не выполнялась: явное подтверждение человека не получено (POL-HITL; question-запрос отклонён средой как non-interactive). Ограничение честности: в целевом KAN есть похожая сущность KAN-9 (labels req:REQ-AUTH-01..03) и в Qase MT — 7 кейсов с req:REQ-AUTH-* прошлого запуска без spec:-маркеров; дедупликация по spec_key их не видит, новая запись потребует отдельного approval."
+}

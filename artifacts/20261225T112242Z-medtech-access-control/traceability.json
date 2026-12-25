@@ -1,0 +1,506 @@
+{
+  "run_id": "20261225T112242Z-medtech-access-control",
+  "artifact": "ART-TRACE",
+  "generated_at": "2026-12-25T11:33:43Z",
+  "rows": [
+    {
+      "req_id": "REQ-REG-01",
+      "risk_ids": [],
+      "jira": {
+        "local_ids": [
+          "TASK-01"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-REG-01"
+        ],
+        "ids": [
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-25, DEF-26"
+    },
+    {
+      "req_id": "REQ-REG-02",
+      "risk_ids": [
+        "RISK-PRIV-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-02"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-REG-02",
+          "TC-REG-03",
+          "TC-REG-04",
+          "TC-REG-05"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-36"
+    },
+    {
+      "req_id": "REQ-REG-03",
+      "risk_ids": [
+        "RISK-SEC-04"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-03"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-REG-06",
+          "TC-REG-07",
+          "TC-REG-08",
+          "TC-REG-09",
+          "TC-REG-10",
+          "TC-REG-11",
+          "TC-REG-12",
+          "TC-REG-13"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-08, DEF-37"
+    },
+    {
+      "req_id": "REQ-REG-04",
+      "risk_ids": [
+        "RISK-PRIV-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-04"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-REG-14",
+          "TC-REG-15",
+          "TC-REG-16",
+          "TC-REG-17"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-27, DEF-41"
+    },
+    {
+      "req_id": "REQ-AUTH-01",
+      "risk_ids": [
+        "RISK-PRIV-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-05"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-AUTH-01",
+          "TC-AUTH-02",
+          "TC-AUTH-03",
+          "TC-AUTH-04"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-14, DEF-15, DEF-31"
+    },
+    {
+      "req_id": "REQ-AUTH-02",
+      "risk_ids": [
+        "RISK-SEC-02",
+        "RISK-SEC-03",
+        "RISK-ARCH-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-06"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-AUTH-05",
+          "TC-AUTH-06",
+          "TC-AUTH-07"
+        ],
+        "ids": [
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-16, DEF-17, DEF-32"
+    },
+    {
+      "req_id": "REQ-AUTH-03",
+      "risk_ids": [
+        "RISK-SEC-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-07"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-AUTH-08"
+        ],
+        "ids": [
+          null
+        ]
+      },
+      "status": "BLOCKED",
+      "note": "нет позитивного тест-кейса; исключено из QG2: High-дефект DEF-05: лимит неудачных попыток, окно подсчёта и длительность блокировки не заданы (FACT-ATTEMPT-LIMIT/FACT-LOGIN-LOCK-POLICY = NOT_SPECIFIED, Q-01). Проверяемый позитивный контракт отсутствует: детерминированно достичь 423 Locked невозможно без выдумывания порога. Негативные кейсы добавлены: TC-AUTH-03, TC-AUTH-08.; High-дефекты: DEF-05; дефекты: DEF-05, DEF-18"
+    },
+    {
+      "req_id": "REQ-2FA-01",
+      "risk_ids": [],
+      "jira": {
+        "local_ids": [
+          "TASK-08"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-2FA-01"
+        ],
+        "ids": [
+          null
+        ]
+      },
+      "status": "BLOCKED",
+      "note": "нет позитивного тест-кейса; исключено из QG2: High-дефект DEF-09: контракт 2FA отсутствует (нет эндпоинтов и шагов challenge/проверки OTP, кодов ответа в §3); позитивный приёмочный сценарий обязательности 2FA для ADMIN и SUPPORT_LEAD не формулируется без додумывания. Негативный кейс противоречия (§3.2 против REQ-2FA-01) добавлен: TC-2FA-01.; High-дефекты: DEF-09; дефекты: DEF-09, DEF-28, DEF-38"
+    },
+    {
+      "req_id": "REQ-2FA-02",
+      "risk_ids": [
+        "RISK-SEC-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-09"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-2FA-07"
+        ],
+        "ids": [
+          null
+        ]
+      },
+      "status": "BLOCKED",
+      "note": "нет позитивного тест-кейса; исключено из QG2: High-дефект DEF-01: параметры OTP (длина, срок жизни, лимит попыток ввода, повторная отправка) не заданы (FACT-OTP-POLICY = NOT_SPECIFIED, Q-02), контракт отправки и проверки OTP в спецификации отсутствует; позитивный сценарий доставки OTP не проверяем без додумывания. Негативный кейс перебора OTP добавлен: TC-2FA-07.; High-дефекты: DEF-01; дефекты: DEF-01, DEF-29"
+    },
+    {
+      "req_id": "REQ-2FA-03",
+      "risk_ids": [
+        "RISK-SEC-03"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-10"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-2FA-02",
+          "TC-2FA-03",
+          "TC-2FA-04"
+        ],
+        "ids": [
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-02, DEF-10, DEF-30"
+    },
+    {
+      "req_id": "REQ-2FA-04",
+      "risk_ids": [],
+      "jira": {
+        "local_ids": [
+          "TASK-11"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-2FA-05",
+          "TC-2FA-06"
+        ],
+        "ids": [
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-11"
+    },
+    {
+      "req_id": "REQ-CLINIC-01",
+      "risk_ids": [
+        "RISK-HIPAA-02",
+        "RISK-ARCH-02"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-12",
+          "TASK-13",
+          "TASK-14",
+          "TASK-15",
+          "TASK-16"
+        ],
+        "keys": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-CLINIC-01",
+          "TC-CLINIC-02",
+          "TC-CLINIC-04",
+          "TC-CLINIC-08",
+          "TC-CLINIC-03",
+          "TC-CLINIC-05",
+          "TC-CLINIC-06",
+          "TC-CLINIC-07",
+          "TC-CLINIC-09",
+          "TC-CLINIC-10",
+          "TC-CLINIC-11",
+          "TC-CLINIC-12",
+          "TC-CLINIC-13",
+          "TC-CLINIC-14",
+          "TC-CLINIC-15",
+          "TC-CLINIC-16",
+          "TC-CLINIC-17",
+          "TC-CLINIC-18",
+          "TC-CLINIC-19",
+          "TC-CLINIC-20",
+          "TC-CLINIC-21"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-06, DEF-19, DEF-20, DEF-21, DEF-33"
+    },
+    {
+      "req_id": "REQ-CLINIC-02",
+      "risk_ids": [
+        "RISK-ABAC-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-17",
+          "TASK-18"
+        ],
+        "keys": [
+          null,
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-CLINIC-22",
+          "TC-CLINIC-23",
+          "TC-CLINIC-24",
+          "TC-CLINIC-25",
+          "TC-CLINIC-26"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-07, DEF-22, DEF-23, DEF-34, DEF-40"
+    },
+    {
+      "req_id": "REQ-CLINIC-03",
+      "risk_ids": [
+        "RISK-SEC-02"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-19"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-CLINIC-27",
+          "TC-CLINIC-28",
+          "TC-CLINIC-29"
+        ],
+        "ids": [
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "BLOCKED",
+      "note": "нет позитивного тест-кейса; исключено из QG2: High-дефект DEF-24: состав claims JWT (имена, типы, обязательность, кто и когда заполняет doctorId/departmentId) не определён; позитивный приёмочный сценарий извлечения идентификаторов строго из JWT не формулируется без додумывания (усугубляется DEF-23 — не определено поведение списка, и DEF-40 — противоречие по departmentId в URI). Негативные IDOR-кейсы добавлены: TC-CLINIC-27, TC-CLINIC-28, TC-CLINIC-29.; High-дефекты: DEF-24; дефекты: DEF-24, DEF-35, DEF-40"
+    },
+    {
+      "req_id": "REQ-AUDIT-01",
+      "risk_ids": [
+        "RISK-HIPAA-01",
+        "RISK-HIPAA-02"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-20"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [],
+        "ids": []
+      },
+      "status": "BLOCKED",
+      "note": "нет позитивного тест-кейса; исключено из QG2: High-дефект DEF-12: перечень аудируемых событий, состав записи, формат и место хранения не определены (FACT-AUDIT-EVENTS/FACT-AUDIT-RETENTION = NOT_SPECIFIED, Q-07); проверяемый позитивный контракт сервиса аудита отсутствует, критерий «все операции» не операционализируем.; High-дефекты: DEF-12; дефекты: DEF-03, DEF-12, DEF-13, DEF-39"
+    },
+    {
+      "req_id": "REQ-AUDIT-02",
+      "risk_ids": [
+        "RISK-UNTRUSTED-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-21"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-AUDIT-01",
+          "TC-AUDIT-02",
+          "TC-AUDIT-03"
+        ],
+        "ids": [
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-04, DEF-39, DEF-42"
+    }
+  ],
+  "totals": {
+    "requirements": 16,
+    "covered": 11,
+    "partial": 0,
+    "blocked": 5,
+    "published_jira": 0,
+    "published_qase": 0,
+    "deferred_jira": 0,
+    "deferred_qase": 0,
+    "high_blocked_requirements": 7,
+    "requires_human_decision": true,
+    "all_in_scope_blocked": false
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "run_id": "20261225T131500Z-patient-portal",
+  "artifact": "ART-JIRA",
+  "version": 1,
+  "generated_at": "2026-12-25T13:40:00Z",
+  "project_key": "KAN",
+  "epic_link_field": null,
+  "totals": {
+    "epics": 2,
+    "tasks": 3,
+    "subtasks": 0,
+    "blocked": 2,
+    "estimate_days": 6
+  },
+  "issues": [
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-01",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Эндпоинты портала пациента: аутентификация OAuth 2.0 Bearer JWT и контракты ответов",
+      "description": "Эпик объединяет задачи по реализации двух описанных в спецификации эндпоинтов портала — GET /api/v1/portal/profile (§2.1) и GET /api/v1/portal/documents (§2.2) — и их модели аутентификации по OAuth 2.0 (Bearer JWT). Спецификация содержит противоречие (REQ-PORTAL-01/§2.1 требует обязательной аутентификации и 401 Unauthorized, REQ-PORTAL-02/§2.2 объявляет эндпоинты публичными; DEF-09, DEF-10) и не определяет модель авторизации доступа к данным (DEF-02) — задачи эпика локально заблокированы до решения Q-01, Q-07, Q-08.",
+      "req_ids": ["REQ-PORTAL-01", "REQ-PORTAL-02"],
+      "risk_ids": ["RISK-SEC-01", "RISK-SEC-02", "RISK-SEC-03", "RISK-API-01"],
+      "priority": "High",
+      "is_blocked": false,
+      "blocking_reason": null,
+      "spec_key": "REQ-PORTAL-01",
+      "labels": [
+        "run:20261225T131500Z-patient-portal",
+        "local:EPIC-01",
+        "spec:REQ-PORTAL-01",
+        "req:REQ-PORTAL-01",
+        "req:REQ-PORTAL-02",
+        "risk:RISK-SEC-01",
+        "risk:RISK-SEC-02",
+        "risk:RISK-SEC-03",
+        "risk:RISK-API-01"
+      ]
+    },
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-02",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Журнал аудита обращений к профилю и медицинским документам портала",
+      "description": "Эпик объединяет задачи по фиксации всех обращений к профилю и медицинским документам пациента в журнале аудита (REQ-PORTAL-03). Состав записи журнала, хранилище, срок хранения и объём фиксируемых событий в спецификации не определены (DEF-07, DEF-08; Q-03, Q-04).",
+      "req_ids": ["REQ-PORTAL-03"],
+      "risk_ids": ["RISK-AUDIT-01"],
+      "priority": "Medium",
+      "is_blocked": false,
+      "blocking_reason": null,
+      "spec_key": "REQ-PORTAL-03",
+      "labels": [
+        "run:20261225T131500Z-patient-portal",
+        "local:EPIC-02",
+        "spec:REQ-PORTAL-03",
+        "req:REQ-PORTAL-03",
+        "risk:RISK-AUDIT-01"
+      ]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-01",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "GET /api/v1/portal/profile — аутентификация Bearer JWT и контракт ответов 200/401",
+      "description": "Реализация эндпоинта GET /api/v1/portal/profile (§2.1): по REQ-PORTAL-01/§2.1 запрос без валидного access_token (OAuth 2.0 Bearer JWT) возвращает 401 Unauthorized, с валидным — 200 OK. Задача локально заблокирована: (1) REQ-PORTAL-01 имеет статус DEFECT и High-дефекты DEF-02, DEF-09, DEF-10; (2) модель авторизации доступа к данным не определена — не указано, чьи данные возвращаются, привязка к субъекту токена (sub), проверяемые scopes и поведение при доступе к чужим данным (DEF-02); (3) REQ-PORTAL-02/§2.2 объявляет эндпоинты публичными, что противоречит §2.1 (DEF-09). Правила валидации токена (DEF-03), формат тела ответа 401 (DEF-04) и схема тела ответа 200 (DEF-05) не описаны. Реализацию и приёмочные сценарии нельзя зафиксировать без решения Q-01, Q-07, Q-08 (POL-NO-INVENT).",
+      "req_ids": ["REQ-PORTAL-01", "REQ-PORTAL-02"],
+      "risk_ids": ["RISK-SEC-02", "RISK-SEC-03", "RISK-API-01"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-PORTAL-01#profile-endpoint",
+      "blocking_reason": "DEF-02 (High): не определена модель авторизации/доступа к данным (sub, scopes, поведение при чужих данных); DEF-09 (High): противоречие REQ-PORTAL-01/§2.1 (Bearer JWT, 401) ↔ REQ-PORTAL-02/§2.2 (публичный доступ, 200) — проверяемый позитивный контракт в requirements_masked.md не определён до решения Q-01, Q-07, Q-08.",
+      "functional_ac": [
+        "Given эндпоинт GET /api/v1/portal/profile реализован по §2.1 с обязательной авторизацией Bearer JWT, When выполнен запрос без валидного access_token, Then ответ 401 Unauthorized (REQ-PORTAL-01, §2.1)",
+        "Given эндпоинт GET /api/v1/portal/profile реализован по §2.1, When выполнен запрос с валидным access_token, Then ответ 200 OK (REQ-PORTAL-01, §2.1); состав тела ответа спецификацией не определён (DEF-05)",
+        "Given противоречащее требование REQ-PORTAL-02 объявляет эндпоинт публичным, When выполнен запрос без заголовка Authorization, Then по REQ-PORTAL-02 ожидается 200 OK — целевой сценарий не может быть приёмочным без решения Q-01/Q-08 (DEF-09)",
+        "Given валидный access_token принадлежит другому пациенту, When выполнен запрос профиля, Then ожидаемое поведение не определено спецификацией (DEF-02, Q-07) — сценарий блокирован до решения"
+      ],
+      "technical_ac": {
+        "endpoint": "GET /api/v1/portal/profile",
+        "headers": {
+          "Authorization": "Bearer JWT (по §2.1); по REQ-PORTAL-02 заголовок не требуется"
+        },
+        "status_codes": [],
+        "notes": "Коды из spec_facts.json: FACT-PORTAL-PROFILE-STATUS (category=http_status) имеет state=CONTRADICTION (200 OK с Bearer JWT; 401 Unauthorized без валидного access_token по §2.1, REQ-PORTAL-01 — против 200 OK без аутентификации по REQ-PORTAL-02); значения не выбираются (Q-01, Q-02). Правила валидации access_token (подпись, issuer, audience, срок действия, claims) и требуемые scopes не заданы (FACT-PORTAL-TOKEN-VALIDATION = NOT_SPECIFIED; Q-05, Q-07). Формат тела 401 и WWW-Authenticate не описаны (DEF-04, Q-06). Схема тела 200 не описана (DEF-05, Q-02). Роли/иные коды ответа (например 403) в спецификации не заявлены (POL-NO-SCOPE)."
+      },
+      "labels": [
+        "run:20261225T131500Z-patient-portal",
+        "local:TASK-01",
+        "spec:REQ-PORTAL-01#profile-endpoint",
+        "req:REQ-PORTAL-01",
+        "req:REQ-PORTAL-02",
+        "risk:RISK-SEC-02",
+        "risk:RISK-SEC-03",
+        "risk:RISK-API-01"
+      ]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-02",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "GET /api/v1/portal/documents — модель доступа и контракт ответа",
+      "description": "Реализация эндпоинта GET /api/v1/portal/documents (§2.2). Задача локально заблокирована: (1) REQ-PORTAL-02 имеет статус DEFECT и High-дефекты DEF-01, DEF-09, DEF-10; (2) REQ-PORTAL-02 и §2.2 закрепляют публичный доступ к медицинским документам без аутентификации и заголовка Authorization («Авторизация: не требуется, эндпоинт публичный. Ответы: 200 OK»), что противоречит REQ-PORTAL-01 (все эндпоинты требуют OAuth 2.0 Bearer JWT, без валидного access_token — 401 Unauthorized) и §2.1 (DEF-09, DEF-10); (3) состав тела ответа 200, параметры запроса, пагинация/фильтры не описаны (DEF-06). Проверяемый позитивный контракт не определён без решения Q-01, Q-08 (POL-NO-INVENT).",
+      "req_ids": ["REQ-PORTAL-02", "REQ-PORTAL-01"],
+      "risk_ids": ["RISK-SEC-01", "RISK-API-01", "RISK-AUDIT-01"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-PORTAL-02#documents-endpoint",
+      "blocking_reason": "DEF-01 (High): REQ-PORTAL-02/§2.2 закрепляют публичное чтение медицинских документов без аутентификации; DEF-10 (High): §2.2 не содержит 401 и противоречит REQ-PORTAL-01; DEF-09 (High): взаимоисключающая политика аутентификации — проверяемый позитивный контракт в requirements_masked.md не определён до решения Q-01, Q-08.",
+      "functional_ac": [
+        "Given эндпоинт GET /api/v1/portal/documents реализован по §2.2 как публичный (авторизация не требуется), When выполнен запрос без заголовка Authorization, Then ответ 200 OK (REQ-PORTAL-02, §2.2) — трактовка противоречит REQ-PORTAL-01 (DEF-10) и не может быть приёмочной без решения Q-01/Q-08",
+        "Given эндпоинт GET /api/v1/portal/documents реализован по REQ-PORTAL-01 с обязательной проверкой Bearer JWT, When выполнен запрос без валидного access_token, Then ответ 401 Unauthorized (REQ-PORTAL-01) — трактовка противоречит §2.2 (DEF-10) и не подтверждена до решения Q-01",
+        "Given эндпоинт GET /api/v1/portal/documents вернул 200 OK, When проверяется тело ответа, Then состав и формат списка медицинских документов спецификацией не определены (DEF-06, Q-02) — сценарий блокирован до уточнения",
+        "Given валидный access_token, When выполнен запрос документов пациента, Then правило доступа к объектам (привязка к субъекту токена sub, scopes, чужие данные) не определено спецификацией (DEF-02, Q-07)"
+      ],
+      "technical_ac": {
+        "endpoint": "GET /api/v1/portal/documents",
+        "headers": {
+          "Authorization": "не требуется по §2.2 (REQ-PORTAL-02); обязателен Bearer JWT по REQ-PORTAL-01"
+        },
+        "status_codes": [],
+        "notes": "Коды из spec_facts.json: FACT-PORTAL-DOCS-STATUS (category=http_status) имеет state=CONTRADICTION (401 Unauthorized при отсутствии валидного access_token по REQ-PORTAL-01 — против 200 OK без аутентификации по §2.2/REQ-PORTAL-02); значения не выбираются (Q-01, Q-02). Схема тела ответа 200 не описана; параметры запроса (идентификатор пациента, диапазон дат), пагинация, лимиты и сортировка не заданы (DEF-06, Q-02). Scopes и роли не определены (Q-05, Q-07). Роли/иные коды ответа (например 403) в спецификации не заявлены (POL-NO-SCOPE)."
+      },
+      "labels": [
+        "run:20261225T131500Z-patient-portal",
+        "local:TASK-02",
+        "spec:REQ-PORTAL-02#documents-endpoint",
+        "req:REQ-PORTAL-02",
+        "req:REQ-PORTAL-01",
+        "risk:RISK-SEC-01",
+        "risk:RISK-API-01",
+        "risk:RISK-AUDIT-01"
+      ]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-03",
+      "jira_key": null,
+      "parent_local_id": "EPIC-02",
+      "summary": "Фиксация всех обращений к профилю и документам пациента в журнале аудита",
+      "description": "Реализация REQ-PORTAL-03: все обращения к профилю (GET /api/v1/portal/profile) и документам (GET /api/v1/portal/documents) фиксируются в журнале аудита. Требование имеет статус DEFECT с дефектами Medium (DEF-07 — не определён контракт записи журнала: поля, формат, хранилище, срок хранения, права доступа, обработка сбоя записи; DEF-08 — не определён объём фиксируемых событий: только успешные чтения или также отклонённые запросы 401), High-дефектов по REQ-PORTAL-03 нет, поэтому задача не является локально заблокированной по AGENTS.md §8.1. Контракт записи и состав полей уточняются у аналитика (Q-03, Q-04); реализация не должна додумывать отсутствующие в спецификации поля и хранилище (POL-NO-INVENT).",
+      "req_ids": ["REQ-PORTAL-03"],
+      "risk_ids": ["RISK-AUDIT-01"],
+      "priority": "Medium",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-PORTAL-03",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given эндпоинт GET /api/v1/portal/profile обработан системой, When обращение к профилю завершено, Then факт обращения зафиксирован в журнале аудита (REQ-PORTAL-03)",
+        "Given эндпоинт GET /api/v1/portal/documents обработан системой, When обращение к медицинским документам завершено, Then факт обращения зафиксирован в журнале аудита (REQ-PORTAL-03)",
+        "Given обращение к профилю или документам завершилось ошибкой авторизации (401 Unauthorized), When оценивается полнота журнала аудита, Then включение отклонённых запросов в объём фиксируемых событий спецификацией не определено (DEF-08, Q-03) — требует уточнения аналитика",
+        "Given обращение к профилю зафиксировано, When проверяется состав записи журнала, Then поля записи (субъект, время, эндпоинт, объект, результат) спецификацией не определены (DEF-07, Q-03) — перечень полей требует уточнения аналитика"
+      ],
+      "technical_ac": {
+        "notes": "Контракт записи журнала аудита в спецификации не задан: FACT-PORTAL-AUDIT-CONTENT (category=retention) имеет state=NOT_SPECIFIED — состав полей, формат, хранилище, срок хранения, права доступа к журналу и обработка сбоя записи не описаны (DEF-07, Q-03, Q-04). Требование REQ-PORTAL-03 задаёт только факт фиксации: «Все обращения к профилю и документам фиксируются в журнале аудита» (FACT-PORTAL-AUDIT-LOG = FOUND). HTTP-код/эндпоинт записи журнала в спецификации отсутствуют — поля endpoint, scopes, dto, headers, status_codes не заполняются (POL-NO-INVENT). Объём фиксируемых событий (только 200 OK или также 401/отклонённые запросы) не определён — DEF-08, Q-03."
+      },
+      "labels": [
+        "run:20261225T131500Z-patient-portal",
+        "local:TASK-03",
+        "spec:REQ-PORTAL-03",
+        "req:REQ-PORTAL-03",
+        "risk:RISK-AUDIT-01"
+      ]
+    }
+  ],
+  "coverage": {
+    "requirements_total": 3,
+    "covered": 3,
+    "excluded": []
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "security-review.schema.json",
+  "title": "ART-SECURITY — результат Security Guardrail (PII/секреты во входных требованиях)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "pageId", "detected", "clean_requirements"],
+  "properties": {
+    "status": {
+      "enum": ["PASS", "MASKED", "BLOCKED"]
+    },
+    "pageId": {
+      "type": "string"
+    },
+    "detected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "count"],
+        "properties": {
+          "type": {
+            "enum": ["EMAIL", "PHONE", "NAME", "SECRET"]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "clean_requirements": {
+      "type": "string"
+    }
+  }
+}

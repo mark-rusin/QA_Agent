@@ -1,0 +1,182 @@
+{
+  "run_id": "20261225T154402Z-clinic-scheduling",
+  "artifact": "ART-JIRA",
+  "version": 1,
+  "generated_at": "2026-12-25T16:10:00Z",
+  "project_key": "KAN",
+  "epic_link_field": null,
+  "totals": {
+    "epics": 2,
+    "tasks": 4,
+    "subtasks": 0,
+    "blocked": 0,
+    "estimate_days": 7
+  },
+  "issues": [
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-01",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Запись пациента на приём и отмена записи (appointments)",
+      "description": "Эпик объединяет задачи по REST-эндпоинтам работы с записями пациента: создание записи на свободный слот (POST /api/v1/appointments, § 3.1), соблюдение инварианта «одна активная запись на слот» и отмену своей записи (POST /api/v1/appointments/{appointmentId}/cancel, § 3.2). Аутентификация — OAuth 2.0 Bearer JWT (RS256), роль PATIENT. Покрывает REQ-APPT-01, REQ-APPT-02, REQ-APPT-03.",
+      "req_ids": ["REQ-APPT-01", "REQ-APPT-02", "REQ-APPT-03"],
+      "risk_ids": ["RISK-SEC-02", "RISK-SEC-03", "RISK-SEC-04", "RISK-SEC-05", "RISK-PRIV-01", "RISK-ARCH-01", "RISK-ARCH-02"],
+      "priority": "High",
+      "is_blocked": false,
+      "spec_key": "REQ-APPT-01#epic-appointments",
+      "blocking_reason": null,
+      "labels": ["run:20261225T154402Z-clinic-scheduling", "local:EPIC-01", "spec:REQ-APPT-01#epic-appointments", "req:REQ-APPT-01", "req:REQ-APPT-02", "req:REQ-APPT-03"]
+    },
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-02",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Управление слотами врача (slots)",
+      "description": "Эпик объединяет задачу по созданию слотов врачом: POST /api/v1/slots (§ 3.3), слоты длительностью 30 минут в интервале 08:00–18:00, иные параметры — 400 Bad Request. Аутентификация — OAuth 2.0 Bearer JWT (RS256), роль DOCTOR. Покрывает REQ-SLOT-01.",
+      "req_ids": ["REQ-SLOT-01"],
+      "risk_ids": ["RISK-SEC-03", "RISK-SEC-05", "RISK-PRIV-01", "RISK-ARCH-02"],
+      "priority": "High",
+      "is_blocked": false,
+      "spec_key": "REQ-SLOT-01#epic-slots",
+      "blocking_reason": null,
+      "labels": ["run:20261225T154402Z-clinic-scheduling", "local:EPIC-02", "spec:REQ-SLOT-01#epic-slots", "req:REQ-SLOT-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-01",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Создание записи пациента на свободный слот — POST /api/v1/appointments",
+      "description": "Реализовать эндпоинт POST /api/v1/appointments (§ 3.1): пациент с ролью PATIENT создаёт запись на свободный слот врача; статус созданной записи — ACTIVE (REQ-APPT-01). Авторизация — OAuth 2.0 Bearer JWT (RS256). Обработка кодов ответа из спецификации: 201 Created, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 409 Conflict.",
+      "req_ids": ["REQ-APPT-01"],
+      "risk_ids": ["RISK-SEC-02", "RISK-SEC-03", "RISK-SEC-05", "RISK-PRIV-01"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-APPT-01",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given пациент с ролью PATIENT и валидным Bearer JWT (RS256), а также свободный слот врача; When PATIENT отправляет POST /api/v1/appointments с телом {\"slotId\": \"<uuid>\", \"patientId\": \"<uuid>\"}; Then возвращается 201 Created и созданная запись имеет статус ACTIVE.",
+        "Given пациент с ролью PATIENT и валидным Bearer JWT; When отправлен запрос без обязательного поля slotId (или с невалидным значением поля); Then возвращается 400 Bad Request, запись не создаётся.",
+        "Given запрос без валидного Bearer JWT; When отправлен POST /api/v1/appointments; Then возвращается 401 Unauthorized, запись не создаётся.",
+        "Given аутентифицированный пользователь с ролью DOCTOR (не PATIENT); When отправлен POST /api/v1/appointments; Then возвращается 403 Forbidden, запись не создаётся."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/appointments",
+        "dto": "{\"slotId\": \"<uuid>\", \"patientId\": \"<uuid>\"}",
+        "headers": {
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "status_codes": ["201 Created", "400 Bad Request", "401 Unauthorized", "403 Forbidden", "409 Conflict"],
+        "notes": "Коды из FACT-APPT-CREATE-STATUS; статус созданной записи ACTIVE (FACT-APPT-ACTIVE-STATUS); роль PATIENT (FACT-ROLE-MATRIX); аутентификация OAuth 2.0 Bearer JWT RS256 (FACT-AUTH-SCHEME). Требуемые scopes не заданы в спецификации (DEF-02, Q-17). Правило сверки patientId с субъектом (sub) JWT и условия возникновения 403 Forbidden не заданы (FACT-PATIENT-ID-BINDING=NOT_SPECIFIED, DEF-01, Q-01). Поведение при несуществующем slotId (404 в § 3.1 отсутствует) не задано (DEF-05, Q-04). Формат тела успешного/ошибочного ответа и наличие appointmentId не заданы (FACT-SUCCESS-BODY/FACT-ERROR-BODY=NOT_SPECIFIED, DEF-11, Q-14). Валидация времени начала приёма не задана (DEF-07, Q-05)."
+      },
+      "labels": ["run:20261225T154402Z-clinic-scheduling", "local:TASK-01", "spec:REQ-APPT-01", "req:REQ-APPT-01", "risk:RISK-SEC-02", "risk:RISK-SEC-03", "risk:RISK-SEC-05", "risk:RISK-PRIV-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-02",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Инвариант «одна активная запись на слот» — повторная запись возвращает 409 Conflict",
+      "description": "Реализовать проверку ограничения REQ-APPT-02 на POST /api/v1/appointments (§ 3.1): на один слот допускается только одна активная запись; повторная запись на слот с существующей активной записью возвращает 409 Conflict. Требование атомарности при конкурентных запросах в спецификации не задано (DEF-04) — не додумывается, вынесено в открытый вопрос Q-02.",
+      "req_ids": ["REQ-APPT-02"],
+      "risk_ids": ["RISK-ARCH-01", "RISK-SEC-03", "RISK-SEC-05", "RISK-PRIV-01"],
+      "priority": "High",
+      "estimate_days": 1,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-APPT-02",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given на слот уже существует активная запись (статус ACTIVE); When пациент с ролью PATIENT отправляет POST /api/v1/appointments на тот же slotId; Then возвращается 409 Conflict и вторая активная запись на этот слот не создаётся.",
+        "Given слот не имеет активной записи; When пациент с ролью PATIENT создаёт на него запись; Then возвращается 201 Created, запись получает статус ACTIVE и является единственной активной записью на слот."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/appointments",
+        "dto": "{\"slotId\": \"<uuid>\", \"patientId\": \"<uuid>\"}",
+        "headers": {
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "status_codes": ["201 Created", "409 Conflict"],
+        "notes": "FACT-ONE-ACTIVE-PER-SLOT: max_active_per_slot=1, duplicate_status=409 Conflict. Атомарность и поведение при конкурентных запросах не заданы (DEF-04, RISK-ARCH-01, Q-02); состав статусов записи кроме ACTIVE не определён (DEF-12, Q-15); освобождение слота после отмены не определено (DEF-06, Q-03); формат тела ответа не задан (FACT-ERROR-BODY=NOT_SPECIFIED, DEF-11, Q-14)."
+      },
+      "labels": ["run:20261225T154402Z-clinic-scheduling", "local:TASK-02", "spec:REQ-APPT-02", "req:REQ-APPT-02", "risk:RISK-ARCH-01", "risk:RISK-SEC-03", "risk:RISK-SEC-05", "risk:RISK-PRIV-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-03",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Отмена записи пациентом — POST /api/v1/appointments/{appointmentId}/cancel",
+      "description": "Реализовать эндпоинт POST /api/v1/appointments/{appointmentId}/cancel (§ 3.2): пациент с ролью PATIENT отменяет свою запись не позднее чем за 2 часа до начала приёма (REQ-APPT-03); при отмене менее чем за 2 часа возвращается 400 Bad Request. Авторизация — OAuth 2.0 Bearer JWT (RS256). Коды ответа: 200 OK, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found.",
+      "req_ids": ["REQ-APPT-03"],
+      "risk_ids": ["RISK-SEC-03", "RISK-SEC-04", "RISK-PRIV-01", "RISK-ARCH-02"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-APPT-03",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given пациент с ролью PATIENT и валидным Bearer JWT, а также своя запись, до начала приёма которой не менее 2 часов; When PATIENT отправляет POST /api/v1/appointments/{appointmentId}/cancel; Then возвращается 200 OK и запись отменяется.",
+        "Given пациент с ролью PATIENT и валидным Bearer JWT, а также своя запись, до начала приёма которой осталось менее 2 часов; When PATIENT отправляет POST /api/v1/appointments/{appointmentId}/cancel; Then возвращается 400 Bad Request и запись не отменяется.",
+        "Given запрос без валидного Bearer JWT; When отправлен POST /api/v1/appointments/{appointmentId}/cancel; Then возвращается 401 Unauthorized.",
+        "Given аутентифицированный пользователь с ролью DOCTOR (не PATIENT); When отправлен POST /api/v1/appointments/{appointmentId}/cancel; Then возвращается 403 Forbidden."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/appointments/{appointmentId}/cancel",
+        "dto": "path parameter appointmentId; тело запроса в спецификации не задано",
+        "headers": {
+          "Authorization": "Bearer ***"
+        },
+        "status_codes": ["200 OK", "400 Bad Request", "401 Unauthorized", "403 Forbidden", "404 Not Found"],
+        "notes": "Коды из FACT-APPT-CANCEL-STATUS; FACT-CANCEL-WINDOW: threshold_hours=2, boundary candidates 119/120/121 минут, late_cancel_status=400 Bad Request; роль PATIENT, своя запись (FACT-ROLE-MATRIX, § 3.2). Источник времени и часовой пояс окна отмены не заданы (DEF-14, Q-08); условия возникновения 403 Forbidden и 404 Not Found не определены (DEF-09, Q-07; RISK-SEC-04); поведение при повторной отмене не задано (DEF-08, Q-06); статус отменённой записи не определён (DEF-12, Q-15); формат тела ответа не задан (FACT-SUCCESS-BODY/FACT-ERROR-BODY=NOT_SPECIFIED, DEF-11, Q-14); требуемые scopes не заданы (DEF-02, Q-17)."
+      },
+      "labels": ["run:20261225T154402Z-clinic-scheduling", "local:TASK-03", "spec:REQ-APPT-03", "req:REQ-APPT-03", "risk:RISK-SEC-03", "risk:RISK-SEC-04", "risk:RISK-PRIV-01", "risk:RISK-ARCH-02"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-04",
+      "jira_key": null,
+      "parent_local_id": "EPIC-02",
+      "summary": "Создание слота врачом — POST /api/v1/slots",
+      "description": "Реализовать эндпоинт POST /api/v1/slots (§ 3.3): врач с ролью DOCTOR создаёт слоты длительностью 30 минут в интервале 08:00–18:00; иные параметры возвращают 400 Bad Request (REQ-SLOT-01). Авторизация — OAuth 2.0 Bearer JWT (RS256). Коды ответа: 201 Created, 400 Bad Request, 401 Unauthorized, 403 Forbidden.",
+      "req_ids": ["REQ-SLOT-01"],
+      "risk_ids": ["RISK-SEC-03", "RISK-SEC-05", "RISK-PRIV-01", "RISK-ARCH-02"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-SLOT-01",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given врач с ролью DOCTOR и валидным Bearer JWT (RS256); When DOCTOR отправляет POST /api/v1/slots с телом {\"startsAt\": \"<ISO-8601>\", \"durationMinutes\": 30}, где время начала находится в интервале 08:00–18:00; Then возвращается 201 Created и слот создан.",
+        "Given врач с ролью DOCTOR и валидным Bearer JWT; When отправлен POST /api/v1/slots с durationMinutes, отличным от 30 (например, 29 или 31); Then возвращается 400 Bad Request и слот не создаётся.",
+        "Given врач с ролью DOCTOR и валидным Bearer JWT; When отправлен POST /api/v1/slots со startsAt вне интервала 08:00–18:00; Then возвращается 400 Bad Request и слот не создаётся.",
+        "Given запрос без валидного Bearer JWT; When отправлен POST /api/v1/slots; Then возвращается 401 Unauthorized, слот не создаётся.",
+        "Given аутентифицированный пользователь с ролью PATIENT (не DOCTOR); When отправлен POST /api/v1/slots; Then возвращается 403 Forbidden, слот не создаётся."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/slots",
+        "dto": "{\"startsAt\": \"<ISO-8601>\", \"durationMinutes\": 30}",
+        "headers": {
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "status_codes": ["201 Created", "400 Bad Request", "401 Unauthorized", "403 Forbidden"],
+        "notes": "Коды из FACT-SLOT-CREATE-STATUS; FACT-SLOT-DURATION: duration_minutes=30 (граничные кандидаты 29/30/31), invalid_status=400 Bad Request; FACT-SLOT-WINDOW: start=08:00, end=18:00, invalid_status=400 Bad Request; роль DOCTOR (FACT-ROLE-MATRIX). Часовой пояс окна 08:00–18:00 и требуемый формат startsAt не заданы (FACT-SLOT-TIMEZONE=NOT_SPECIFIED, DEF-15, Q-09); включение границ 08:00, 17:30, 18:00 не определено (DEF-16, Q-10); перечень «иных параметров» не уточнён (DEF-17, Q-16); пересечение слотов одного врача не определено, 409 в § 3.3 отсутствует (DEF-10, Q-12); владелец слота по субъекту (sub) JWT не заявлен (DEF-18, Q-13); ограничение по дате (прошедшее время) не задано (DEF-13, Q-11); формат тела ответа не задан (FACT-SUCCESS-BODY/FACT-ERROR-BODY=NOT_SPECIFIED, DEF-11, Q-14); требуемые scopes не заданы (DEF-02, Q-17)."
+      },
+      "labels": ["run:20261225T154402Z-clinic-scheduling", "local:TASK-04", "spec:REQ-SLOT-01", "req:REQ-SLOT-01", "risk:RISK-SEC-03", "risk:RISK-SEC-05", "risk:RISK-PRIV-01", "risk:RISK-ARCH-02"]
+    }
+  ],
+  "coverage": {
+    "requirements_total": 4,
+    "covered": 4,
+    "excluded": []
+  }
+}

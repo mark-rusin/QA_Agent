@@ -1,0 +1,146 @@
+{
+  "run_id": "20261225T111602Z-session-management",
+  "artifact": "ART-TRACE",
+  "generated_at": "2026-12-25T11:20:54Z",
+  "rows": [
+    {
+      "req_id": "REQ-AUTH-01",
+      "risk_ids": [
+        "RISK-SEC-01",
+        "RISK-JWT-01",
+        "RISK-ABAC-01",
+        "RISK-AUDIT-01",
+        "RISK-SEC-03",
+        "RISK-TRANSPORT-01",
+        "RISK-OAUTH-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-01",
+          "TASK-02"
+        ],
+        "keys": [
+          null,
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-AUTH-01",
+          "TC-AUTH-02",
+          "TC-AUTH-03",
+          "TC-AUTH-04",
+          "TC-AUTH-05",
+          "TC-AUTH-06",
+          "TC-AUTH-11"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-01, DEF-02, DEF-03, DEF-04, DEF-05, DEF-13"
+    },
+    {
+      "req_id": "REQ-AUTH-02",
+      "risk_ids": [],
+      "jira": {
+        "local_ids": [
+          "TASK-03"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [],
+        "ids": []
+      },
+      "status": "BLOCKED",
+      "note": "нет позитивного тест-кейса; исключено из QG2: High-дефект DEF-14 (Untestable): требование не содержит измеримой величины времени отклика, перцентиля и условий нагрузки (FACT-AUTH-PERF=NOT_SPECIFIED, Q-03); проверяемый позитивный контракт отсутствует, границы и порог не заданы (boundary_candidates отсутствуют). Позитивный приёмочный сценарий невозможен без додумывания, кейсы не созданы.; High-дефекты: DEF-14; дефекты: DEF-14"
+    },
+    {
+      "req_id": "REQ-AUTH-03",
+      "risk_ids": [
+        "RISK-SEC-01",
+        "RISK-AUDIT-01",
+        "RISK-SEC-03",
+        "RISK-ARCH-01",
+        "RISK-PRIV-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-04",
+          "TASK-05"
+        ],
+        "keys": [
+          null,
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-AUTH-07",
+          "TC-AUTH-08",
+          "TC-AUTH-09"
+        ],
+        "ids": [
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "BLOCKED",
+      "note": "нет позитивного тест-кейса; исключено из QG2: High-дефекты DEF-06, DEF-07: не определены критерии «подозрительной активности» и параметры блокировки (порог, окно, длительность, разблокировка) (FACT-SUSPICIOUS-CRITERIA, FACT-LOCKOUT-POLICY = NOT_SPECIFIED; Q-04, Q-05); проверяемый позитивный контракт отсутствует. В модели — негативные кейсы TC-AUTH-07, TC-AUTH-08, TC-AUTH-09 с blocked_by и без выдуманных кодов.; High-дефекты: DEF-06, DEF-07; дефекты: DEF-05, DEF-06, DEF-07, DEF-08, DEF-09, DEF-12"
+    },
+    {
+      "req_id": "REQ-AUTH-04",
+      "risk_ids": [
+        "RISK-ABAC-01",
+        "RISK-SEC-02",
+        "RISK-TRANSPORT-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-06",
+          "TASK-07"
+        ],
+        "keys": [
+          null,
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-AUTH-10",
+          "TC-AUTH-11"
+        ],
+        "ids": [
+          null,
+          null
+        ]
+      },
+      "status": "BLOCKED",
+      "note": "нет позитивного тест-кейса; исключено из QG2: High-дефект DEF-10: не определены «контекст пользователя» и матрица «контекст → страница портала», не задан механизм перенаправления (FACT-REDIRECT-CONTEXT-MAP, FACT-REDIRECT-MECHANISM = NOT_SPECIFIED; Q-07, Q-12). Позитивный приёмочный сценарий невозможен без додумывания; в модели — негативные кейсы TC-AUTH-10, TC-AUTH-11 с blocked_by.; High-дефекты: DEF-10; дефекты: DEF-10, DEF-11, DEF-13"
+    }
+  ],
+  "totals": {
+    "requirements": 4,
+    "covered": 1,
+    "partial": 0,
+    "blocked": 3,
+    "published_jira": 0,
+    "published_qase": 0,
+    "deferred_jira": 0,
+    "deferred_qase": 0,
+    "high_blocked_requirements": 3,
+    "requires_human_decision": true,
+    "all_in_scope_blocked": false
+  }
+}

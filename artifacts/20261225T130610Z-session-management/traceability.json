@@ -1,0 +1,117 @@
+{
+  "run_id": "20261225T130610Z-session-management",
+  "artifact": "ART-TRACE",
+  "generated_at": "2026-12-25T13:09:26Z",
+  "rows": [
+    {
+      "req_id": "REQ-AUTH-01",
+      "risk_ids": [
+        "RISK-SEC-01",
+        "RISK-SEC-02"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-01"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-AUTH-01",
+          "TC-AUTH-02"
+        ],
+        "ids": [
+          null,
+          null
+        ]
+      },
+      "status": "BLOCKED",
+      "note": "нет позитивного тест-кейса; исключено из QG2: Высокий дефект DEF-01 (Gap): спецификация не определяет контракт запроса POST /api/v1/session/login — схему тела, имена и формат полей логина и пароля, Content-Type (FACT-LOGIN-BODY, FACT-CREDENTIALS-POLICY NOT_SPECIFIED, Q-01). Проверяемый позитивный контракт входа отсутствует: позитивный сценарий нельзя сформулировать без додумывания имён полей; в модели — негативные проверки отказа входа (401 Unauthorized, FACT-LOGIN-STATUS).; High-дефекты: DEF-01; дефекты: DEF-01, DEF-02, DEF-03"
+    },
+    {
+      "req_id": "REQ-AUTH-02",
+      "risk_ids": [
+        "RISK-ARCH-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-02"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-AUTH-03"
+        ],
+        "ids": [
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-06"
+    },
+    {
+      "req_id": "REQ-AUTH-03",
+      "risk_ids": [
+        "RISK-SEC-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-03"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-AUTH-04"
+        ],
+        "ids": [
+          null
+        ]
+      },
+      "status": "BLOCKED",
+      "note": "нет позитивного тест-кейса; исключено из QG2: Высокий дефект DEF-07 (Ambiguity): критерии «подозрительной активности» не определены (FACT-SUSPICIOUS-CRITERIA NOT_SPECIFIED, Q-05); порог попыток, окно, длительность блокировки и порядок разблокировки не заданы (FACT-LOCKOUT-POLICY NOT_SPECIFIED, Q-06); канал и содержание уведомления не заданы (FACT-NOTIFICATION-CHANNEL NOT_SPECIFIED, Q-07); код ответа для заблокированной учётной записи не задан (FACT-LOCK-RESPONSE NOT_SPECIFIED, Q-09). Детерминированный позитивный сценарий блокировки невозможен; в модели — негативная проверка входа в заблокированную учётную запись.; High-дефекты: DEF-07; дефекты: DEF-04, DEF-05, DEF-07, DEF-08, DEF-09"
+    },
+    {
+      "req_id": "REQ-AUTH-04",
+      "risk_ids": [],
+      "jira": {
+        "local_ids": [
+          "TASK-04"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-AUTH-05"
+        ],
+        "ids": [
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-10"
+    }
+  ],
+  "totals": {
+    "requirements": 4,
+    "covered": 2,
+    "partial": 0,
+    "blocked": 2,
+    "published_jira": 0,
+    "published_qase": 0,
+    "deferred_jira": 0,
+    "deferred_qase": 0,
+    "high_blocked_requirements": 2,
+    "requires_human_decision": true,
+    "all_in_scope_blocked": false
+  }
+}

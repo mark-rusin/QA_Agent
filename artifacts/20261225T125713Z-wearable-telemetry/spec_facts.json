@@ -1,0 +1,353 @@
+{
+  "run_id": "20261225T125713Z-wearable-telemetry",
+  "artifact": "ART-SPEC",
+  "version": 1,
+  "generated_at": "2026-12-25T13:01:00Z",
+  "source": {
+    "masked_file": "requirements_masked.md",
+    "page_id": null,
+    "extracted_at": "2026-12-25T12:58:00Z"
+  },
+  "facts": [
+    {
+      "id": "FACT-DEV-SERIAL-FORMAT",
+      "category": "other",
+      "fact": "формат серийного номера устройства при регистрации (serialNumber)",
+      "state": "FOUND",
+      "values": {
+        "field": "serialNumber",
+        "pattern": "^SN-[0-9]{6}$",
+        "example": "SN-123456"
+      },
+      "source": {
+        "section": "§ 1 REQ-DEV-01",
+        "quote": "указав серийный номер формата `^SN-[0-9]{6}$`"
+      },
+      "question_ids": [
+        "Q-06"
+      ],
+      "req_ids": [
+        "REQ-DEV-01"
+      ]
+    },
+    {
+      "id": "FACT-DEV-INITIAL-STATUS",
+      "category": "other",
+      "fact": "статус устройства сразу после успешной регистрации",
+      "state": "FOUND",
+      "values": {
+        "status": "ACTIVE"
+      },
+      "source": {
+        "section": "§ 1 REQ-DEV-01",
+        "quote": "Устройство получает статус ACTIVE."
+      },
+      "question_ids": [
+        "Q-13"
+      ],
+      "req_ids": [
+        "REQ-DEV-01"
+      ]
+    },
+    {
+      "id": "FACT-DEV-AUTH-ROLE",
+      "category": "role_matrix",
+      "fact": "роль и способ авторизации для POST /api/v1/devices",
+      "state": "FOUND",
+      "values": {
+        "endpoint": "POST /api/v1/devices",
+        "auth": "Bearer JWT",
+        "role": "PATIENT",
+        "unauthorized_code": "401 Unauthorized"
+      },
+      "source": {
+        "section": "§ 2.1 POST /api/v1/devices",
+        "quote": "Авторизация: Bearer JWT, роль PATIENT."
+      },
+      "question_ids": [
+        "Q-07"
+      ],
+      "req_ids": [
+        "REQ-DEV-01"
+      ]
+    },
+    {
+      "id": "FACT-DEV-CREATE-STATUS",
+      "category": "http_status",
+      "fact": "перечень HTTP-статусов ответа POST /api/v1/devices",
+      "state": "FOUND",
+      "values": {
+        "codes": [
+          "201 Created",
+          "400 Bad Request",
+          "401 Unauthorized",
+          "409 Conflict"
+        ]
+      },
+      "source": {
+        "section": "§ 2.1 POST /api/v1/devices",
+        "quote": "Ответы: `201 Created`, `400 Bad Request`, `401 Unauthorized`, `409 Conflict`."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-DEV-01"
+      ]
+    },
+    {
+      "id": "FACT-DEV-CONFLICT-CONDITION",
+      "category": "http_status",
+      "fact": "условие возникновения 409 Conflict в POST /api/v1/devices",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 2.1 POST /api/v1/devices (409 Conflict перечислен без условия)",
+        "quote": null
+      },
+      "question_ids": [
+        "Q-05"
+      ],
+      "req_ids": [
+        "REQ-DEV-01"
+      ]
+    },
+    {
+      "id": "FACT-DEV-RESPONSE-BODY",
+      "category": "other",
+      "fact": "формат тела ответа 201 Created и тела ошибок POST /api/v1/devices",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 2.1 POST /api/v1/devices (описан только Body запроса)",
+        "quote": null
+      },
+      "question_ids": [
+        "Q-08"
+      ],
+      "req_ids": [
+        "REQ-DEV-01"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-HEARTRATE-RANGE",
+      "category": "other",
+      "fact": "допустимый диапазон значения heartRate (целое)",
+      "state": "FOUND",
+      "values": {
+        "field": "heartRate",
+        "type": "integer",
+        "min": 30,
+        "max": 220,
+        "boundary_candidates": [
+          29,
+          30,
+          220,
+          221
+        ]
+      },
+      "source": {
+        "section": "§ 1 REQ-MEAS-01",
+        "quote": "пульс (`heartRate`, целое 30–220)"
+      },
+      "question_ids": [
+        "Q-10"
+      ],
+      "req_ids": [
+        "REQ-MEAS-01"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-SPO2-RANGE",
+      "category": "other",
+      "fact": "допустимый диапазон значения spo2 (целое)",
+      "state": "FOUND",
+      "values": {
+        "field": "spo2",
+        "type": "integer",
+        "min": 70,
+        "max": 100,
+        "boundary_candidates": [
+          69,
+          70,
+          100,
+          101
+        ]
+      },
+      "source": {
+        "section": "§ 1 REQ-MEAS-01",
+        "quote": "сатурацию (`spo2`, целое 70–100)"
+      },
+      "question_ids": [
+        "Q-10"
+      ],
+      "req_ids": [
+        "REQ-MEAS-01"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-MEASUREDAT-FORMAT",
+      "category": "other",
+      "fact": "формат поля measuredAt в теле POST /api/v1/measurements",
+      "state": "FOUND",
+      "values": {
+        "field": "measuredAt",
+        "format": "ISO-8601"
+      },
+      "source": {
+        "section": "§ 2.2 POST /api/v1/measurements",
+        "quote": "`measuredAt`: \"<ISO-8601>\""
+      },
+      "question_ids": [
+        "Q-03"
+      ],
+      "req_ids": [
+        "REQ-MEAS-01"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-CREATE-STATUS",
+      "category": "http_status",
+      "fact": "перечень HTTP-статусов ответа POST /api/v1/measurements",
+      "state": "FOUND",
+      "values": {
+        "codes": [
+          "201 Created",
+          "400 Bad Request",
+          "401 Unauthorized"
+        ]
+      },
+      "source": {
+        "section": "§ 2.2 POST /api/v1/measurements",
+        "quote": "Ответы: `201 Created`, `400 Bad Request`, `401 Unauthorized`."
+      },
+      "question_ids": [
+        "Q-09"
+      ],
+      "req_ids": [
+        "REQ-MEAS-01"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-AUTH-ROLE",
+      "category": "role_matrix",
+      "fact": "роль/scope субъекта Bearer JWT для POST /api/v1/measurements",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 2.2 POST /api/v1/measurements — указано только «Авторизация: Bearer JWT»",
+        "quote": null
+      },
+      "question_ids": [
+        "Q-04"
+      ],
+      "req_ids": [
+        "REQ-MEAS-01"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-DEVICE-OWNERSHIP",
+      "category": "role_matrix",
+      "fact": "привязка deviceId к субъекту JWT / проверка принадлежности устройства при POST /api/v1/measurements",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 2.2 POST /api/v1/measurements (deviceId передаётся в теле, связь с субъектом не описана)",
+        "quote": null
+      },
+      "question_ids": [
+        "Q-16"
+      ],
+      "req_ids": [
+        "REQ-MEAS-01"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-DEVICE-NOT-FOUND",
+      "category": "http_status",
+      "fact": "поведение и HTTP-статус POST /api/v1/measurements при несуществующем deviceId или устройстве не в статусе ACTIVE",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 2.2 POST /api/v1/measurements (404/409 отсутствуют в перечне ответов)",
+        "quote": null
+      },
+      "question_ids": [
+        "Q-14"
+      ],
+      "req_ids": [
+        "REQ-MEAS-01"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-AGE-WINDOW",
+      "category": "other",
+      "fact": "размер допустимого временного окна (в минутах) для отклонения устаревших измерений",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 1 REQ-MEAS-02 — «TBD, не определено»",
+        "quote": null
+      },
+      "question_ids": [
+        "Q-01",
+        "Q-03"
+      ],
+      "req_ids": [
+        "REQ-MEAS-02"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-REJECT-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-статус и код ошибки при отклонении измерения старше допустимого окна",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 2.2 POST /api/v1/measurements / § 1 REQ-MEAS-02 (статус не описан)",
+        "quote": null
+      },
+      "question_ids": [
+        "Q-11"
+      ],
+      "req_ids": [
+        "REQ-MEAS-02"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-RATE-LIMIT",
+      "category": "rate_limit",
+      "fact": "лимит запросов и временное окно rate limiting для POST /api/v1/measurements",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 1 REQ-MEAS-03 — «TBD, не определены»",
+        "quote": null
+      },
+      "question_ids": [
+        "Q-02",
+        "Q-15"
+      ],
+      "req_ids": [
+        "REQ-MEAS-03"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-RATE-LIMIT-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-статус и заголовки ответа при превышении rate limiting (429/Retry-After отсутствуют в § 2.2)",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 2.2 POST /api/v1/measurements / § 1 REQ-MEAS-03 (ответ при превышении не описан)",
+        "quote": null
+      },
+      "question_ids": [
+        "Q-12"
+      ],
+      "req_ids": [
+        "REQ-MEAS-03"
+      ]
+    }
+  ],
+  "missing_facts": [],
+  "notes": "Все проверяемые значения извлечены из requirements_masked.md. Не заданные спецификацией параметры (окно устаревания, rate limiting, роль для §2.2, привязка deviceId, коды 409/404, формат тел ответов) зафиксированы как NOT_SPECIFIED — значения не додумывались (POL-NO-INVENT). Q-ID проецируются после этапа аудита (STEP_1)."
+}

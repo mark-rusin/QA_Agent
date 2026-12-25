@@ -1,0 +1,1067 @@
+{
+  "run_id": "20261225T125713Z-wearable-telemetry",
+  "artifact": "ART-QASE",
+  "version": 1,
+  "generated_at": "2026-12-25T13:10:00Z",
+  "project_code": "MT",
+  "suite_target_id": null,
+  "totals": {
+    "suites": 4,
+    "cases": 29,
+    "by_type": {
+      "positive": 2,
+      "negative": 19,
+      "boundary": 8
+    },
+    "by_severity": {
+      "critical": 1,
+      "high": 8,
+      "medium": 20,
+      "low": 0
+    }
+  },
+  "suites": [
+    {
+      "local_id": "SUITE-DEVICE-REG",
+      "qase_suite_id": null,
+      "title": "Регистрация устройств (§ 2.1 POST /api/v1/devices, REQ-DEV-01)",
+      "description": "Регистрация носимого устройства пациентом с ролью PATIENT: позитивный сценарий, негативные проверки авторизации и валидации серийного номера.",
+      "cases": [
+        {
+          "local_id": "TC-DEV-01",
+          "qase_case_id": null,
+          "title": "Регистрация устройства с валидным serialNumber пациентом с ролью PATIENT возвращает 201 Created",
+          "req_ids": ["REQ-DEV-01"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-DEV-01#positive#c5ff7716",
+          "spec_refs": [
+            { "fact_id": "FACT-DEV-SERIAL-FORMAT", "value": "pattern" },
+            { "fact_id": "FACT-DEV-AUTH-ROLE", "value": "role" },
+            { "fact_id": "FACT-DEV-CREATE-STATUS", "value": "codes" },
+            { "fact_id": "FACT-DEV-INITIAL-STATUS", "value": "status" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд сервиса телеметрии доступен; получен валидный Bearer JWT пациента с ролью PATIENT (значение токена замаскировано: ***). Серийный номер SN-654321 ранее не регистрировался.",
+          "postconditions": "Устройство с serialNumber SN-654321 зарегистрировано и имеет статус ACTIVE (FACT-DEV-INITIAL-STATUS).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/devices с заголовком Authorization: Bearer *** и телом, содержащим serialNumber по шаблону ^SN-[0-9]{6}$",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"serialNumber\": \"SN-654321\"}",
+              "expected_result": "201 Created (FACT-DEV-CREATE-STATUS, value=codes). Устройство зарегистрировано и получает статус ACTIVE (FACT-DEV-INITIAL-STATUS, status=ACTIVE). Формат тела ответа 201 спецификацией не определён (DEF-05), проверяется статус-код и факт регистрации."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-DEV-01",
+            "spec:REQ-DEV-01#positive#c5ff7716",
+            "req:REQ-DEV-01",
+            "kind:positive"
+          ]
+        },
+        {
+          "local_id": "TC-DEV-02",
+          "qase_case_id": null,
+          "title": "Регистрация устройства с serialNumber, не соответствующим шаблону ^SN-[0-9]{6}$",
+          "req_ids": ["REQ-DEV-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-DEV-01#negative#6e01f82c",
+          "spec_refs": [
+            { "fact_id": "FACT-DEV-SERIAL-FORMAT", "value": "pattern" },
+            { "fact_id": "FACT-DEV-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": "Q-06",
+          "preconditions": "Стенд сервиса телеметрии доступен; получен валидный Bearer JWT пациента с ролью PATIENT (***). Серийный номер SN-12345 ранее не регистрировался.",
+          "postconditions": "Устройство с serialNumber SN-12345 не создано.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/devices с валидным JWT и единственным невалидным полем: serialNumber не соответствует шаблону ^SN-[0-9]{6}$ (5 цифр после префикса SN-)",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"serialNumber\": \"SN-12345\"}",
+              "expected_result": "400 Bad Request (FACT-DEV-CREATE-STATUS, value=codes). Устройство не регистрируется. Условие возникновения 400 в § 2.1 не детализировано (DEF-03, Q-06)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-DEV-02",
+            "spec:REQ-DEV-01#negative#6e01f82c",
+            "req:REQ-DEV-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-DEV-03",
+          "qase_case_id": null,
+          "title": "Регистрация устройства без обязательного поля serialNumber",
+          "req_ids": ["REQ-DEV-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-DEV-01#negative#8986fa2a",
+          "spec_refs": [
+            { "fact_id": "FACT-DEV-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": "Q-06",
+          "preconditions": "Стенд сервиса телеметрии доступен; получен валидный Bearer JWT пациента с ролью PATIENT (***).",
+          "postconditions": "Новое устройство не создано.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/devices с валидным JWT и телом без поля serialNumber (единственное отклонение — отсутствующее обязательное поле)",
+              "input_data": "Header Authorization: Bearer ***; Body: {}",
+              "expected_result": "400 Bad Request (FACT-DEV-CREATE-STATUS, value=codes). Устройство не регистрируется. Условия 400 в § 2.1 не детализированы (DEF-03, Q-06)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-DEV-03",
+            "spec:REQ-DEV-01#negative#8986fa2a",
+            "req:REQ-DEV-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-DEV-04",
+          "qase_case_id": null,
+          "title": "Регистрация устройства без заголовка Authorization",
+          "req_ids": ["REQ-DEV-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-DEV-01#negative#d266cd72",
+          "spec_refs": [
+            { "fact_id": "FACT-DEV-AUTH-ROLE", "value": "unauthorized_code" },
+            { "fact_id": "FACT-DEV-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд сервиса телеметрии доступен; заголовок Authorization в запросе не передаётся.",
+          "postconditions": "Устройство с serialNumber SN-654322 не создано.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/devices без заголовка Authorization с валидным телом (единственное отклонение — отсутствие Bearer JWT)",
+              "input_data": "Header Authorization: отсутствует; Body: {\"serialNumber\": \"SN-654322\"}",
+              "expected_result": "401 Unauthorized (FACT-DEV-AUTH-ROLE, unauthorized_code; FACT-DEV-CREATE-STATUS, value=codes). Устройство не регистрируется."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-DEV-04",
+            "spec:REQ-DEV-01#negative#d266cd72",
+            "req:REQ-DEV-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-DEV-05",
+          "qase_case_id": null,
+          "title": "Регистрация устройства с недействительным Bearer JWT",
+          "req_ids": ["REQ-DEV-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-DEV-01#negative#d808c1c4",
+          "spec_refs": [
+            { "fact_id": "FACT-DEV-AUTH-ROLE", "value": "unauthorized_code" },
+            { "fact_id": "FACT-DEV-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд сервиса телеметрии доступен; подготовлен недействительный Bearer JWT (значение замаскировано: ***).",
+          "postconditions": "Устройство с serialNumber SN-654323 не создано.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/devices с недействительным Bearer JWT и валидным телом (единственное отклонение — недействительный токен)",
+              "input_data": "Header Authorization: Bearer *** (недействительный токен); Body: {\"serialNumber\": \"SN-654323\"}",
+              "expected_result": "401 Unauthorized (FACT-DEV-AUTH-ROLE, unauthorized_code; FACT-DEV-CREATE-STATUS, value=codes). Устройство не регистрируется."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-DEV-05",
+            "spec:REQ-DEV-01#negative#d808c1c4",
+            "req:REQ-DEV-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-DEV-06",
+          "qase_case_id": null,
+          "title": "Регистрация устройства аутентифицированным субъектом без роли PATIENT",
+          "req_ids": ["REQ-DEV-01"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-DEV-01#negative#8366e614",
+          "spec_refs": [
+            { "fact_id": "FACT-DEV-AUTH-ROLE", "value": "role" },
+            { "fact_id": "FACT-DEV-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": "Q-07",
+          "preconditions": "Стенд сервиса телеметрии доступен; получен валидный Bearer JWT аутентифицированного субъекта, роль которого не PATIENT (***). Конкретная роль в спецификации не определена.",
+          "postconditions": "Устройство с serialNumber SN-654324 не создано.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/devices с валидным Bearer JWT субъекта без роли PATIENT и валидным телом (единственное отклонение — недостаточная роль)",
+              "input_data": "Header Authorization: Bearer *** (валидный JWT субъекта без роли PATIENT); Body: {\"serialNumber\": \"SN-654324\"}",
+              "expected_result": "Операция отклоняется, устройство не создаётся. HTTP-статус отказа для субъекта без роли PATIENT спецификацией не определён: 403 Forbidden в перечне ответов § 2.1 отсутствует (DEF-04, Q-07). Перечень ответов § 2.1 — 201/400/401/409 (FACT-DEV-CREATE-STATUS, value=codes)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-DEV-06",
+            "spec:REQ-DEV-01#negative#8366e614",
+            "req:REQ-DEV-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-DEV-07",
+          "qase_case_id": null,
+          "title": "Повторная регистрация устройства с уже зарегистрированным serialNumber",
+          "req_ids": ["REQ-DEV-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-DEV-01#negative#6d609349",
+          "spec_refs": [
+            { "fact_id": "FACT-DEV-CREATE-STATUS", "value": "codes" },
+            { "fact_id": "FACT-DEV-SERIAL-FORMAT", "value": "pattern" }
+          ],
+          "blocked_by": "Q-05",
+          "preconditions": "Стенд сервиса телеметрии доступен; получен валидный Bearer JWT пациента с ролью PATIENT (***). Устройство с serialNumber SN-654325 уже зарегистрировано (POST /api/v1/devices → 201 Created).",
+          "postconditions": "Устройство с serialNumber SN-654325 существует в единственном экземпляре.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Повторно отправить POST /api/v1/devices с тем же serialNumber, валидным Bearer JWT и ролью PATIENT (единственное отклонение — дубликат serialNumber)",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"serialNumber\": \"SN-654325\"}",
+              "expected_result": "Повторная регистрация отклоняется: второе устройство с тем же serialNumber не создаётся, ответ не 201 Created. Перечень ответов § 2.1 включает 409 Conflict (FACT-DEV-CREATE-STATUS, value=codes), но условие возникновения 409 в спецификации не определено (DEF-03, Q-05)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-DEV-07",
+            "spec:REQ-DEV-01#negative#6d609349",
+            "req:REQ-DEV-01",
+            "kind:negative"
+          ]
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-MEASUREMENT",
+      "qase_suite_id": null,
+      "title": "Приём измерений (§ 2.2 POST /api/v1/measurements, REQ-MEAS-01)",
+      "description": "Приём измерений пульса (heartRate) и сатурации (spo2): позитивный сценарий, негативные проверки авторизации, валидации тела, принадлежности устройства и граничные значения диапазонов из spec_facts.",
+      "cases": [
+        {
+          "local_id": "TC-MEAS-01",
+          "qase_case_id": null,
+          "title": "Приём измерения с валидным Bearer JWT и значениями heartRate и spo2 в допустимых диапазонах возвращает 201 Created",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#positive#c0eadec3",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-CREATE-STATUS", "value": "codes" },
+            { "fact_id": "FACT-MEAS-HEARTRATE-RANGE", "value": "min" },
+            { "fact_id": "FACT-MEAS-HEARTRATE-RANGE", "value": "max" },
+            { "fact_id": "FACT-MEAS-SPO2-RANGE", "value": "min" },
+            { "fact_id": "FACT-MEAS-SPO2-RANGE", "value": "max" },
+            { "fact_id": "FACT-MEAS-MEASUREDAT-FORMAT", "value": "format" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f (POST /api/v1/devices → 201 Created); получен валидный Bearer JWT (***).",
+          "postconditions": "Измерение с heartRate 72 и spo2 98 сохранено для устройства 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с заголовком Authorization: Bearer *** и валидным телом: deviceId зарегистрированного устройства, heartRate и spo2 внутри допустимых диапазонов, measuredAt в формате ISO-8601",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 72, \"spo2\": 98, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "201 Created (FACT-MEAS-CREATE-STATUS, value=codes): измерение принято. heartRate 72 входит в диапазон 30–220 (FACT-MEAS-HEARTRATE-RANGE), spo2 98 входит в диапазон 70–100 (FACT-MEAS-SPO2-RANGE), measuredAt соответствует ISO-8601 (FACT-MEAS-MEASUREDAT-FORMAT, format=ISO-8601). Формат тела ответа спецификацией не определён (DEF-05)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-01",
+            "spec:REQ-MEAS-01#positive#c0eadec3",
+            "req:REQ-MEAS-01",
+            "kind:positive"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-02",
+          "qase_case_id": null,
+          "title": "Приём измерения без заголовка Authorization",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#negative#e7cbb542",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f.",
+          "postconditions": "Измерение не сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements без заголовка Authorization с валидным телом (единственное отклонение — отсутствие Bearer JWT)",
+              "input_data": "Header Authorization: отсутствует; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 72, \"spo2\": 98, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "401 Unauthorized (FACT-MEAS-CREATE-STATUS, value=codes). Измерение не принимается."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-02",
+            "spec:REQ-MEAS-01#negative#e7cbb542",
+            "req:REQ-MEAS-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-03",
+          "qase_case_id": null,
+          "title": "Приём измерения с недействительным Bearer JWT",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#negative#9c2537c4",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; подготовлен недействительный Bearer JWT (***).",
+          "postconditions": "Измерение не сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с недействительным Bearer JWT и валидным телом (единственное отклонение — недействительный токен)",
+              "input_data": "Header Authorization: Bearer *** (недействительный токен); Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 72, \"spo2\": 98, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "401 Unauthorized (FACT-MEAS-CREATE-STATUS, value=codes). Измерение не принимается."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-03",
+            "spec:REQ-MEAS-01#negative#9c2537c4",
+            "req:REQ-MEAS-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-04",
+          "qase_case_id": null,
+          "title": "Приём измерения без обязательного поля deviceId",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#negative#c3e0aab7",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Стенд сервиса телеметрии доступен; получен валидный Bearer JWT (***).",
+          "postconditions": "Измерение не сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и телом без поля deviceId (единственное отклонение — отсутствующее обязательное поле)",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"heartRate\": 72, \"spo2\": 98, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "400 Bad Request (FACT-MEAS-CREATE-STATUS, value=codes): запрос отклонён, измерение не принимается. Условия возникновения 400 в § 2.2 не детализированы (DEF-07, Q-09)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-04",
+            "spec:REQ-MEAS-01#negative#c3e0aab7",
+            "req:REQ-MEAS-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-05",
+          "qase_case_id": null,
+          "title": "Приём измерения без обязательного поля heartRate",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#negative#34271c4e",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "Измерение не сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и телом без поля heartRate (единственное отклонение — отсутствующее обязательное поле)",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"spo2\": 98, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "400 Bad Request (FACT-MEAS-CREATE-STATUS, value=codes): запрос отклонён, измерение не принимается. Условия возникновения 400 в § 2.2 не детализированы (DEF-07, Q-09)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-05",
+            "spec:REQ-MEAS-01#negative#34271c4e",
+            "req:REQ-MEAS-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-06",
+          "qase_case_id": null,
+          "title": "Приём измерения без обязательного поля spo2",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#negative#3ff4d19d",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "Измерение не сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и телом без поля spo2 (единственное отклонение — отсутствующее обязательное поле)",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 72, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "400 Bad Request (FACT-MEAS-CREATE-STATUS, value=codes): запрос отклонён, измерение не принимается. Условия возникновения 400 в § 2.2 не детализированы (DEF-07, Q-09)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-06",
+            "spec:REQ-MEAS-01#negative#3ff4d19d",
+            "req:REQ-MEAS-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-07",
+          "qase_case_id": null,
+          "title": "Приём измерения без обязательного поля measuredAt",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#negative#458e7921",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "Измерение не сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и телом без поля measuredAt (единственное отклонение — отсутствующее обязательное поле)",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 72, \"spo2\": 98}",
+              "expected_result": "400 Bad Request (FACT-MEAS-CREATE-STATUS, value=codes): запрос отклонён, измерение не принимается. Условия возникновения 400 в § 2.2 не детализированы (DEF-07, Q-09)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-07",
+            "spec:REQ-MEAS-01#negative#458e7921",
+            "req:REQ-MEAS-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-08",
+          "qase_case_id": null,
+          "title": "Приём измерения с нецелым значением heartRate",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#negative#e57edd53",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-HEARTRATE-RANGE", "value": "type" },
+            { "fact_id": "FACT-MEAS-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "Измерение не сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и телом, где heartRate передан нецелым числом (единственное отклонение — тип значения heartRate)",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 72.5, \"spo2\": 98, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "400 Bad Request (FACT-MEAS-CREATE-STATUS, value=codes): запрос отклонён, измерение не принимается — heartRate должен быть целым (FACT-MEAS-HEARTRATE-RANGE, type=integer). Условия возникновения 400 в § 2.2 не детализированы (DEF-07, Q-09)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-08",
+            "spec:REQ-MEAS-01#negative#e57edd53",
+            "req:REQ-MEAS-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-09",
+          "qase_case_id": null,
+          "title": "Приём измерения с нецелым значением spo2",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#negative#7ac2cfde",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-SPO2-RANGE", "value": "type" },
+            { "fact_id": "FACT-MEAS-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "Измерение не сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и телом, где spo2 передан нецелым числом (единственное отклонение — тип значения spo2)",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 72, \"spo2\": 98.5, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "400 Bad Request (FACT-MEAS-CREATE-STATUS, value=codes): запрос отклонён, измерение не принимается — spo2 должен быть целым (FACT-MEAS-SPO2-RANGE, type=integer). Условия возникновения 400 в § 2.2 не детализированы (DEF-07, Q-09)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-09",
+            "spec:REQ-MEAS-01#negative#7ac2cfde",
+            "req:REQ-MEAS-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-10",
+          "qase_case_id": null,
+          "title": "Приём измерения с measuredAt, не соответствующим формату ISO-8601",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#negative#75aa4398",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-MEASUREDAT-FORMAT", "value": "format" },
+            { "fact_id": "FACT-MEAS-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "Измерение не сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и телом, где measuredAt не соответствует формату ISO-8601 (единственное отклонение — формат measuredAt)",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 72, \"spo2\": 98, \"measuredAt\": \"25.12.2026 13:00\"}",
+              "expected_result": "400 Bad Request (FACT-MEAS-CREATE-STATUS, value=codes): запрос отклонён, измерение не принимается — measuredAt должен соответствовать ISO-8601 (FACT-MEAS-MEASUREDAT-FORMAT, format=ISO-8601). Условия возникновения 400 в § 2.2 не детализированы (DEF-07, Q-09)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-10",
+            "spec:REQ-MEAS-01#negative#75aa4398",
+            "req:REQ-MEAS-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-11",
+          "qase_case_id": null,
+          "title": "Приём измерения с deviceId устройства, принадлежащего другому субъекту",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": ["RISK-IDOR-01"],
+          "severity": "critical",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#negative#5c6a57c7",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": "Q-16",
+          "preconditions": "Стенд сервиса телеметрии доступен. Два пациента (A и B) имеют валидные Bearer JWT (***). Устройство с deviceId 8d4e2f6a-1b3c-4d5e-9f7a-2b4c6d8e0f1a зарегистрировано пациентом B (POST /api/v1/devices → 201 Created); пациент A это устройство не регистрировал.",
+          "postconditions": "Устройство пациента B (8d4e2f6a-1b3c-4d5e-9f7a-2b4c6d8e0f1a) не содержит измерений, отправленных пациентом A.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT пациента A и deviceId устройства, зарегистрированного пациентом B (единственное отклонение — чужое устройство)",
+              "input_data": "Header Authorization: Bearer *** (JWT пациента A); Body: {\"deviceId\": \"8d4e2f6a-1b3c-4d5e-9f7a-2b4c6d8e0f1a\", \"heartRate\": 72, \"spo2\": 98, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "Измерение не записывается в устройство пациента B: запрос отклоняется, ответ не 201 Created. Конкретный HTTP-статус отказа для чужого deviceId спецификацией не определён (FACT-MEAS-DEVICE-OWNERSHIP = NOT_SPECIFIED, DEF-01, Q-16); перечень ответов § 2.2 — 201/400/401 (FACT-MEAS-CREATE-STATUS, value=codes)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-11",
+            "spec:REQ-MEAS-01#negative#5c6a57c7",
+            "req:REQ-MEAS-01",
+            "risk:RISK-IDOR-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-12",
+          "qase_case_id": null,
+          "title": "Приём измерения с несуществующим deviceId",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#negative#893c3d06",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": "Q-14",
+          "preconditions": "Стенд сервиса телеметрии доступен; получен валидный Bearer JWT (***). Устройство с deviceId 00000000-0000-4000-8000-000000000000 в системе не зарегистрировано.",
+          "postconditions": "Измерение не сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и deviceId, отсутствующим в системе (единственное отклонение — несуществующее устройство)",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"00000000-0000-4000-8000-000000000000\", \"heartRate\": 72, \"spo2\": 98, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "Измерение не принимается: запрос с несуществующим deviceId отклоняется, ответ не 201 Created. Конкретный HTTP-статус (404/400) спецификацией не определён (FACT-MEAS-DEVICE-NOT-FOUND = NOT_SPECIFIED, DEF-08, Q-14); перечень ответов § 2.2 — 201/400/401 (FACT-MEAS-CREATE-STATUS, value=codes)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-12",
+            "spec:REQ-MEAS-01#negative#893c3d06",
+            "req:REQ-MEAS-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-B01",
+          "qase_case_id": null,
+          "title": "Граница heartRate: значение 29 ниже допустимого диапазона",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#boundary#5b128a0f",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-HEARTRATE-RANGE", "value": "29" },
+            { "fact_id": "FACT-MEAS-HEARTRATE-RANGE", "value": "min" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "Измерение не сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и телом, где heartRate равен 29 (ниже нижней границы диапазона 30–220), остальные поля валидны",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 29, \"spo2\": 98, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "400 Bad Request (FACT-MEAS-CREATE-STATUS, value=codes): значение 29 ниже нижней границы диапазона heartRate 30–220 (FACT-MEAS-HEARTRATE-RANGE), измерение не принимается. Условия возникновения 400 в § 2.2 не детализированы (DEF-07, Q-09)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-B01",
+            "spec:REQ-MEAS-01#boundary#5b128a0f",
+            "req:REQ-MEAS-01",
+            "kind:boundary"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-B02",
+          "qase_case_id": null,
+          "title": "Граница heartRate: значение 30 на нижней границе диапазона",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#boundary#4c864505",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-HEARTRATE-RANGE", "value": "min" }
+          ],
+          "blocked_by": "Q-10",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "При включительной нижней границе измерение сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и телом, где heartRate равен 30 (нижняя граница диапазона 30–220), остальные поля валидны",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 30, \"spo2\": 98, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "201 Created (FACT-MEAS-CREATE-STATUS, value=codes): значение 30 соответствует нижней границе диапазона heartRate 30–220 (FACT-MEAS-HEARTRATE-RANGE.min) и принимается. Включительность границы в спецификации не оговорена (DEF-13, Q-10) — ожидаемый результат требует подтверждения аналитика."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-B02",
+            "spec:REQ-MEAS-01#boundary#4c864505",
+            "req:REQ-MEAS-01",
+            "kind:boundary"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-B03",
+          "qase_case_id": null,
+          "title": "Граница heartRate: значение 220 на верхней границе диапазона",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#boundary#9f4d148e",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-HEARTRATE-RANGE", "value": "max" }
+          ],
+          "blocked_by": "Q-10",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "При включительной верхней границе измерение сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и телом, где heartRate равен 220 (верхняя граница диапазона 30–220), остальные поля валидны",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 220, \"spo2\": 98, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "201 Created (FACT-MEAS-CREATE-STATUS, value=codes): значение 220 соответствует верхней границе диапазона heartRate 30–220 (FACT-MEAS-HEARTRATE-RANGE.max) и принимается. Включительность границы в спецификации не оговорена (DEF-13, Q-10) — ожидаемый результат требует подтверждения аналитика."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-B03",
+            "spec:REQ-MEAS-01#boundary#9f4d148e",
+            "req:REQ-MEAS-01",
+            "kind:boundary"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-B04",
+          "qase_case_id": null,
+          "title": "Граница heartRate: значение 221 выше допустимого диапазона",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#boundary#63796acd",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-HEARTRATE-RANGE", "value": "221" },
+            { "fact_id": "FACT-MEAS-HEARTRATE-RANGE", "value": "max" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "Измерение не сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и телом, где heartRate равен 221 (выше верхней границы диапазона 30–220), остальные поля валидны",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 221, \"spo2\": 98, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "400 Bad Request (FACT-MEAS-CREATE-STATUS, value=codes): значение 221 выше верхней границы диапазона heartRate 30–220 (FACT-MEAS-HEARTRATE-RANGE), измерение не принимается. Условия возникновения 400 в § 2.2 не детализированы (DEF-07, Q-09)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-B04",
+            "spec:REQ-MEAS-01#boundary#63796acd",
+            "req:REQ-MEAS-01",
+            "kind:boundary"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-B05",
+          "qase_case_id": null,
+          "title": "Граница spo2: значение 69 ниже допустимого диапазона",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#boundary#295156f4",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-SPO2-RANGE", "value": "69" },
+            { "fact_id": "FACT-MEAS-SPO2-RANGE", "value": "min" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "Измерение не сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и телом, где spo2 равен 69 (ниже нижней границы диапазона 70–100), остальные поля валидны",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 72, \"spo2\": 69, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "400 Bad Request (FACT-MEAS-CREATE-STATUS, value=codes): значение 69 ниже нижней границы диапазона spo2 70–100 (FACT-MEAS-SPO2-RANGE), измерение не принимается. Условия возникновения 400 в § 2.2 не детализированы (DEF-07, Q-09)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-B05",
+            "spec:REQ-MEAS-01#boundary#295156f4",
+            "req:REQ-MEAS-01",
+            "kind:boundary"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-B06",
+          "qase_case_id": null,
+          "title": "Граница spo2: значение 70 на нижней границе диапазона",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#boundary#ce1136d1",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-SPO2-RANGE", "value": "min" }
+          ],
+          "blocked_by": "Q-10",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "При включительной нижней границе измерение сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и телом, где spo2 равен 70 (нижняя граница диапазона 70–100), остальные поля валидны",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 72, \"spo2\": 70, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "201 Created (FACT-MEAS-CREATE-STATUS, value=codes): значение 70 соответствует нижней границе диапазона spo2 70–100 (FACT-MEAS-SPO2-RANGE.min) и принимается. Включительность границы в спецификации не оговорена (DEF-13, Q-10) — ожидаемый результат требует подтверждения аналитика."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-B06",
+            "spec:REQ-MEAS-01#boundary#ce1136d1",
+            "req:REQ-MEAS-01",
+            "kind:boundary"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-B07",
+          "qase_case_id": null,
+          "title": "Граница spo2: значение 100 на верхней границе диапазона",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#boundary#1210ba5c",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-SPO2-RANGE", "value": "max" }
+          ],
+          "blocked_by": "Q-10",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "При включительной верхней границе измерение сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и телом, где spo2 равен 100 (верхняя граница диапазона 70–100), остальные поля валидны",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 72, \"spo2\": 100, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "201 Created (FACT-MEAS-CREATE-STATUS, value=codes): значение 100 соответствует верхней границе диапазона spo2 70–100 (FACT-MEAS-SPO2-RANGE.max) и принимается. Включительность границы в спецификации не оговорена (DEF-13, Q-10) — ожидаемый результат требует подтверждения аналитика."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-B07",
+            "spec:REQ-MEAS-01#boundary#1210ba5c",
+            "req:REQ-MEAS-01",
+            "kind:boundary"
+          ]
+        },
+        {
+          "local_id": "TC-MEAS-B08",
+          "qase_case_id": null,
+          "title": "Граница spo2: значение 101 выше допустимого диапазона",
+          "req_ids": ["REQ-MEAS-01"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-MEAS-01#boundary#5acb1139",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-SPO2-RANGE", "value": "101" },
+            { "fact_id": "FACT-MEAS-SPO2-RANGE", "value": "max" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "Измерение не сохранено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT и телом, где spo2 равен 101 (выше верхней границы диапазона 70–100), остальные поля валидны",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 72, \"spo2\": 101, \"measuredAt\": \"2026-12-25T12:00:00Z\"}",
+              "expected_result": "400 Bad Request (FACT-MEAS-CREATE-STATUS, value=codes): значение 101 выше верхней границы диапазона spo2 70–100 (FACT-MEAS-SPO2-RANGE), измерение не принимается. Условия возникновения 400 в § 2.2 не детализированы (DEF-07, Q-09)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-MEAS-B08",
+            "spec:REQ-MEAS-01#boundary#5acb1139",
+            "req:REQ-MEAS-01",
+            "kind:boundary"
+          ]
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-MEASUREMENT-FRESHNESS",
+      "qase_suite_id": null,
+      "title": "Свежесть измерений (REQ-MEAS-02)",
+      "description": "Отклонение измерений старше допустимого временного окна. Размер окна в спецификации не определён (TBD, DEF-09) — проверяется только наблюдаемое поведение отклонения.",
+      "cases": [
+        {
+          "local_id": "TC-FRESH-01",
+          "qase_case_id": null,
+          "title": "Отклонение измерения с measuredAt старше допустимого временного окна",
+          "req_ids": ["REQ-MEAS-02"],
+          "risk_ids": ["RISK-TIME-01"],
+          "severity": "high",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "manual",
+          "spec_key": "REQ-MEAS-02#negative#bbe7b887",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-CREATE-STATUS", "value": "codes" },
+            { "fact_id": "FACT-MEAS-MEASUREDAT-FORMAT", "value": "format" }
+          ],
+          "blocked_by": "Q-11",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "Измерение с measuredAt 2019-01-01T00:00:00Z в устройстве отсутствует.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным Bearer JWT, валидными heartRate и spo2 и measuredAt, заведомо старше допустимого временного окна (размер окна в минутах — TBD)",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 72, \"spo2\": 98, \"measuredAt\": \"2019-01-01T00:00:00Z\"}",
+              "expected_result": "Измерение не сохраняется: сервис отклоняет запрос, ответ не 201 Created (REQ-MEAS-02). Конкретный HTTP-статус отклонения спецификацией не определён (FACT-MEAS-REJECT-STATUS = NOT_SPECIFIED, DEF-10, Q-11); перечень ответов § 2.2 — 201/400/401 (FACT-MEAS-CREATE-STATUS, value=codes)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-FRESH-01",
+            "spec:REQ-MEAS-02#negative#bbe7b887",
+            "req:REQ-MEAS-02",
+            "risk:RISK-TIME-01",
+            "kind:negative"
+          ]
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-RATE-LIMIT",
+      "qase_suite_id": null,
+      "title": "Ограничение частоты запросов (REQ-MEAS-03)",
+      "description": "Rate limiting запросов от устройства. Лимит и окно в спецификации не определены (TBD, DEF-11) — проверяется только наблюдаемое поведение ограничения без числового порога.",
+      "cases": [
+        {
+          "local_id": "TC-RATE-01",
+          "qase_case_id": null,
+          "title": "Ограничение частоты запросов от устройства при превышении лимита",
+          "req_ids": ["REQ-MEAS-03"],
+          "risk_ids": ["RISK-FLOOD-01"],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "manual",
+          "spec_key": "REQ-MEAS-03#negative#3cf774fb",
+          "spec_refs": [
+            { "fact_id": "FACT-MEAS-CREATE-STATUS", "value": "codes" }
+          ],
+          "blocked_by": "Q-02",
+          "preconditions": "Стенд сервиса телеметрии доступен; в системе зарегистрировано устройство пациента с deviceId 7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f; получен валидный Bearer JWT (***).",
+          "postconditions": "После отказа последующие запросы в пределах окна не приводят к сохранению измерений.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Последовательно отправлять валидные POST /api/v1/measurements от одного устройства (один и тот же deviceId) с частотой, превышающей лимит rate limiting (значения лимита и окна — TBD), до первого отказа сервиса",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"deviceId\": \"7c9d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f\", \"heartRate\": 72, \"spo2\": 98, \"measuredAt\": \"2026-12-25T12:00:00Z\"} — запрос повторяется серией до отказа; число запросов N равно лимиту (TBD)",
+              "expected_result": "При превышении лимита сервис отклоняет запросы: ответ не 201 Created (REQ-MEAS-03). Конкретный HTTP-статус (429 отсутствует в перечне § 2.2) и заголовки (например, Retry-After) спецификацией не определены (FACT-MEAS-RATE-LIMIT-STATUS = NOT_SPECIFIED, DEF-12, Q-02, Q-12); перечень ответов § 2.2 — 201/400/401 (FACT-MEAS-CREATE-STATUS, value=codes)."
+            }
+          ],
+          "tags": [
+            "run:20261225T125713Z-wearable-telemetry",
+            "local:TC-RATE-01",
+            "spec:REQ-MEAS-03#negative#3cf774fb",
+            "req:REQ-MEAS-03",
+            "risk:RISK-FLOOD-01",
+            "kind:negative"
+          ]
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "requirements_total": 4,
+    "covered": 4,
+    "positive_coverage": 2,
+    "locally_blocked": true,
+    "uncovered": [
+      {
+        "req_id": "REQ-MEAS-02",
+        "def_id": "DEF-09",
+        "locally_blocked": true,
+        "reason": "High-дефект DEF-09: размер допустимого временного окна в REQ-MEAS-02 указан как TBD («Размер окна (в минутах) — TBD, не определено»), статус отклонения не описан. Проверяемый позитивный контракт в requirements_masked.md отсутствует (FACT-MEAS-AGE-WINDOW, FACT-MEAS-REJECT-STATUS = NOT_SPECIFIED): позитивный приёмочный сценарий нельзя сформулировать без додумывания. В модели — негативный кейс TC-FRESH-01 на наблюдаемое поведение (отклонение устаревшего измерения)."
+      },
+      {
+        "req_id": "REQ-MEAS-03",
+        "def_id": "DEF-11",
+        "locally_blocked": true,
+        "reason": "High-дефект DEF-11: лимит запросов и окно rate limiting в REQ-MEAS-03 указаны как TBD («Лимит запросов и окно — TBD, не определены»), ответ при превышении не описан. Проверяемый позитивный контракт в requirements_masked.md отсутствует (FACT-MEAS-RATE-LIMIT, FACT-MEAS-RATE-LIMIT-STATUS = NOT_SPECIFIED): позитивный сценарий «в пределах лимита» нельзя построить без додумывания. В модели — негативный кейс TC-RATE-01 на наблюдаемое поведение без числового порога."
+      }
+    ],
+    "high_risks_covered": ["RISK-IDOR-01"]
+  },
+  "self_verification": {
+    "duplicates_checked": true,
+    "masking_checked": true,
+    "schema_checked": true,
+    "atomic_negative_checked": true,
+    "spec_facts_checked": true,
+    "notes": "Все значения (шаблон serialNumber ^SN-[0-9]{6}$, диапазоны heartRate 30–220 и spo2 70–100, граничные значения 29/30/220/221 и 69/70/100/101, статус ACTIVE, HTTP-коды перечней § 2.1 и § 2.2) взяты из spec_facts.json (state=FOUND) и подтверждены в spec_refs. Факты со state=NOT_SPECIFIED (окно устаревания, rate limiting, роль и владение устройством для § 2.2, условия 400/409, формат тела ответа) не использованы как значения и не включены в spec_refs; соответствующие кейсы помечены blocked_by Q-ID и проверяют только наблюдаемое поведение. Локальная блокировка (REQ-MEAS-02 — DEF-09, REQ-MEAS-03 — DEF-11) определена по requirements_review.json (status=DEFECT + High-дефект по REQ) и requirements_masked.md (TBD, позитивный контракт отсутствует). Токены замаскированы ***, синтетические uuid и serialNumber, реальные PII/PHI не используются."
+  }
+}

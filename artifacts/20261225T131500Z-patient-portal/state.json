@@ -1,0 +1,57 @@
+{
+  "run_id": "20261225T131500Z-patient-portal",
+  "current_step": "STEP_4_PUBLICATION",
+  "status": "WAITING_FOR_HUMAN",
+  "outcome": "REQUIRES_HUMAN_DECISION",
+  "quality_gate_1": "PASSED",
+  "quality_gate_2": "PASSED",
+  "publication_gate_jira": "NOT_STARTED",
+  "publication_gate_qase": "NOT_STARTED",
+  "final_gate": "BLOCKED",
+  "self_refine_attempts": {
+    "jira_tasks": 0,
+    "qase_test_suite": 0,
+    "requirements_review": 0
+  },
+  "open_questions": 8,
+  "artifacts_created": [
+    "requirements_masked.md",
+    "spec_facts.json",
+    "security_review.json",
+    "requirements_review.json",
+    "jira_tasks.json",
+    "qase_test_suite.json",
+    "traceability.json",
+    "reports/requirements_review.md",
+    "reports/spec_facts.md",
+    "reports/traceability.md",
+    "reports/agent_summary.md"
+  ],
+  "delegations": [
+    {
+      "agent": "requirement-reviewer",
+      "step": "STEP_1_REQUIREMENT_REVIEW",
+      "status": "DONE",
+      "session_id": "ses_d522e05d9ffepvODYWa05Pagmn",
+      "started_at": "2026-12-25T13:20:00Z",
+      "finished_at": "2026-12-25T13:31:00Z"
+    },
+    {
+      "agent": "task-designer",
+      "step": "STEP_2A_TASK_DESIGN",
+      "status": "DONE",
+      "session_id": "ses_d522d0574ffeRakidXy8e3ROHZ",
+      "started_at": "2026-12-25T13:34:00Z",
+      "finished_at": "2026-12-25T13:41:00Z"
+    },
+    {
+      "agent": "test-designer",
+      "step": "STEP_2B_TEST_DESIGN",
+      "status": "DONE",
+      "session_id": "ses_d522d0572ffeYtltbRIa8vzl2g",
+      "started_at": "2026-12-25T13:34:00Z",
+      "finished_at": "2026-12-25T13:51:00Z"
+    }
+  ],
+  "last_updated": "2026-12-25T13:58:00Z"
+}

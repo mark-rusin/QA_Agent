@@ -1,0 +1,258 @@
+{
+  "run_id": "20261225T130610Z-session-management",
+  "artifact": "ART-QASE",
+  "version": 2,
+  "generated_at": "2026-12-25T13:30:00Z",
+  "project_code": "MT",
+  "suite_target_id": null,
+  "totals": {
+    "suites": 4,
+    "cases": 5,
+    "by_type": { "positive": 2, "negative": 3, "boundary": 0 },
+    "by_severity": { "critical": 1, "high": 2, "medium": 2, "low": 0 }
+  },
+  "suites": [
+    {
+      "local_id": "SUITE-AUTH-LOGIN",
+      "qase_suite_id": null,
+      "title": "Вход по логину и паролю (POST /api/v1/session/login)",
+      "description": "REQ-AUTH-01: контракт запроса не задан (DEF-01, High, FACT-LOGIN-BODY NOT_SPECIFIED, Q-01) — требование локально заблокировано для позитивного покрытия; покрыты негативные проверки отказа входа.",
+      "cases": [
+        {
+          "local_id": "TC-AUTH-01",
+          "qase_case_id": null,
+          "title": "Вход с неверным паролем существующего пользователя отклоняется с 401 Unauthorized",
+          "req_ids": ["REQ-AUTH-01"],
+          "risk_ids": ["RISK-SEC-01"],
+          "severity": "critical",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-01#negative#1db5fedf",
+          "spec_refs": [
+            { "fact_id": "FACT-LOGIN-ENDPOINT", "value": "path" },
+            { "fact_id": "FACT-LOGIN-STATUS", "value": "unauthorized" }
+          ],
+          "blocked_by": "Q-01",
+          "preconditions": "В системе существует пользователь с синтетическими учётными данными (логин: user@example.com, пароль: ***). Схема тела запроса и имена полей POST /api/v1/session/login спецификацией не заданы (FACT-LOGIN-BODY NOT_SPECIFIED, Q-01); условия ответа 401 Unauthorized и формат тела ошибки не заданы (DEF-03, Q-02).",
+          "postconditions": "Сессия не создана, JWT не выдан.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST-запрос на вход с логином существующего пользователя и неверным паролем (единственное невалидное условие — пароль)",
+              "input_data": "POST /api/v1/session/login; логин: user@example.com; пароль: wrong-password-synthetic (неверный); Content-Type и имена полей тела — по решению Q-01",
+              "expected_result": "401 Unauthorized (FACT-LOGIN-STATUS.unauthorized). Ответ 200 OK с JWT не возвращается — сессия не создаётся. Формат тела ошибки спецификацией не задан (Q-02)."
+            }
+          ],
+          "tags": [
+            "run:20261225T130610Z-session-management",
+            "local:TC-AUTH-01",
+            "spec:REQ-AUTH-01#negative#1db5fedf",
+            "req:REQ-AUTH-01",
+            "risk:RISK-SEC-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-AUTH-02",
+          "qase_case_id": null,
+          "title": "Вход с несуществующим логином отклоняется с 401 Unauthorized",
+          "req_ids": ["REQ-AUTH-01"],
+          "risk_ids": ["RISK-SEC-01"],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-01#negative#7e4ff896",
+          "spec_refs": [
+            { "fact_id": "FACT-LOGIN-ENDPOINT", "value": "path" },
+            { "fact_id": "FACT-LOGIN-STATUS", "value": "unauthorized" }
+          ],
+          "blocked_by": "Q-02",
+          "preconditions": "Логин unknown-user@example.com в системе не зарегистрирован; пароль синтетический (***). Схема тела запроса не задана (FACT-LOGIN-BODY NOT_SPECIFIED, Q-01); условия ответа 401 Unauthorized для несуществующего пользователя не заданы (FACT-LOGIN-ERROR-CONDITIONS NOT_SPECIFIED, DEF-03, Q-02).",
+          "postconditions": "Сессия не создана, JWT не выдан.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST-запрос на вход с несуществующим логином и синтаксически корректным паролем (единственное невалидное условие — логин отсутствует в системе)",
+              "input_data": "POST /api/v1/session/login; логин: unknown-user@example.com; пароль: ***; Content-Type и имена полей тела — по решению Q-01",
+              "expected_result": "401 Unauthorized (FACT-LOGIN-STATUS.unauthorized). Ответ 200 OK с JWT не возвращается — сессия не создаётся. Формат тела ошибки спецификацией не задан (Q-02)."
+            }
+          ],
+          "tags": [
+            "run:20261225T130610Z-session-management",
+            "local:TC-AUTH-02",
+            "spec:REQ-AUTH-01#negative#7e4ff896",
+            "req:REQ-AUTH-01",
+            "risk:RISK-SEC-01",
+            "kind:negative"
+          ]
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-AUTH-PERF",
+      "qase_suite_id": null,
+      "title": "Производительность аутентификации",
+      "description": "REQ-AUTH-02: измеримый порог времени отклика и условия нагрузки не заданы (DEF-06, FACT-AUTH-PERF NOT_SPECIFIED, RISK-ARCH-01, Q-04).",
+      "cases": [
+        {
+          "local_id": "TC-AUTH-03",
+          "qase_case_id": null,
+          "title": "Запрос аутентификации обрабатывается и возвращает предусмотренный спецификацией ответ",
+          "req_ids": ["REQ-AUTH-02"],
+          "risk_ids": ["RISK-ARCH-01"],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-02#positive#127360a7",
+          "spec_refs": [
+            { "fact_id": "FACT-LOGIN-ENDPOINT", "value": "path" },
+            { "fact_id": "FACT-LOGIN-STATUS", "value": "success" },
+            { "fact_id": "FACT-LOGIN-STATUS", "value": "success_body" }
+          ],
+          "blocked_by": "Q-04",
+          "preconditions": "Доступен стенд проекта; существует пользователь с синтетическими учётными данными (логин: user@example.com, пароль: ***). Числовой порог времени отклика и условия нагрузки не заданы (FACT-AUTH-PERF NOT_SPECIFIED, DEF-06, Q-04).",
+          "postconditions": "Сессия создана, JWT выдан.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST-запрос на вход с корректными учётными данными пользователя и зафиксировать ответ системы",
+              "input_data": "POST /api/v1/session/login; логин: user@example.com; пароль: ***",
+              "expected_result": "Система обрабатывает запрос аутентификации и возвращает 200 OK с JWT (FACT-LOGIN-STATUS.success, FACT-LOGIN-STATUS.success_body). Числовой порог времени отклика спецификацией не задан (FACT-AUTH-PERF NOT_SPECIFIED, Q-04), поэтому соответствие формулировке «без заметных задержек» оценивается после решения аналитика."
+            }
+          ],
+          "tags": [
+            "run:20261225T130610Z-session-management",
+            "local:TC-AUTH-03",
+            "spec:REQ-AUTH-02#positive#127360a7",
+            "req:REQ-AUTH-02",
+            "risk:RISK-ARCH-01",
+            "kind:positive"
+          ]
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-AUTH-LOCKOUT",
+      "qase_suite_id": null,
+      "title": "Блокировка учётной записи и уведомление пользователя",
+      "description": "REQ-AUTH-03: критерии «подозрительной активности» не заданы (DEF-07, High, FACT-SUSPICIOUS-CRITERIA NOT_SPECIFIED, Q-05) — требование локально заблокировано для позитивного покрытия; покрыта негативная проверка попытки входа в заблокированную учётную запись.",
+      "cases": [
+        {
+          "local_id": "TC-AUTH-04",
+          "qase_case_id": null,
+          "title": "Вход в заблокированную учётную запись не выдаёт JWT",
+          "req_ids": ["REQ-AUTH-03"],
+          "risk_ids": ["RISK-SEC-01"],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-03#negative#dd93c91b",
+          "spec_refs": [
+            { "fact_id": "FACT-LOGIN-ENDPOINT", "value": "path" },
+            { "fact_id": "FACT-LOGIN-STATUS", "value": "success_body" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Учётная запись пользователя (логин: locked-user@example.com, пароль: ***) находится в заблокированном состоянии в соответствии с REQ-AUTH-03. Критерии и порядок блокировки не заданы (FACT-SUSPICIOUS-CRITERIA, FACT-LOCKOUT-POLICY NOT_SPECIFIED, Q-05, Q-06); HTTP-код и тело ответа для заблокированной учётной записи не заданы (FACT-LOCK-RESPONSE NOT_SPECIFIED, DEF-05, Q-09).",
+          "postconditions": "Учётная запись остаётся заблокированной; JWT не выдан.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST-запрос на вход с корректными учётными данными заблокированной учётной записи (единственное изменяемое условие — состояние блокировки учётной записи)",
+              "input_data": "POST /api/v1/session/login; логин: locked-user@example.com; пароль: ***",
+              "expected_result": "Сессия не создаётся: ответ не содержит JWT (ответ 200 OK с JWT по FACT-LOGIN-STATUS.success_body недопустим для заблокированной учётной записи). Конкретный HTTP-код и тело ответа спецификацией не заданы (FACT-LOCK-RESPONSE NOT_SPECIFIED, DEF-05, Q-09) — ожидание проверяется после ответа аналитика."
+            }
+          ],
+          "tags": [
+            "run:20261225T130610Z-session-management",
+            "local:TC-AUTH-04",
+            "spec:REQ-AUTH-03#negative#dd93c91b",
+            "req:REQ-AUTH-03",
+            "risk:RISK-SEC-01",
+            "kind:negative"
+          ]
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-AUTH-REDIRECT",
+      "qase_suite_id": null,
+      "title": "Перенаправление после успешной авторизации",
+      "description": "REQ-AUTH-04: матрица «контекст → страница портала» и механизм перенаправления не заданы (DEF-10, FACT-REDIRECT-CONTEXT-MAP, FACT-REDIRECT-MECHANISM NOT_SPECIFIED, Q-08).",
+      "cases": [
+        {
+          "local_id": "TC-AUTH-05",
+          "qase_case_id": null,
+          "title": "После успешной авторизации пользователь перенаправляется на страницу портала по своему контексту",
+          "req_ids": ["REQ-AUTH-04"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-04#positive#ae95d19f",
+          "spec_refs": [
+            { "fact_id": "FACT-LOGIN-ENDPOINT", "value": "path" },
+            { "fact_id": "FACT-LOGIN-STATUS", "value": "success" }
+          ],
+          "blocked_by": "Q-08",
+          "preconditions": "Существует пользователь с синтетическими учётными данными (логин: user@example.com, пароль: ***). Механизм перенаправления, HTTP-код, целевые URL и матрица «контекст → страница» спецификацией не заданы (FACT-REDIRECT-CONTEXT-MAP, FACT-REDIRECT-MECHANISM NOT_SPECIFIED, DEF-10, Q-08); схема тела запроса входа не задана (FACT-LOGIN-BODY NOT_SPECIFIED, Q-01).",
+          "postconditions": "Пользователь находится на странице портала, соответствующей его контексту.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST-запрос на вход с корректными учётными данными пользователя",
+              "input_data": "POST /api/v1/session/login; логин: user@example.com; пароль: ***",
+              "expected_result": "200 OK с JWT (FACT-LOGIN-STATUS.success, FACT-LOGIN-STATUS.success_body) — авторизация выполнена успешно."
+            },
+            {
+              "position": 2,
+              "action": "Наблюдать поведение системы после успешной авторизации (перенаправление пользователя)",
+              "input_data": "Целевая страница и механизм перенаправления не заданы (Q-08)",
+              "expected_result": "Система перенаправляет пользователя на страницу портала, соответствующую его контексту (REQ-AUTH-04). Конкретный код перенаправления, целевой URL и матрица «контекст → страница» спецификацией не заданы (FACT-REDIRECT-MECHANISM, FACT-REDIRECT-CONTEXT-MAP NOT_SPECIFIED, Q-08) — соответствие страницы контексту проверяется после ответа аналитика."
+            }
+          ],
+          "tags": [
+            "run:20261225T130610Z-session-management",
+            "local:TC-AUTH-05",
+            "spec:REQ-AUTH-04#positive#ae95d19f",
+            "req:REQ-AUTH-04",
+            "kind:positive"
+          ]
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "requirements_total": 4,
+    "covered": 4,
+    "positive_coverage": 2,
+    "locally_blocked": true,
+    "uncovered": [
+      {
+        "req_id": "REQ-AUTH-01",
+        "def_id": "DEF-01",
+        "locally_blocked": true,
+        "reason": "Высокий дефект DEF-01 (Gap): спецификация не определяет контракт запроса POST /api/v1/session/login — схему тела, имена и формат полей логина и пароля, Content-Type (FACT-LOGIN-BODY, FACT-CREDENTIALS-POLICY NOT_SPECIFIED, Q-01). Проверяемый позитивный контракт входа отсутствует: позитивный сценарий нельзя сформулировать без додумывания имён полей; в модели — негативные проверки отказа входа (401 Unauthorized, FACT-LOGIN-STATUS)."
+      },
+      {
+        "req_id": "REQ-AUTH-03",
+        "def_id": "DEF-07",
+        "locally_blocked": true,
+        "reason": "Высокий дефект DEF-07 (Ambiguity): критерии «подозрительной активности» не определены (FACT-SUSPICIOUS-CRITERIA NOT_SPECIFIED, Q-05); порог попыток, окно, длительность блокировки и порядок разблокировки не заданы (FACT-LOCKOUT-POLICY NOT_SPECIFIED, Q-06); канал и содержание уведомления не заданы (FACT-NOTIFICATION-CHANNEL NOT_SPECIFIED, Q-07); код ответа для заблокированной учётной записи не задан (FACT-LOCK-RESPONSE NOT_SPECIFIED, Q-09). Детерминированный позитивный сценарий блокировки невозможен; в модели — негативная проверка входа в заблокированную учётную запись."
+      }
+    ],
+    "high_risks_covered": ["RISK-SEC-01"]
+  },
+  "self_verification": {
+    "duplicates_checked": true,
+    "masking_checked": true,
+    "schema_checked": true,
+    "atomic_negative_checked": true,
+    "spec_facts_checked": true,
+    "notes": "Коды ответов (200 OK с JWT, 401 Unauthorized) и эндпоинт взяты только из FOUND-фактов FACT-LOGIN-STATUS и FACT-LOGIN-ENDPOINT; на NOT_SPECIFIED-факты в spec_refs ссылок нет. Граничные кейсы не создавались: в spec_facts.json нет FOUND-фактов с boundary_candidates (пороги не заданы). Негативные кейсы атомарны (один невалидный параметр на кейс). Позитивные кейсы по REQ-AUTH-02 и REQ-AUTH-04 помечены blocked_by Q-04 и Q-08 до уточнения измеримого порога и матрицы перенаправления. Локально заблокированы REQ-AUTH-01 (DEF-01) и REQ-AUTH-03 (DEF-07)."
+  }
+}

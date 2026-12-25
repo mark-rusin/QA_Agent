@@ -1,0 +1,262 @@
+{
+  "run_id": "20261225T111602Z-session-management",
+  "artifact": "ART-JIRA",
+  "version": 1,
+  "generated_at": "2026-12-25T11:45:00Z",
+  "project_key": "KAN",
+  "epic_link_field": null,
+  "totals": {
+    "epics": 3,
+    "tasks": 7,
+    "subtasks": 0,
+    "blocked": 5,
+    "estimate_days": 9
+  },
+  "issues": [
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-01",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Аутентификация по логину и паролю и выпуск JWT (POST /api/v1/session/login)",
+      "description": "Эпик объединяет задачи по входу пользователя в систему через POST /api/v1/session/login (REQ-AUTH-01) и по требованию быстродействия запросов аутентификации (REQ-AUTH-02). Спецификация задаёт эндпоинт и учётные данные «логин и пароль» (FACT-LOGIN-ENDPOINT) и ответы 200 OK с JWT, 401 Unauthorized (FACT-LOGIN-STATUS). Не определены спецификацией: схема тела запроса и Content-Type (FACT-LOGIN-BODY = NOT_SPECIFIED, DEF-01, Q-01), условия 401 и формат тела ошибки (FACT-LOGIN-ERROR-CONDITIONS = NOT_SPECIFIED, DEF-02, Q-02), политика JWT (FACT-JWT-POLICY = NOT_SPECIFIED, DEF-03, Q-13), формат учётных данных (DEF-04), журналирование событий аутентификации (DEF-05, RISK-AUDIT-01, Q-08), измеримый порог времени отклика (FACT-AUTH-PERF = NOT_SPECIFIED, DEF-14, Q-03). Задача TASK-03 (REQ-AUTH-02) локально заблокирована по AGENTS.md §8.1; задачи TASK-01 и TASK-02 сохраняют проверяемый позитивный контракт и остаются в работе.",
+      "req_ids": ["REQ-AUTH-01", "REQ-AUTH-02"],
+      "risk_ids": ["RISK-SEC-01", "RISK-JWT-01", "RISK-ABAC-01", "RISK-AUDIT-01", "RISK-SEC-03", "RISK-TRANSPORT-01", "RISK-OAUTH-01"],
+      "priority": "High",
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "EPIC#session-authentication",
+      "blocking_reason": null,
+      "labels": ["run:20261225T111602Z-session-management", "local:EPIC-01", "spec:EPIC#session-authentication", "req:REQ-AUTH-01", "req:REQ-AUTH-02"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-01",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Успешный вход по логину и паролю с выдачей JWT (POST /api/v1/session/login)",
+      "description": "Реализовать успешный вход на POST /api/v1/session/login (REQ-AUTH-01, §1): приём логина и пароля (FACT-LOGIN-ENDPOINT), проверка учётных данных и ответ 200 OK с JWT (FACT-LOGIN-STATUS). Не определены спецификацией: имена/типы полей тела запроса и Content-Type (FACT-LOGIN-BODY = NOT_SPECIFIED, DEF-01, Q-01); формат логина и пароля (DEF-04); схема тела ответа и размещение JWT (поле тела, заголовок, cookie), срок действия, обязательные claims, алгоритм подписи и отзыв токена (FACT-JWT-POLICY = NOT_SPECIFIED, DEF-03, Q-11, Q-13); требование TLS (RISK-TRANSPORT-01); журналирование успешных входов (DEF-05, RISK-AUDIT-01, Q-08). Неуспешный вход и 401 Unauthorized — TASK-02.",
+      "req_ids": ["REQ-AUTH-01"],
+      "risk_ids": ["RISK-JWT-01", "RISK-SEC-01", "RISK-TRANSPORT-01", "RISK-OAUTH-01"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-AUTH-01#login-success",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given зарегистрированный пользователь с валидными логином и паролем; When пользователь отправляет POST /api/v1/session/login с этими логином и паролем; Then сервис возвращает 200 OK и JWT (FACT-LOGIN-STATUS).",
+        "Given пользователь успешно прошёл вход через POST /api/v1/session/login; When получен ответ 200 OK; Then ответ содержит JWT (FACT-LOGIN-STATUS); имя поля тела, заголовка или cookie, в котором передаётся JWT, и срок его действия в спецификации не заданы (FACT-JWT-POLICY = NOT_SPECIFIED, DEF-03, Q-11, Q-13).",
+        "Given пользователь отправляет POST /api/v1/session/login с логином и паролем (имена полей тела запроса в спецификации не заданы — FACT-LOGIN-BODY = NOT_SPECIFIED, DEF-01, Q-01); When запрос обработан успешно; Then сервис возвращает 200 OK с JWT; Content-Type и схема тела запроса подлежат уточнению по Q-01."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/session/login",
+        "dto": "Запрос: логин и пароль (FACT-LOGIN-ENDPOINT); имена и типы полей тела и Content-Type в спецификации не заданы (FACT-LOGIN-BODY = NOT_SPECIFIED, DEF-01, Q-01). Ответ 200 OK: JWT (FACT-LOGIN-STATUS); схема тела ответа, размещение JWT, TTL, claims, алгоритм подписи и отзыв токена не заданы (FACT-JWT-POLICY = NOT_SPECIFIED, DEF-03, Q-11, Q-13).",
+        "status_codes": ["200 OK"],
+        "notes": "Коды из FACT-LOGIN-STATUS (category=http_status, state=FOUND): успех 200 OK с JWT. 401 Unauthorized — TASK-02. Content-Type и схема тела запроса не заданы (DEF-01, Q-01); формат учётных данных не задан (DEF-04); политика JWT не задана (DEF-03, RISK-JWT-01, Q-13); требование TLS в спецификации не зафиксировано (RISK-TRANSPORT-01); OAuth scope в спецификации не задан; журналирование успешных входов не определено (DEF-05, RISK-AUDIT-01, Q-08)."
+      },
+      "labels": ["run:20261225T111602Z-session-management", "local:TASK-01", "spec:REQ-AUTH-01#login-success", "req:REQ-AUTH-01", "risk:RISK-JWT-01", "risk:RISK-SEC-01", "risk:RISK-TRANSPORT-01", "risk:RISK-OAUTH-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-02",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Неуспешный вход: ответ 401 Unauthorized на POST /api/v1/session/login",
+      "description": "Реализовать обработку неуспешного входа на POST /api/v1/session/login (REQ-AUTH-01, §1): при неверных учётных данных сервис возвращает 401 Unauthorized и не выдаёт JWT (FACT-LOGIN-STATUS). Не определены спецификацией: перечень условий 401 (неверный логин, неверный пароль, несуществующий пользователь, заблокированная учётная запись) и формат тела/машиночитаемого кода ошибки (FACT-LOGIN-ERROR-CONDITIONS = NOT_SPECIFIED, DEF-02, Q-02); код ответа для некорректного или пустого запроса (400) и иные ответы (429, 5xx) в спецификации не заданы (DEF-02, Q-02); требование единого неинформативного ответа для всех неуспешных случаев в спецификации не зафиксировано (RISK-SEC-03, Q-02); журналирование неуспешных попыток не определено (DEF-05, RISK-AUDIT-01, Q-08). HTTP-код и тело ответа для заблокированной учётной записи не заданы (FACT-LOCK-RESPONSE = NOT_SPECIFIED, DEF-09, Q-10) — сценарий относится к REQ-AUTH-03 (TASK-04).",
+      "req_ids": ["REQ-AUTH-01"],
+      "risk_ids": ["RISK-SEC-03", "RISK-SEC-01", "RISK-AUDIT-01"],
+      "priority": "High",
+      "estimate_days": 1,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-AUTH-01#login-unauthorized",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given пользователь с неверными учётными данными; When пользователь отправляет POST /api/v1/session/login с этим логином и паролем; Then сервис возвращает 401 Unauthorized и JWT не выдаётся (FACT-LOGIN-STATUS).",
+        "Given учётные данные не соответствуют ни одному существующему пользователю; When отправлен POST /api/v1/session/login; Then сервис возвращает 401 Unauthorized; перечень условий 401 и формат тела/машиночитаемого кода ошибки в спецификации не заданы (FACT-LOGIN-ERROR-CONDITIONS = NOT_SPECIFIED, DEF-02, Q-02).",
+        "Given неуспешный вход на POST /api/v1/session/login; When сервис формирует ответ; Then ответ имеет код 401 Unauthorized (FACT-LOGIN-STATUS); требование одинакового неинформативного тела для неверного пароля, несуществующего пользователя и заблокированной учётной записи в спецификации не зафиксировано (RISK-SEC-03, DEF-02, Q-02).",
+        "Given учётная запись пользователя заблокирована; When пользователь отправляет POST /api/v1/session/login с валидными логином и паролем; Then HTTP-код и тело ответа для заблокированной учётной записи не заданы (FACT-LOCK-RESPONSE = NOT_SPECIFIED, DEF-09, Q-10) — сценарий относится к REQ-AUTH-03 (TASK-04)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/session/login",
+        "dto": "Тело ответа 401 Unauthorized и машиночитаемый код ошибки в спецификации не заданы (FACT-LOGIN-ERROR-CONDITIONS = NOT_SPECIFIED, DEF-02, Q-02).",
+        "status_codes": ["401 Unauthorized"],
+        "notes": "Код из FACT-LOGIN-STATUS (category=http_status, state=FOUND): 401 Unauthorized. Условия 401 в спецификации не перечислены (DEF-02, Q-02); код для некорректного/пустого запроса (400) и 429/5xx в спецификации не заданы (DEF-02, Q-02) — не реализуются без ответа на Q-02; код и тело ответа для заблокированной учётной записи не заданы (FACT-LOCK-RESPONSE = NOT_SPECIFIED, DEF-09, Q-10)."
+      },
+      "labels": ["run:20261225T111602Z-session-management", "local:TASK-02", "spec:REQ-AUTH-01#login-unauthorized", "req:REQ-AUTH-01", "risk:RISK-SEC-03", "risk:RISK-SEC-01", "risk:RISK-AUDIT-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-03",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Измеримое требование к времени отклика запросов аутентификации (REQ-AUTH-02)",
+      "description": "ЛОКАЛЬНО ЗАБЛОКИРОВАНА. REQ-AUTH-02 (§1): «Система должна обрабатывать запросы аутентификации быстро и без заметных задержек для пользователя.» В требовании нет ни одной измеримой величины: целевой порог времени отклика, перцентиль, условия нагрузки и точка замера не заданы (FACT-AUTH-PERF = NOT_SPECIFIED; DEF-14, Q-03); не определено, какие именно запросы охватывает «запросы аутентификации» (DEF-14). Проверяемый позитивный контракт в requirements_masked.md отсутствует — задача локально заблокирована по AGENTS.md §8.1 до получения ответа на Q-03. Реализация не начинается; после уточнения порога — доработка POST /api/v1/session/login (TASK-01, TASK-02).",
+      "req_ids": ["REQ-AUTH-02"],
+      "risk_ids": [],
+      "priority": "Medium",
+      "estimate_days": 1,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-AUTH-02#auth-response-time",
+      "blocking_reason": "DEF-14: в REQ-AUTH-02 «быстро и без заметных задержек» отсутствует измеримая величина — порог времени отклика, перцентиль, условия нагрузки и точка замера не заданы (FACT-AUTH-PERF = NOT_SPECIFIED, Q-03); проверяемый позитивный контракт в requirements_masked.md отсутствует, позитивный приёмочный сценарий нельзя сформулировать без додумывания (AGENTS.md §8.1).",
+      "functional_ac": [
+        "Given сервис обрабатывает POST /api/v1/session/login; When измеряется время отклика запроса аутентификации; Then результат сравнивается с целевым порогом; порог времени отклика, перцентиль и условия нагрузки в спецификации не заданы (FACT-AUTH-PERF = NOT_SPECIFIED, DEF-14, Q-03) — позитивный сценарий не формулируется.",
+        "Given запрос аутентификации с неверными учётными данными; When измеряется время отклика; Then ожидаемое время ответа в спецификации не задано (FACT-AUTH-PERF = NOT_SPECIFIED, Q-03); перечень запросов, охватываемых «запросами аутентификации», не определён (DEF-14)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/session/login",
+        "status_codes": [],
+        "notes": "статус не задан в спецификации (Q-03): FACT-AUTH-PERF = NOT_SPECIFIED — порог времени отклика, перцентиль, условия нагрузки и точка замера не определены; коды 200 OK и 401 Unauthorized (FACT-LOGIN-STATUS) относятся к функциональному контракту входа, а не к метрике быстродействия."
+      },
+      "labels": ["run:20261225T111602Z-session-management", "local:TASK-03", "spec:REQ-AUTH-02#auth-response-time", "req:REQ-AUTH-02"]
+    },
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-02",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Блокировка учётной записи при подозрительной активности и уведомление пользователя",
+      "description": "Эпик объединяет задачи по REQ-AUTH-03: при обнаружении подозрительной активности учётная запись пользователя должна быть немедленно заблокирована, а пользователю отправлено соответствующее уведомление. Спецификация не задаёт критериев «подозрительной активности» (FACT-SUSPICIOUS-CRITERIA = NOT_SPECIFIED, DEF-06, Q-04), параметров блокировки — порога попыток, окна, длительности, объекта блокировки и порядка разблокировки (FACT-LOCKOUT-POLICY = NOT_SPECIFIED, DEF-07, Q-05), канала, содержания и срока уведомления (FACT-NOTIFICATION-CHANNEL = NOT_SPECIFIED, DEF-08, Q-06), HTTP-кода и тела ответа входа для заблокированной учётной записи (FACT-LOCK-RESPONSE = NOT_SPECIFIED, DEF-09, Q-10); требования журналирования блокировок отсутствуют (DEF-05, RISK-AUDIT-01). Обе задачи эпика (TASK-04, TASK-05) локально заблокированы по AGENTS.md §8.1: проверяемый позитивный контракт в requirements_masked.md отсутствует.",
+      "req_ids": ["REQ-AUTH-03"],
+      "risk_ids": ["RISK-SEC-01", "RISK-AUDIT-01", "RISK-SEC-03", "RISK-ARCH-01", "RISK-PRIV-01"],
+      "priority": "High",
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "EPIC#lockout-and-notification",
+      "blocking_reason": null,
+      "labels": ["run:20261225T111602Z-session-management", "local:EPIC-02", "spec:EPIC#lockout-and-notification", "req:REQ-AUTH-03"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-04",
+      "jira_key": null,
+      "parent_local_id": "EPIC-02",
+      "summary": "Обнаружение подозрительной активности и немедленная блокировка учётной записи",
+      "description": "ЛОКАЛЬНО ЗАБЛОКИРОВАНА. REQ-AUTH-03 (§1): «При обнаружении подозрительной активности учётная запись пользователя должна быть немедленно заблокирована». Критерии «подозрительной активности» (события, пороги, окно подсчёта, признаки смены IP/устройства) не заданы (FACT-SUSPICIOUS-CRITERIA = NOT_SPECIFIED; DEF-06, Q-04); параметры блокировки (порог попыток, окно, длительность, что блокируется, порядок разблокировки) не заданы (FACT-LOCKOUT-POLICY = NOT_SPECIFIED; DEF-07, Q-05); момент срабатывания «немедленно» не определён (DEF-12, Q-09); HTTP-код и тело ответа POST /api/v1/session/login для заблокированной учётной записи не заданы (FACT-LOCK-RESPONSE = NOT_SPECIFIED; DEF-09, Q-10); журналирование блокировок отсутствует (DEF-05, RISK-AUDIT-01). Проверяемый позитивный контракт в requirements_masked.md отсутствует — задача локально заблокирована по AGENTS.md §8.1 до получения ответов на Q-04, Q-05, Q-10. Уведомление пользователя — TASK-05.",
+      "req_ids": ["REQ-AUTH-03"],
+      "risk_ids": ["RISK-SEC-01", "RISK-ARCH-01", "RISK-SEC-03", "RISK-AUDIT-01"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-AUTH-03#suspicious-activity-lockout",
+      "blocking_reason": "DEF-06, DEF-07: критерии «подозрительной активности» и параметры блокировки (порог попыток, окно подсчёта, длительность, объект блокировки, порядок разблокировки) в спецификации не заданы (FACT-SUSPICIOUS-CRITERIA = NOT_SPECIFIED, FACT-LOCKOUT-POLICY = NOT_SPECIFIED, Q-04, Q-05); проверяемый позитивный контракт в requirements_masked.md отсутствует — ни одного описанного условия с ожидаемым результатом «заблокировано» нет, позитивный приёмочный сценарий нельзя сформулировать без додумывания (AGENTS.md §8.1).",
+      "functional_ac": [
+        "Given учётная запись пользователя и событие, соответствующее критериям «подозрительной активности» (критерии и пороги не заданы — FACT-SUSPICIOUS-CRITERIA = NOT_SPECIFIED, DEF-06, Q-04); When событие зафиксировано системой; Then учётная запись блокируется; позитивный сценарий не может быть сформулирован без критериев обнаружения.",
+        "Given учётная запись пользователя заблокирована; When пользователь отправляет POST /api/v1/session/login с валидными логином и паролем; Then вход не выполняется; HTTP-код и тело ответа для заблокированной учётной записи не заданы (FACT-LOCK-RESPONSE = NOT_SPECIFIED, DEF-09, Q-10), отличие от 401 Unauthorized не определено.",
+        "Given учётная запись пользователя заблокирована; When наступает условие разблокировки (истечение срока или действие администратора); Then длительность блокировки и порядок разблокировки в спецификации не заданы (FACT-LOCKOUT-POLICY = NOT_SPECIFIED, DEF-07, Q-05)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/session/login",
+        "status_codes": [],
+        "notes": "статус не задан в спецификации (Q-10, DEF-09): FACT-LOCK-RESPONSE = NOT_SPECIFIED; параметры блокировки не заданы (FACT-LOCKOUT-POLICY = NOT_SPECIFIED, DEF-07, Q-05); критерии подозрительной активности не заданы (FACT-SUSPICIOUS-CRITERIA = NOT_SPECIFIED, DEF-06, Q-04); момент срабатывания «немедленно» не определён (DEF-12, Q-09); журналирование блокировок не определено (DEF-05, RISK-AUDIT-01)."
+      },
+      "labels": ["run:20261225T111602Z-session-management", "local:TASK-04", "spec:REQ-AUTH-03#suspicious-activity-lockout", "req:REQ-AUTH-03", "risk:RISK-SEC-01", "risk:RISK-ARCH-01", "risk:RISK-SEC-03", "risk:RISK-AUDIT-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-05",
+      "jira_key": null,
+      "parent_local_id": "EPIC-02",
+      "summary": "Уведомление пользователя о блокировке учётной записи",
+      "description": "ЛОКАЛЬНО ЗАБЛОКИРОВАНА. REQ-AUTH-03 (§1): «а пользователю отправлено соответствующее уведомление». Канал (email/SMS/внутрипортальное), шаблон, содержание и срок отправки уведомления не заданы (FACT-NOTIFICATION-CHANNEL = NOT_SPECIFIED; DEF-08, Q-06); не определено, что именно считается «соответствующим уведомлением» и допустимо ли включать данные учётной записи или клинический контекст (DEF-08, RISK-PRIV-01). Критерии «подозрительной активности», при которых отправляется уведомление, не заданы (FACT-SUSPICIOUS-CRITERIA = NOT_SPECIFIED; DEF-06, Q-04). Проверяемый позитивный контракт в requirements_masked.md отсутствует — «соответствующее уведомление» не имеет наблюдаемого контракта, задача локально заблокирована по AGENTS.md §8.1 до получения ответа на Q-06. Блокировка учётной записи — TASK-04.",
+      "req_ids": ["REQ-AUTH-03"],
+      "risk_ids": ["RISK-PRIV-01", "RISK-ARCH-01"],
+      "priority": "Medium",
+      "estimate_days": 1,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-AUTH-03#lockout-notification",
+      "blocking_reason": "DEF-06: критерии «подозрительной активности», при которых учётная запись блокируется и пользователю отправляется уведомление, не заданы (FACT-SUSPICIOUS-CRITERIA = NOT_SPECIFIED, Q-04); канал, содержание и срок отправки уведомления не заданы (FACT-NOTIFICATION-CHANNEL = NOT_SPECIFIED, DEF-08, Q-06); проверяемый позитивный контракт в requirements_masked.md отсутствует — «соответствующее уведомление» не имеет наблюдаемого контракта, позитивный приёмочный сценарий нельзя сформулировать без додумывания (AGENTS.md §8.1).",
+      "functional_ac": [
+        "Given учётная запись пользователя заблокирована (критерии блокировки не заданы — FACT-SUSPICIOUS-CRITERIA = NOT_SPECIFIED, Q-04); When блокировка выполнена; Then пользователю отправлено «соответствующее уведомление»; канал (email/SMS/внутрипортальное), шаблон и срок отправки в спецификации не заданы (FACT-NOTIFICATION-CHANNEL = NOT_SPECIFIED, DEF-08, Q-06) — наблюдаемый позитивный сценарий не формулируется.",
+        "Given уведомление о блокировке подготовлено; When формируется его содержание; Then состав данных и допустимость включения данных учётной записи или клинического контекста в спецификации не определены (DEF-08, RISK-PRIV-01, Q-06).",
+        "Given уведомление о блокировке должно быть отправлено; When уведомление не доставлено; Then поведение системы и повторная отправка в спецификации не определены (FACT-NOTIFICATION-CHANNEL = NOT_SPECIFIED, Q-06)."
+      ],
+      "technical_ac": {
+        "dto": "Канал, содержание и срок отправки уведомления в спецификации не заданы (FACT-NOTIFICATION-CHANNEL = NOT_SPECIFIED, DEF-08, Q-06).",
+        "status_codes": [],
+        "notes": "эндпоинт и канал уведомления в спецификации не описаны; статус не задан в спецификации (Q-06); ограничения содержания уведомления (запрет PHI/избыточных персональных данных) в спецификации не заданы (RISK-PRIV-01)."
+      },
+      "labels": ["run:20261225T111602Z-session-management", "local:TASK-05", "spec:REQ-AUTH-03#lockout-notification", "req:REQ-AUTH-03", "risk:RISK-PRIV-01", "risk:RISK-ARCH-01"]
+    },
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-03",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Перенаправление пользователя портала после успешной авторизации",
+      "description": "Эпик объединяет задачи по REQ-AUTH-04: после успешной авторизации пользователь перенаправляется на подходящую страницу портала в зависимости от его контекста. Спецификация не определяет понятие «контекст пользователя» и матрицу «контекст → страница портала» (FACT-REDIRECT-CONTEXT-MAP = NOT_SPECIFIED, DEF-10, Q-07), механизм и HTTP-код перенаправления, а также целевые URL/маршруты портала (FACT-REDIRECT-MECHANISM = NOT_SPECIFIED, DEF-11, Q-12); противоречие с контрактом REQ-AUTH-01 «200 OK с JWT» не разрешено (DEF-13); ограничение перечня целей (allowlist) не задано (RISK-SEC-02, Q-16). Обе задачи эпика (TASK-06, TASK-07) локально заблокированы по AGENTS.md §8.1: проверяемый позитивный контракт в requirements_masked.md отсутствует.",
+      "req_ids": ["REQ-AUTH-04"],
+      "risk_ids": ["RISK-ABAC-01", "RISK-SEC-02", "RISK-TRANSPORT-01"],
+      "priority": "High",
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "EPIC#post-login-redirect",
+      "blocking_reason": null,
+      "labels": ["run:20261225T111602Z-session-management", "local:EPIC-03", "spec:EPIC#post-login-redirect", "req:REQ-AUTH-04"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-06",
+      "jira_key": null,
+      "parent_local_id": "EPIC-03",
+      "summary": "Определение контекста пользователя и выбор страницы портала (матрица «контекст → страница»)",
+      "description": "ЛОКАЛЬНО ЗАБЛОКИРОВАНА. REQ-AUTH-04 (§1): «После успешной авторизации пользователь перенаправляется на подходящую страницу портала в зависимости от его контекста». Понятие «контекст пользователя» (роль, подразделение, клиника, scopes) и матрица «контекст → страница портала» не определены (FACT-REDIRECT-CONTEXT-MAP = NOT_SPECIFIED; DEF-10, Q-07); перечень ролей и scopes пользователя (SMART on FHIR) не задан (RISK-ABAC-01, Q-07). Проверяемый позитивный контракт в requirements_masked.md отсутствует — ни одного значения контекста с соответствующей страницей в спецификации нет, задача локально заблокирована по AGENTS.md §8.1 до получения ответа на Q-07. Механизм перенаправления — TASK-07.",
+      "req_ids": ["REQ-AUTH-04"],
+      "risk_ids": ["RISK-ABAC-01", "RISK-TRANSPORT-01"],
+      "priority": "High",
+      "estimate_days": 1,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-AUTH-04#context-page-matrix",
+      "blocking_reason": "DEF-10: понятие «контекст пользователя» (роль, подразделение, клиника, scopes) и матрица «контекст → страница портала» в спецификации не определены (FACT-REDIRECT-CONTEXT-MAP = NOT_SPECIFIED, Q-07); проверяемый позитивный контракт в requirements_masked.md отсутствует — ни одного значения контекста с соответствующей страницей не описано, позитивный приёмочный сценарий нельзя сформулировать без додумывания (AGENTS.md §8.1).",
+      "functional_ac": [
+        "Given пользователь успешно авторизован; When система определяет контекст пользователя; Then выбирается «подходящая страница портала»; определение контекста и матрица «контекст → страница» в спецификации не заданы (FACT-REDIRECT-CONTEXT-MAP = NOT_SPECIFIED, DEF-10, Q-07) — позитивный сценарий не формулируется.",
+        "Given пользователи с различными контекстами (перечень контекстов не задан — Q-07); When каждый из них успешно авторизован; Then целевые страницы портала не определены; правило выбора страницы в спецификации отсутствует (DEF-10).",
+        "Given контекст пользователя не соответствует ни одной странице портала; When выполняется выбор целевой страницы; Then поведение системы (страница по умолчанию или отказ) в спецификации не определено (DEF-10, Q-07)."
+      ],
+      "technical_ac": {
+        "dto": "Определение «контекст пользователя» и перечень его значений в спецификации не заданы (FACT-REDIRECT-CONTEXT-MAP = NOT_SPECIFIED, DEF-10, Q-07); роли и scopes (SMART on FHIR) не определены (RISK-ABAC-01).",
+        "status_codes": [],
+        "notes": "статус не задан в спецификации (Q-07); эндпоинт выбора страницы портала в спецификации не описан; целевые маршруты/URL портала не заданы (FACT-REDIRECT-MECHANISM = NOT_SPECIFIED, DEF-11, Q-12)."
+      },
+      "labels": ["run:20261225T111602Z-session-management", "local:TASK-06", "spec:REQ-AUTH-04#context-page-matrix", "req:REQ-AUTH-04", "risk:RISK-ABAC-01", "risk:RISK-TRANSPORT-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-07",
+      "jira_key": null,
+      "parent_local_id": "EPIC-03",
+      "summary": "Механизм перенаправления после успешной авторизации и ограничение целевых URL",
+      "description": "ЛОКАЛЬНО ЗАБЛОКИРОВАНА. REQ-AUTH-04 (§1): «После успешной авторизации пользователь перенаправляется на подходящую страницу портала в зависимости от его контекста». Механизм перенаправления (HTTP 3xx с заголовком Location от API, поле с URL в ответе 200 OK или клиентский роутинг портала) и перечень целевых URL/маршрутов портала не заданы (FACT-REDIRECT-MECHANISM = NOT_SPECIFIED; DEF-11, Q-12); не разрешено противоречие с контрактом REQ-AUTH-01 «200 OK с JWT» (DEF-13); матрица «контекст → страница», определяющая цель, отсутствует (FACT-REDIRECT-CONTEXT-MAP = NOT_SPECIFIED; DEF-10, Q-07); allowlist целевых URL и запрет внешних редиректов не заданы (RISK-SEC-02, Q-16). Проверяемый позитивный контракт в requirements_masked.md отсутствует — задача локально заблокирована по AGENTS.md §8.1 до получения ответов на Q-07, Q-12. Определение контекста — TASK-06.",
+      "req_ids": ["REQ-AUTH-04"],
+      "risk_ids": ["RISK-SEC-02", "RISK-ABAC-01"],
+      "priority": "High",
+      "estimate_days": 1,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-AUTH-04#redirect-mechanism",
+      "blocking_reason": "DEF-10: матрица «контекст пользователя → страница портала», определяющая цель перенаправления, в спецификации отсутствует (FACT-REDIRECT-CONTEXT-MAP = NOT_SPECIFIED, Q-07); механизм и HTTP-код перенаправления (3xx с Location или иной) не заданы (FACT-REDIRECT-MECHANISM = NOT_SPECIFIED, DEF-11, Q-12); проверяемый позитивный контракт в requirements_masked.md отсутствует — позитивный приёмочный сценарий нельзя сформулировать без додумывания (AGENTS.md §8.1).",
+      "functional_ac": [
+        "Given пользователь успешно авторизован через POST /api/v1/session/login (ответ 200 OK с JWT — FACT-LOGIN-STATUS); When система перенаправляет пользователя на страницу портала; Then механизм перенаправления не определён: API-редирект 3xx с Location противоречил бы контракту 200 OK с JWT (DEF-13), клиентский роутинг в спецификации не описан (FACT-REDIRECT-MECHANISM = NOT_SPECIFIED, DEF-11, Q-12).",
+        "Given целевая страница портала определена для контекста пользователя (матрица «контекст → страница» не задана — Q-07); When выполняется перенаправление; Then перечень целевых URL/маршрутов портала и allowlist в спецификации не заданы (DEF-11, RISK-SEC-02, Q-16).",
+        "Given цель перенаправления получена из недоверенного источника или указывает на внешний ресурс; When система обрабатывает перенаправление; Then поведение при недопустимой цели (запрет внешнего редиректа) в спецификации не определено (RISK-SEC-02, Q-16)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/session/login",
+        "dto": "Поле с URL перенаправления в ответе, заголовок Location или клиентский роутинг в спецификации не определены (FACT-REDIRECT-MECHANISM = NOT_SPECIFIED, DEF-11, Q-12).",
+        "status_codes": [],
+        "notes": "статус перенаправления не задан в спецификации (Q-12): FACT-REDIRECT-MECHANISM = NOT_SPECIFIED; FACT-LOGIN-STATUS фиксирует для успешного входа 200 OK с JWT — противоречие с редиректом не разрешено (DEF-13); целевые URL портала не заданы, allowlist и запрет внешних редиректов не определены (RISK-SEC-02, Q-16)."
+      },
+      "labels": ["run:20261225T111602Z-session-management", "local:TASK-07", "spec:REQ-AUTH-04#redirect-mechanism", "req:REQ-AUTH-04", "risk:RISK-SEC-02", "risk:RISK-ABAC-01"]
+    }
+  ],
+  "coverage": {
+    "requirements_total": 4,
+    "covered": 4,
+    "excluded": []
+  }
+}

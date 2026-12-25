@@ -1,0 +1,236 @@
+{
+  "run_id": "20261225T125713Z-wearable-telemetry",
+  "artifact": "ART-JIRA",
+  "version": 1,
+  "generated_at": "2026-12-25T13:12:00Z",
+  "project_key": "KAN",
+  "epic_link_field": null,
+  "totals": {
+    "epics": 2,
+    "tasks": 6,
+    "subtasks": 0,
+    "blocked": 2,
+    "estimate_days": 8
+  },
+  "issues": [
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-01",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Регистрация носимых устройств пациентом (POST /api/v1/devices)",
+      "description": "Эпик объединяет задачи по регистрации носимого устройства пациентом с ролью PATIENT (REQ-DEV-01, § 1; § 2.1): приём POST /api/v1/devices с телом {\"serialNumber\": \"SN-123456\"}, валидация формата серийного номера ^SN-[0-9]{6}$ (FACT-DEV-SERIAL-FORMAT), присвоение устройству статуса ACTIVE (FACT-DEV-INITIAL-STATUS), авторизация Bearer JWT с ролью PATIENT (FACT-DEV-AUTH-ROLE), ответы 201 Created, 400 Bad Request, 401 Unauthorized, 409 Conflict (FACT-DEV-CREATE-STATUS). Спецификацией не определены: условия 400 Bad Request и условие 409 Conflict с областью уникальности serialNumber (DEF-03, Q-05, Q-06), код ответа для аутентифицированного субъекта без роли PATIENT — 403 в перечне ответов § 2.1 отсутствует (DEF-04, Q-07), формат тела ответа 201 Created и тела ошибок (DEF-05, Q-08), фиксация владельца устройства (субъекта JWT) при регистрации (DEF-02, Q-17, RISK-OWNER-01).",
+      "req_ids": ["REQ-DEV-01"],
+      "risk_ids": ["RISK-OWNER-01"],
+      "priority": "High",
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "EPIC#device-registration",
+      "blocking_reason": null,
+      "labels": ["run:20261225T125713Z-wearable-telemetry", "local:EPIC-01", "spec:EPIC#device-registration", "req:REQ-DEV-01", "risk:RISK-OWNER-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-01",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Регистрация устройства: валидация serialNumber и создание устройства в статусе ACTIVE (POST /api/v1/devices)",
+      "description": "Реализовать POST /api/v1/devices (REQ-DEV-01, § 2.1): приём тела {\"serialNumber\": \"SN-123456\"}, проверка формата ^SN-[0-9]{6}$ (FACT-DEV-SERIAL-FORMAT), создание устройства со статусом ACTIVE (FACT-DEV-INITIAL-STATUS), ответ 201 Created. Перечень ответов § 2.1: 201 Created, 400 Bad Request, 401 Unauthorized, 409 Conflict (FACT-DEV-CREATE-STATUS). Спецификацией не определены: условия 400 Bad Request (DEF-03, Q-06); условие 409 Conflict и область уникальности serialNumber — глобально или в рамках пациента (DEF-03, Q-05); формат тела ответа 201 Created и тела ошибок (DEF-05, Q-08, FACT-DEV-RESPONSE-BODY = NOT_SPECIFIED); фиксация владельца устройства по субъекту JWT (DEF-02, Q-17, RISK-OWNER-01). Авторизация (Bearer JWT, роль PATIENT, 401 Unauthorized) — TASK-02.",
+      "req_ids": ["REQ-DEV-01"],
+      "risk_ids": ["RISK-OWNER-01"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-DEV-01#device-registration-endpoint",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given пациент с ролью PATIENT и валидным Bearer JWT, серийный номер SN-123456 соответствует ^SN-[0-9]{6}$; When пациент отправляет POST /api/v1/devices с телом {\"serialNumber\": \"SN-123456\"}; Then сервис возвращает 201 Created и устройство получает статус ACTIVE.",
+        "Given пациент с ролью PATIENT и валидным Bearer JWT, серийный номер SN-12345 (5 цифр) не соответствует ^SN-[0-9]{6}$; When пациент отправляет POST /api/v1/devices с этим serialNumber; Then сервис возвращает 400 Bad Request и устройство не создаётся (перечень условий 400 в § 2.1 не описан — DEF-03, Q-06).",
+        "Given пациент с ролью PATIENT и валидным Bearer JWT, серийный номер SN-1234567 (7 цифр) не соответствует ^SN-[0-9]{6}$; When пациент отправляет POST /api/v1/devices с этим serialNumber; Then сервис возвращает 400 Bad Request и устройство не создаётся.",
+        "Given устройство с серийным номером SN-123456 уже зарегистрировано; When пациент с ролью PATIENT отправляет POST /api/v1/devices с тем же serialNumber; Then сервис возвращает 409 Conflict (условие возникновения 409 и область уникальности serialNumber в спецификации не описаны — DEF-03, Q-05)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/devices",
+        "dto": "{ \"serialNumber\": \"SN-123456\" } — обязательное поле serialNumber, формат ^SN-[0-9]{6}$ (FACT-DEV-SERIAL-FORMAT); после успешной регистрации устройство получает статус ACTIVE (FACT-DEV-INITIAL-STATUS)",
+        "headers": { "Content-Type": "application/json", "Authorization": "Bearer ***" },
+        "status_codes": ["201 Created", "400 Bad Request", "409 Conflict"],
+        "notes": "Коды из FACT-DEV-CREATE-STATUS (§ 2.1). Условия ответа 400 Bad Request не описаны (DEF-03, Q-06); условие 409 Conflict и область уникальности serialNumber не описаны (DEF-03, Q-05); формат тела ответа 201 Created и тела ошибок не описан (DEF-05, Q-08, FACT-DEV-RESPONSE-BODY = NOT_SPECIFIED); фиксация владельца устройства (субъект JWT) не описана (DEF-02, Q-17, RISK-OWNER-01). Авторизация (Bearer JWT, роль PATIENT, 401 Unauthorized) — TASK-02."
+      },
+      "labels": ["run:20261225T125713Z-wearable-telemetry", "local:TASK-01", "spec:REQ-DEV-01#device-registration-endpoint", "req:REQ-DEV-01", "risk:RISK-OWNER-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-02",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Авторизация POST /api/v1/devices: Bearer JWT и роль PATIENT",
+      "description": "Реализовать проверку авторизации на POST /api/v1/devices (REQ-DEV-01, § 2.1): Bearer JWT, роль PATIENT (FACT-DEV-AUTH-ROLE); запрос без валидного токена → 401 Unauthorized (FACT-DEV-AUTH-ROLE, FACT-DEV-CREATE-STATUS). Не определено спецификацией: код ответа для аутентифицированного субъекта без роли PATIENT — 403 Forbidden в перечне ответов § 2.1 отсутствует (DEF-04, Q-07); требования валидации JWT (iss, aud, exp, алгоритмы подписи, обязательные claims) не заданы; формат тела ошибки не описан (DEF-05, Q-08).",
+      "req_ids": ["REQ-DEV-01"],
+      "risk_ids": [],
+      "priority": "High",
+      "estimate_days": 1,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-DEV-01#device-registration-auth",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given пациент с ролью PATIENT и валидным Bearer JWT; When пациент отправляет POST /api/v1/devices с валидным serialNumber; Then запрос авторизован и сервис возвращает 201 Created.",
+        "Given запрос POST /api/v1/devices без заголовка Authorization; When запрос отправлен с телом {\"serialNumber\": \"SN-123456\"}; Then сервис возвращает 401 Unauthorized и устройство не создаётся.",
+        "Given запрос POST /api/v1/devices с невалидным Bearer JWT (значение токена заменено на ***); When запрос отправлен с валидным телом; Then сервис возвращает 401 Unauthorized и устройство не создаётся.",
+        "Given аутентифицированный субъект с валидным Bearer JWT, не имеющий роли PATIENT; When субъект отправляет POST /api/v1/devices с валидным serialNumber; Then устройство не создаётся; ожидаемый HTTP-статус в спецификации не определён — 403 Forbidden в перечне ответов § 2.1 отсутствует (DEF-04, Q-07)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/devices",
+        "dto": "Требуемая роль субъекта — PATIENT (FACT-DEV-AUTH-ROLE); роль проверяется по claims Bearer JWT, схема claims в спецификации не задана",
+        "headers": { "Content-Type": "application/json", "Authorization": "Bearer ***" },
+        "status_codes": ["401 Unauthorized", "201 Created"],
+        "notes": "Авторизация: Bearer JWT, роль PATIENT (FACT-DEV-AUTH-ROLE). Код ответа для аутентифицированного субъекта без роли PATIENT не задан: 403 отсутствует в перечне FACT-DEV-CREATE-STATUS (DEF-04, Q-07). OAuth scope в спецификации не задан. Формат тела ошибки не описан (DEF-05, Q-08)."
+      },
+      "labels": ["run:20261225T125713Z-wearable-telemetry", "local:TASK-02", "spec:REQ-DEV-01#device-registration-auth", "req:REQ-DEV-01"]
+    },
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-02",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Приём измерений телеметрии (пульс, сатурация) и ограничения приёма",
+      "description": "Эпик объединяет задачи по приёму измерений на POST /api/v1/measurements (REQ-MEAS-01, REQ-MEAS-02, REQ-MEAS-03; § 1; § 2.2): валидация heartRate (целое 30–220, FACT-MEAS-HEARTRATE-RANGE) и spo2 (целое 70–100, FACT-MEAS-SPO2-RANGE), поля deviceId (<uuid>), heartRate, spo2, measuredAt (<ISO-8601>, FACT-MEAS-MEASUREDAT-FORMAT), авторизация Bearer JWT, ответы 201 Created, 400 Bad Request, 401 Unauthorized (FACT-MEAS-CREATE-STATUS). Ограничения приёма: отклонение измерений старше допустимого временного окна (REQ-MEAS-02, окно TBD — DEF-09, Q-01) и rate limiting запросов от устройства (REQ-MEAS-03, лимит и окно TBD — DEF-11, Q-02) — оба требования локально заблокированы по AGENTS.md §8.1: проверяемый позитивный контракт в requirements_masked.md отсутствует. Не определены также: роль/scope и принадлежность deviceId субъекту JWT (DEF-01 High, DEF-06, Q-04, Q-16, RISK-IDOR-01, RISK-AUTHZ-01), поведение для неизвестного или не-ACTIVE deviceId (DEF-08, Q-14), условия 400 Bad Request и формат тел ответов (DEF-05, DEF-07, Q-08, Q-09), включительность границ диапазонов (DEF-13, Q-10), точка отсчёта времени измерения (DEF-14, Q-03, RISK-TIME-01), ключ учёта rate limiting (DEF-15, Q-15, RISK-FLOOD-01).",
+      "req_ids": ["REQ-MEAS-01", "REQ-MEAS-02", "REQ-MEAS-03"],
+      "risk_ids": ["RISK-IDOR-01", "RISK-AUTHZ-01", "RISK-TIME-01", "RISK-FLOOD-01"],
+      "priority": "High",
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "EPIC#measurements",
+      "blocking_reason": null,
+      "labels": ["run:20261225T125713Z-wearable-telemetry", "local:EPIC-02", "spec:EPIC#measurements", "req:REQ-MEAS-01", "req:REQ-MEAS-02", "req:REQ-MEAS-03", "risk:RISK-IDOR-01", "risk:RISK-AUTHZ-01", "risk:RISK-TIME-01", "risk:RISK-FLOOD-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-03",
+      "jira_key": null,
+      "parent_local_id": "EPIC-02",
+      "summary": "Приём измерения: валидация heartRate 30–220, spo2 70–100 и сохранение (POST /api/v1/measurements)",
+      "description": "Реализовать приём измерения на POST /api/v1/measurements (REQ-MEAS-01, § 2.2): поля deviceId (<uuid>), heartRate, spo2, measuredAt (<ISO-8601>, FACT-MEAS-MEASUREDAT-FORMAT); heartRate — целое 30–220 (FACT-MEAS-HEARTRATE-RANGE); spo2 — целое 70–100 (FACT-MEAS-SPO2-RANGE); валидное измерение сохраняется, ответ 201 Created; перечень ответов § 2.2: 201 Created, 400 Bad Request, 401 Unauthorized (FACT-MEAS-CREATE-STATUS). Не определены спецификацией: условия 400 Bad Request (DEF-07, Q-09), формат тела ответа 201 Created и тела ошибок (DEF-05, Q-08), включительность границ диапазонов heartRate 30–220 и spo2 70–100 (DEF-13, Q-10), поведение для несуществующего deviceId или устройства не в статусе ACTIVE — 404/409 в перечне ответов § 2.2 отсутствуют (DEF-08, Q-14). Авторизация и контроль доступа — TASK-04; окно давности — TASK-05; rate limiting — TASK-06.",
+      "req_ids": ["REQ-MEAS-01"],
+      "risk_ids": [],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-MEAS-01#measurement-ingest-endpoint",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given валидный Bearer JWT и тело {\"deviceId\": \"<uuid>\", \"heartRate\": 72, \"spo2\": 98, \"measuredAt\": \"<ISO-8601>\"} с heartRate в диапазоне 30–220 и spo2 в диапазоне 70–100; When отправлен POST /api/v1/measurements; Then сервис принимает измерение и возвращает 201 Created.",
+        "Given валидный Bearer JWT и значения на нижних границах диапазонов heartRate = 30, spo2 = 70; When отправлен POST /api/v1/measurements с полями deviceId и measuredAt (<ISO-8601>); Then сервис принимает измерение и возвращает 201 Created (включительность границ в спецификации не оговорена — DEF-13, Q-10).",
+        "Given валидный Bearer JWT и значения на верхних границах диапазонов heartRate = 220, spo2 = 100; When отправлен POST /api/v1/measurements с полями deviceId и measuredAt (<ISO-8601>); Then сервис принимает измерение и возвращает 201 Created (включительность границ в спецификации не оговорена — DEF-13, Q-10).",
+        "Given валидный Bearer JWT, heartRate = 29 (вне диапазона 30–220) и spo2 = 98; When отправлен POST /api/v1/measurements с остальными полями валидными; Then сервис возвращает 400 Bad Request и измерение не сохраняется (условия 400 в § 2.2 явно не перечислены — DEF-07, Q-09).",
+        "Given валидный Bearer JWT, heartRate = 221 (вне диапазона 30–220) и spo2 = 98; When отправлен POST /api/v1/measurements с остальными полями валидными; Then сервис возвращает 400 Bad Request и измерение не сохраняется.",
+        "Given валидный Bearer JWT, spo2 = 69 (вне диапазона 70–100) и heartRate = 72; When отправлен POST /api/v1/measurements с остальными полями валидными; Then сервис возвращает 400 Bad Request и измерение не сохраняется.",
+        "Given валидный Bearer JWT, spo2 = 101 (вне диапазона 70–100) и heartRate = 72; When отправлен POST /api/v1/measurements с остальными полями валидными; Then сервис возвращает 400 Bad Request и измерение не сохраняется.",
+        "Given валидный Bearer JWT и тело без поля deviceId (поля тела по § 2.2: deviceId, heartRate, spo2, measuredAt); When отправлен POST /api/v1/measurements; Then сервис возвращает 400 Bad Request и измерение не сохраняется."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/measurements",
+        "dto": "{ \"deviceId\": \"<uuid>\", \"heartRate\": 72, \"spo2\": 98, \"measuredAt\": \"<ISO-8601>\" } — поля deviceId (uuid), heartRate (целое 30–220, FACT-MEAS-HEARTRATE-RANGE), spo2 (целое 70–100, FACT-MEAS-SPO2-RANGE), measuredAt (ISO-8601, FACT-MEAS-MEASUREDAT-FORMAT)",
+        "headers": { "Content-Type": "application/json", "Authorization": "Bearer ***" },
+        "status_codes": ["201 Created", "400 Bad Request"],
+        "notes": "Коды из FACT-MEAS-CREATE-STATUS (§ 2.2). Условия ответа 400 Bad Request не описаны (DEF-07, Q-09); формат тела ответа 201 Created и тела ошибок не описан (DEF-05, Q-08); включительность границ heartRate 30–220 и spo2 70–100 не оговорена (DEF-13, Q-10); поведение для несуществующего deviceId или устройства не в статусе ACTIVE не описано, 404/409 в перечне ответов § 2.2 отсутствуют (DEF-08, Q-14). Авторизация (401 Unauthorized) — TASK-04."
+      },
+      "labels": ["run:20261225T125713Z-wearable-telemetry", "local:TASK-03", "spec:REQ-MEAS-01#measurement-ingest-endpoint", "req:REQ-MEAS-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-04",
+      "jira_key": null,
+      "parent_local_id": "EPIC-02",
+      "summary": "Авторизация POST /api/v1/measurements: Bearer JWT, отказ 401 и политика доступа к deviceId",
+      "description": "Реализовать проверку авторизации на POST /api/v1/measurements (REQ-MEAS-01, § 2.2): запрос без валидного Bearer JWT → 401 Unauthorized (FACT-MEAS-CREATE-STATUS). Спецификация задаёт для § 2.2 только «Авторизация: Bearer JWT»: требуемая роль/scope не определена (FACT-MEAS-AUTH-ROLE = NOT_SPECIFIED; DEF-06, Q-04, RISK-AUTHZ-01), привязка deviceId к субъекту JWT и проверка принадлежности устройства не описаны (FACT-MEAS-DEVICE-OWNERSHIP = NOT_SPECIFIED; DEF-01 High, Q-16, RISK-IDOR-01). Задача реализует аутентификацию по предъявленному Bearer JWT (401 Unauthorized при отсутствии или невалидности токена); контроль доступа к конкретному deviceId (проверка владельца, отказ для чужого или несуществующего устройства) не реализуется до ответов на Q-04 и Q-16 — коды 403/404 в перечне ответов § 2.2 отсутствуют.",
+      "req_ids": ["REQ-MEAS-01"],
+      "risk_ids": ["RISK-IDOR-01", "RISK-AUTHZ-01"],
+      "priority": "High",
+      "estimate_days": 1,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-MEAS-01#measurement-auth",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given запрос POST /api/v1/measurements с валидным Bearer JWT и валидным телом измерения (deviceId <uuid>, heartRate 72, spo2 98, measuredAt <ISO-8601>); When запрос отправлен; Then запрос авторизован и сервис возвращает 201 Created.",
+        "Given запрос POST /api/v1/measurements без заголовка Authorization; When запрос отправлен с валидным телом измерения; Then сервис возвращает 401 Unauthorized и измерение не сохраняется.",
+        "Given запрос POST /api/v1/measurements с невалидным Bearer JWT (значение токена заменено на ***); When запрос отправлен с валидным телом измерения; Then сервис возвращает 401 Unauthorized и измерение не сохраняется.",
+        "Given валидный Bearer JWT субъекта A и deviceId, не принадлежащий субъекту A; When субъект A отправляет POST /api/v1/measurements с этим deviceId; Then ожидаемое поведение отказа в спецификации не определено: проверка принадлежности deviceId субъекту JWT не описана, коды 403/404 в перечне ответов § 2.2 отсутствуют (DEF-01 High, Q-16, RISK-IDOR-01)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/measurements",
+        "dto": "Авторизация по заголовку Authorization: Bearer <JWT> (§ 2.2); требуемая роль/scope и привязка deviceId к субъекту JWT в спецификации не заданы (FACT-MEAS-AUTH-ROLE, FACT-MEAS-DEVICE-OWNERSHIP = NOT_SPECIFIED)",
+        "headers": { "Content-Type": "application/json", "Authorization": "Bearer ***" },
+        "status_codes": ["401 Unauthorized", "201 Created"],
+        "notes": "§ 2.2 задаёт только «Авторизация: Bearer JWT»; роль/scope не определены (DEF-06, Q-04, FACT-MEAS-AUTH-ROLE = NOT_SPECIFIED); проверка принадлежности deviceId субъекту JWT не описана (DEF-01 High, Q-16, FACT-MEAS-DEVICE-OWNERSHIP = NOT_SPECIFIED); 403/404 в перечне ответов § 2.2 отсутствуют (FACT-MEAS-CREATE-STATUS)."
+      },
+      "labels": ["run:20261225T125713Z-wearable-telemetry", "local:TASK-04", "spec:REQ-MEAS-01#measurement-auth", "req:REQ-MEAS-01", "risk:RISK-IDOR-01", "risk:RISK-AUTHZ-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-05",
+      "jira_key": null,
+      "parent_local_id": "EPIC-02",
+      "summary": "Отклонение измерений старше допустимого временного окна (POST /api/v1/measurements)",
+      "description": "ЛОКАЛЬНО ЗАБЛОКИРОВАНА. REQ-MEAS-02 (§ 1): «Сервис отклоняет измерения старше допустимого временного окна. Размер окна (в минутах) — TBD, не определено.» Размер окна не задан (DEF-09 High; FACT-MEAS-AGE-WINDOW = NOT_SPECIFIED; Q-01); точка отсчёта и шкала времени измерения не определены (DEF-14; Q-03; RISK-TIME-01); HTTP-статус и тело отказа не заданы (DEF-10; FACT-MEAS-REJECT-STATUS = NOT_SPECIFIED; Q-11). Проверяемый позитивный контракт в requirements_masked.md отсутствует — задача локально заблокирована по AGENTS.md §8.1 до получения ответов на Q-01, Q-03, Q-11. Реализация не начинается.",
+      "req_ids": ["REQ-MEAS-02"],
+      "risk_ids": ["RISK-TIME-01"],
+      "priority": "High",
+      "estimate_days": 1,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-MEAS-02#age-window-rejection",
+      "blocking_reason": "DEF-09: размер допустимого временного окна (в минутах) не определён в спецификации — «Размер окна (в минутах) — TBD, не определено» (FACT-MEAS-AGE-WINDOW = NOT_SPECIFIED, Q-01); также не заданы точка отсчёта времени измерения (DEF-14, Q-03) и HTTP-статус/тело отклонения (DEF-10, FACT-MEAS-REJECT-STATUS = NOT_SPECIFIED, Q-11); проверяемый позитивный контракт в requirements_masked.md отсутствует.",
+      "functional_ac": [
+        "Given измерение с measuredAt внутри допустимого временного окна (размер окна в минутах не определён — TBD, DEF-09, Q-01); When отправлен POST /api/v1/measurements с валидным Bearer JWT и валидными heartRate/spo2; Then измерение принимается; позитивный сценарий не может быть сформулирован без значения окна (DEF-09).",
+        "Given измерение с measuredAt старше допустимого временного окна (значение окна не определено — TBD, DEF-09, Q-01); When отправлен POST /api/v1/measurements с валидным Bearer JWT и валидными heartRate/spo2; Then сервис отклоняет измерение; HTTP-статус и тело отказа в спецификации не заданы (DEF-10, Q-11).",
+        "Given измерение с measuredAt ровно на границе допустимого окна; When отправлен POST /api/v1/measurements; Then поведение на границе и точка отсчёта (серверное время приёма или measuredAt) в спецификации не определены (DEF-14, Q-03)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/measurements",
+        "dto": "Поле measuredAt (<ISO-8601>, FACT-MEAS-MEASUREDAT-FORMAT); правило сравнения с временным окном в спецификации не определено",
+        "headers": { "Content-Type": "application/json", "Authorization": "Bearer ***" },
+        "status_codes": [],
+        "notes": "статус не задан в спецификации (Q-11, DEF-10): FACT-MEAS-REJECT-STATUS = NOT_SPECIFIED; размер временного окна не задан (Q-01, DEF-09): FACT-MEAS-AGE-WINDOW = NOT_SPECIFIED; точка отсчёта времени не определена (DEF-14, Q-03). Коды 201 Created / 400 Bad Request / 401 Unauthorized из § 2.2 к сценарию отклонения по окну спецификацией не привязаны."
+      },
+      "labels": ["run:20261225T125713Z-wearable-telemetry", "local:TASK-05", "spec:REQ-MEAS-02#age-window-rejection", "req:REQ-MEAS-02", "risk:RISK-TIME-01"]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-06",
+      "jira_key": null,
+      "parent_local_id": "EPIC-02",
+      "summary": "Rate limiting запросов от устройства на POST /api/v1/measurements",
+      "description": "ЛОКАЛЬНО ЗАБЛОКИРОВАНА. REQ-MEAS-03 (§ 1): «Сервис ограничивает частоту запросов от устройства (rate limiting). Лимит запросов и окно — TBD, не определены.» Лимит запросов и окно не заданы (DEF-11 High; FACT-MEAS-RATE-LIMIT = NOT_SPECIFIED; Q-02); ключ и область учёта лимита не определены (DEF-15; Q-15); ответ при превышении (HTTP-статус, заголовки, тело ошибки) не задан — 429 Too Many Requests в перечне ответов § 2.2 отсутствует (DEF-12; FACT-MEAS-RATE-LIMIT-STATUS = NOT_SPECIFIED; Q-12). Проверяемый позитивный контракт в requirements_masked.md отсутствует — задача локально заблокирована по AGENTS.md §8.1 до получения ответов на Q-02, Q-12, Q-15. Реализация не начинается.",
+      "req_ids": ["REQ-MEAS-03"],
+      "risk_ids": ["RISK-FLOOD-01"],
+      "priority": "High",
+      "estimate_days": 1,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-MEAS-03#rate-limiting",
+      "blocking_reason": "DEF-11: лимит запросов и временное окно rate limiting не определены в спецификации — «Лимит запросов и окно — TBD, не определены» (FACT-MEAS-RATE-LIMIT = NOT_SPECIFIED, Q-02); также не заданы ключ учёта лимита (DEF-15, Q-15) и ответ при превышении (DEF-12, FACT-MEAS-RATE-LIMIT-STATUS = NOT_SPECIFIED, Q-12, 429 отсутствует в перечне ответов § 2.2); проверяемый позитивный контракт в requirements_masked.md отсутствует.",
+      "functional_ac": [
+        "Given запросы от устройства в пределах допустимого лимита (число запросов и окно не определены — TBD, DEF-11, Q-02); When отправлен POST /api/v1/measurements; Then запрос обрабатывается; позитивный порог не может быть сформулирован без значений лимита и окна (DEF-11).",
+        "Given количество запросов от устройства превышает допустимый лимит (значения лимита и окна не определены — TBD, DEF-11, Q-02); When отправлен POST /api/v1/measurements; Then сервис ограничивает частоту запросов; HTTP-статус и заголовки ответа в спецификации не заданы (DEF-12, Q-12).",
+        "Given запросы к POST /api/v1/measurements поступают от двух разных устройств/субъектов; When один из них достигает лимита; Then ключ учёта лимита (deviceId из тела / субъект JWT / IP) в спецификации не определён (DEF-15, Q-15)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/measurements",
+        "dto": "Ключ учёта лимита (deviceId из тела / субъект JWT / IP) и единица подсчёта в спецификации не определены (DEF-15, Q-15)",
+        "headers": { "Content-Type": "application/json", "Authorization": "Bearer ***" },
+        "status_codes": [],
+        "notes": "статус не задан в спецификации (Q-12, DEF-12): FACT-MEAS-RATE-LIMIT-STATUS = NOT_SPECIFIED, перечень ответов § 2.2 (201 Created, 400 Bad Request, 401 Unauthorized) не содержит 429 Too Many Requests; лимит и окно не заданы (Q-02, DEF-11): FACT-MEAS-RATE-LIMIT = NOT_SPECIFIED; заголовок Retry-After и тело ошибки не определены (DEF-12)."
+      },
+      "labels": ["run:20261225T125713Z-wearable-telemetry", "local:TASK-06", "spec:REQ-MEAS-03#rate-limiting", "req:REQ-MEAS-03", "risk:RISK-FLOOD-01"]
+    }
+  ],
+  "coverage": {
+    "requirements_total": 4,
+    "covered": 4,
+    "excluded": []
+  }
+}

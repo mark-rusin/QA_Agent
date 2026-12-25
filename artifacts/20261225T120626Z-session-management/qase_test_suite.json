@@ -1,0 +1,387 @@
+{
+  "run_id": "20261225T120626Z-session-management",
+  "artifact": "ART-QASE",
+  "version": 2,
+  "generated_at": "2026-12-25T12:09:31Z",
+  "project_code": "MT",
+  "suite_target_id": null,
+  "totals": {
+    "suites": 2,
+    "cases": 7,
+    "by_type": {
+      "positive": 2,
+      "negative": 5,
+      "boundary": 0
+    },
+    "by_severity": {
+      "critical": 0,
+      "high": 6,
+      "medium": 1,
+      "low": 0
+    }
+  },
+  "suites": [
+    {
+      "local_id": "SUITE-AUTH-LOGIN",
+      "qase_suite_id": null,
+      "title": "Аутентификация по логину и паролю (REQ-AUTH-01, REQ-AUTH-02)",
+      "description": "Вход через POST /api/v1/session/login: позитивная проверка 200 OK с JWT, негативные проверки 401 Unauthorized и обработка запросов аутентификации. Значения и коды — из spec_facts.json (FACT-LOGIN-ENDPOINT, FACT-LOGIN-STATUS).",
+      "cases": [
+        {
+          "local_id": "TC-AUTH-01",
+          "qase_case_id": null,
+          "title": "Успешный вход по логину и паролю возвращает 200 OK с JWT",
+          "req_ids": [
+            "REQ-AUTH-01"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-01#positive#a335944a",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-LOGIN-ENDPOINT",
+              "value": "POST /api/v1/session/login"
+            },
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "success"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "На стенде зарегистрирован активный пользователь с синтетическими учётными данными (логин пользователя, пароль ***). Имена и типы полей тела запроса спецификацией не заданы (FACT-LOGIN-BODY = NOT_SPECIFIED, Q-07) — фактические имена полей логина/пароля и Content-Type уточняются по Q-07.",
+          "postconditions": "Аутентификация выполнена; в ответе получен JWT (***) — токен сессии.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST-запрос на эндпоинт входа с валидными логином и паролем активного пользователя",
+              "input_data": "POST /api/v1/session/login; учётные данные: логин пользователя, пароль ***",
+              "expected_result": "200 OK (FACT-LOGIN-STATUS.success). Ответ содержит JWT (FACT-LOGIN-STATUS.success_body)."
+            },
+            {
+              "position": 2,
+              "action": "Проверить, что в ответе получен JWT, и зафиксировать отсутствие отказа в аутентификации",
+              "input_data": "Разбор тела и заголовков ответа 200 OK",
+              "expected_result": "Код ответа 200 OK, в ответе присутствует JWT (FACT-LOGIN-STATUS.success, FACT-LOGIN-STATUS.success_body). Срок жизни, claims, алгоритм подписи и отзыв JWT не проверяются — FACT-JWT-POLICY = NOT_SPECIFIED (Q-08)."
+            }
+          ],
+          "tags": [
+            "run:20261225T120626Z-session-management",
+            "local:TC-AUTH-01",
+            "spec:REQ-AUTH-01#positive#a335944a",
+            "req:REQ-AUTH-01",
+            "kind:positive"
+          ]
+        },
+        {
+          "local_id": "TC-AUTH-02",
+          "qase_case_id": null,
+          "title": "Вход с неверным паролем возвращает 401 Unauthorized",
+          "req_ids": [
+            "REQ-AUTH-01"
+          ],
+          "risk_ids": [
+            "RISK-SEC-01"
+          ],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-01#negative#27f5ed62",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-LOGIN-ENDPOINT",
+              "value": "POST /api/v1/session/login"
+            },
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "unauthorized"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "На стенде зарегистрирован активный пользователь (логин пользователя). Логин валиден, пароль *** не соответствует учётной записи (синтетические данные).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST-запрос на эндпоинт входа с валидным логином и неверным паролем (единственное невалидное условие — пароль)",
+              "input_data": "POST /api/v1/session/login; логин пользователя, пароль *** (неверный)",
+              "expected_result": "401 Unauthorized (FACT-LOGIN-STATUS.unauthorized). JWT не выдаётся. Точные условия ответа 401 и формат тела ошибки спецификацией не заданы (FACT-LOGIN-ERROR-CONDITIONS = NOT_SPECIFIED, Q-09) — тело ответа не проверяется."
+            }
+          ],
+          "tags": [
+            "run:20261225T120626Z-session-management",
+            "local:TC-AUTH-02",
+            "spec:REQ-AUTH-01#negative#27f5ed62",
+            "req:REQ-AUTH-01",
+            "risk:RISK-SEC-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-AUTH-03",
+          "qase_case_id": null,
+          "title": "Вход с несуществующим логином возвращает 401 Unauthorized",
+          "req_ids": [
+            "REQ-AUTH-01"
+          ],
+          "risk_ids": [
+            "RISK-SEC-01"
+          ],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-01#negative#92f7dc8a",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-LOGIN-ENDPOINT",
+              "value": "POST /api/v1/session/login"
+            },
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "unauthorized"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Учётная запись с логином, указанным в запросе, в системе отсутствует (синтетический логин); пароль *** — синтетическое значение.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST-запрос на эндпоинт входа с несуществующим логином и синтетическим паролем (единственное невалидное условие — логин не существует)",
+              "input_data": "POST /api/v1/session/login; логин: несуществующий синтетический логин, пароль ***",
+              "expected_result": "401 Unauthorized (FACT-LOGIN-STATUS.unauthorized). JWT не выдаётся. Точные условия ответа 401 и формат тела ошибки спецификацией не заданы (FACT-LOGIN-ERROR-CONDITIONS = NOT_SPECIFIED, Q-09) — тело ответа не проверяется."
+            }
+          ],
+          "tags": [
+            "run:20261225T120626Z-session-management",
+            "local:TC-AUTH-03",
+            "spec:REQ-AUTH-01#negative#92f7dc8a",
+            "req:REQ-AUTH-01",
+            "risk:RISK-SEC-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-AUTH-04",
+          "qase_case_id": null,
+          "title": "При неуспешной аутентификации JWT не выдаётся в ответе",
+          "req_ids": [
+            "REQ-AUTH-01"
+          ],
+          "risk_ids": [
+            "RISK-SEC-02"
+          ],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-01#negative#1d1d09b0",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "unauthorized"
+            },
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "success_body"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "На стенде зарегистрирован активный пользователь; пароль *** не соответствует учётной записи (синтетические данные).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST-запрос на эндпоинт входа с валидным логином и неверным паролем (единственное невалидное условие — пароль)",
+              "input_data": "POST /api/v1/session/login; логин пользователя, пароль *** (неверный)",
+              "expected_result": "401 Unauthorized (FACT-LOGIN-STATUS.unauthorized)."
+            },
+            {
+              "position": 2,
+              "action": "Проверить тело и заголовки ответа на наличие JWT/токена сессии",
+              "input_data": "Разбор тела и заголовков ответа 401",
+              "expected_result": "В теле и заголовках ответа отсутствует JWT: токен сессии (FACT-LOGIN-STATUS.success_body) выдаётся только при 200 OK, а не при 401 Unauthorized (FACT-LOGIN-STATUS). Свойства выпущенного JWT (срок жизни, claims, отзыв) не проверяются — FACT-JWT-POLICY = NOT_SPECIFIED (Q-08)."
+            }
+          ],
+          "tags": [
+            "run:20261225T120626Z-session-management",
+            "local:TC-AUTH-04",
+            "spec:REQ-AUTH-01#negative#1d1d09b0",
+            "req:REQ-AUTH-01",
+            "risk:RISK-SEC-02",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-AUTH-05",
+          "qase_case_id": null,
+          "title": "Повторные неуспешные попытки входа возвращают 401 Unauthorized и не выдают JWT",
+          "req_ids": [
+            "REQ-AUTH-01"
+          ],
+          "risk_ids": [
+            "RISK-SEC-01"
+          ],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-01#negative#b5c09ea0",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-LOGIN-ENDPOINT",
+              "value": "POST /api/v1/session/login"
+            },
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "unauthorized"
+            }
+          ],
+          "blocked_by": "Q-11",
+          "preconditions": "На стенде зарегистрирован активный пользователь. Выполняется серия последовательных неуспешных попыток входа с одним и тем же валидным логином и неверным паролем. Лимит попыток, окно подсчёта и длительность блокировки спецификацией не заданы (FACT-LOCKOUT-POLICY = NOT_SPECIFIED, Q-02, Q-11).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить серию последовательных POST-запросов на эндпоинт входа с валидным логином и неверным паролем (единственное невалидное условие в каждом запросе — пароль)",
+              "input_data": "POST /api/v1/session/login, серия запросов (число попыток спецификацией не задано); логин пользователя, пароль *** (неверный)",
+              "expected_result": "Каждая попытка завершается 401 Unauthorized (FACT-LOGIN-STATUS.unauthorized); JWT не выдаётся ни на одной попытке."
+            },
+            {
+              "position": 2,
+              "action": "Зафиксировать поведение системы после превышения лимита неуспешных попыток",
+              "input_data": "Наблюдение за ответами и состоянием учётной записи после серии попыток",
+              "expected_result": "Порог попыток, окно и длительность блокировки не заданы (FACT-LOCKOUT-POLICY = NOT_SPECIFIED, Q-11) — ожидаемое поведение после исчерпания лимита UNKNOWN до ответа на Q-11. Проверяется только отсутствие выдачи JWT при неуспешных попытках (FACT-LOGIN-STATUS.unauthorized)."
+            }
+          ],
+          "tags": [
+            "run:20261225T120626Z-session-management",
+            "local:TC-AUTH-05",
+            "spec:REQ-AUTH-01#negative#b5c09ea0",
+            "req:REQ-AUTH-01",
+            "risk:RISK-SEC-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-PERF-01",
+          "qase_case_id": null,
+          "title": "Запрос аутентификации обрабатывается успешно",
+          "req_ids": [
+            "REQ-AUTH-02"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-02#positive#21dce209",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-LOGIN-ENDPOINT",
+              "value": "POST /api/v1/session/login"
+            },
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "success"
+            }
+          ],
+          "blocked_by": "Q-05",
+          "preconditions": "На стенде зарегистрирован активный пользователь; стенд доступен. Числовой порог времени отклика и условия нагрузки не заданы (FACT-AUTH-PERF = NOT_SPECIFIED, DEF-06, Q-05).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST-запрос на эндпоинт входа с валидными учётными данными и зафиксировать факт обработки запроса и время ответа",
+              "input_data": "POST /api/v1/session/login; логин пользователя, пароль ***; фиксация времени ответа",
+              "expected_result": "Запрос обработан системой: 200 OK с JWT (FACT-LOGIN-STATUS.success, FACT-LOGIN-STATUS.success_body). Числовой порог критерия «быстро и без заметных задержек» не определён (FACT-AUTH-PERF = NOT_SPECIFIED, DEF-06, Q-05) — соответствие требованиям быстродействия не оценивается до ответа аналитика."
+            }
+          ],
+          "tags": [
+            "run:20261225T120626Z-session-management",
+            "local:TC-PERF-01",
+            "spec:REQ-AUTH-02#positive#21dce209",
+            "req:REQ-AUTH-02",
+            "kind:positive"
+          ]
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-AUTH-BLOCK",
+      "qase_suite_id": null,
+      "title": "Блокировка учётной записи (REQ-AUTH-03)",
+      "description": "Вход в заблокированную учётную запись. REQ-AUTH-03 локально заблокировано High-дефектом DEF-09 (AGENTS.md §8.1): позитивный контракт в спецификации отсутствует; тест-кейс проверяет только наблюдаемое отсутствие выдачи JWT.",
+      "cases": [
+        {
+          "local_id": "TC-LOCK-01",
+          "qase_case_id": null,
+          "title": "Вход в заблокированную учётную запись не выдаёт JWT",
+          "req_ids": [
+            "REQ-AUTH-03"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "manual",
+          "spec_key": "REQ-AUTH-03#negative#0a20bfa3",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-LOGIN-ENDPOINT",
+              "value": "POST /api/v1/session/login"
+            }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Учётная запись пользователя находится в заблокированном состоянии (способ блокировки в спецификации не определён — DEF-09, Q-01; состояние подготовлено администратором стенда). Учётные данные пользователя валидны (логин пользователя, пароль ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST-запрос на эндпоинт входа с валидными учётными данными заблокированной учётной записи",
+              "input_data": "POST /api/v1/session/login; логин заблокированного пользователя, пароль ***",
+              "expected_result": "Ответ не содержит JWT — доступ не предоставлен. HTTP-код и тело ответа для заблокированной учётной записи спецификацией не заданы (FACT-LOCK-RESPONSE = NOT_SPECIFIED, DEF-02, Q-09) — конкретный код ожидается из ответа аналитика."
+            }
+          ],
+          "tags": [
+            "run:20261225T120626Z-session-management",
+            "local:TC-LOCK-01",
+            "spec:REQ-AUTH-03#negative#0a20bfa3",
+            "req:REQ-AUTH-03",
+            "kind:negative"
+          ]
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "requirements_total": 4,
+    "covered": 3,
+    "positive_coverage": 2,
+    "locally_blocked": true,
+    "uncovered": [
+      {
+        "req_id": "REQ-AUTH-03",
+        "def_id": "DEF-09",
+        "locally_blocked": true,
+        "reason": "High-дефект DEF-09: триггер «подозрительная активность», порог попыток, длительность блокировки и порядок разблокировки не определены (FACT-SUSPICIOUS-CRITERIA, FACT-LOCKOUT-POLICY = NOT_SPECIFIED, Q-01, Q-02); позитивный приёмочный контракт «условие → блокировка → уведомление» нельзя сформулировать без додумывания. В модели — негативная проверка TC-LOCK-01 (вход в заблокированную запись не выдаёт JWT)."
+      },
+      {
+        "req_id": "REQ-AUTH-04",
+        "def_id": "DEF-10",
+        "locally_blocked": true,
+        "reason": "High-дефект DEF-10: «контекст пользователя» и отображение «контекст → страница портала», механизм перенаправления и целевые URL не определены (FACT-REDIRECT-CONTEXT-MAP, FACT-REDIRECT-MECHANISM = NOT_SPECIFIED, Q-06, Q-10); позитивный контракт перенаправления нельзя сформулировать без додумывания. Проверяемых негативных/граничных кейсов спецификация также не даёт."
+      }
+    ],
+    "high_risks_covered": [
+      "RISK-SEC-01",
+      "RISK-SEC-02"
+    ]
+  },
+  "self_verification": {
+    "duplicates_checked": true,
+    "masking_checked": true,
+    "schema_checked": true,
+    "atomic_negative_checked": true,
+    "spec_facts_checked": true,
+    "notes": "Значения и HTTP-коды взяты только из FOUND-фактов spec_facts.json (FACT-LOGIN-ENDPOINT, FACT-LOGIN-STATUS); NOT_SPECIFIED факты в spec_refs не использованы. Каждый негативный кейс меняет ровно одно условие (неверный пароль / несуществующий логин / заблокированная учётная запись). Проверки уникальны по проверяемому утверждению; секреты и PII замаскированы ***. Позитивные кейсы: REQ-AUTH-01 (TC-AUTH-01), REQ-AUTH-02 (TC-PERF-01, blocked_by Q-05 — порог быстродействия не задан); REQ-AUTH-03/REQ-AUTH-04 исключены из позитивного покрытия через coverage.uncovered с def_id DEF-09/DEF-10 (AGENTS.md §8.1). High-риски RISK-SEC-01, RISK-SEC-02 покрыты негативными кейсами."
+  }
+}

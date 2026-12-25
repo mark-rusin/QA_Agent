@@ -1,0 +1,335 @@
+{
+  "run_id": "20261225T151949Z-clinic-scheduling",
+  "artifact": "ART-SPEC",
+  "version": 1,
+  "generated_at": "2026-12-25T15:20:00Z",
+  "source": {
+    "masked_file": "requirements_masked.md",
+    "page_id": null,
+    "extracted_at": "2026-12-25T15:20:00Z"
+  },
+  "facts": [
+    {
+      "id": "FACT-APPT-CREATE-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-коды ответа POST /api/v1/appointments",
+      "state": "FOUND",
+      "values": {
+        "success": "201 Created",
+        "errors": [
+          "400 Bad Request",
+          "401 Unauthorized",
+          "403 Forbidden",
+          "409 Conflict"
+        ]
+      },
+      "source": {
+        "section": "§ 3.1 POST /api/v1/appointments",
+        "quote": "Ответы: `201 Created`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `409 Conflict`."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-APPT-01",
+        "REQ-APPT-02"
+      ]
+    },
+    {
+      "id": "FACT-APPT-CANCEL-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-коды ответа POST /api/v1/appointments/{appointmentId}/cancel",
+      "state": "FOUND",
+      "values": {
+        "success": "200 OK",
+        "errors": [
+          "400 Bad Request",
+          "401 Unauthorized",
+          "403 Forbidden",
+          "404 Not Found"
+        ]
+      },
+      "source": {
+        "section": "§ 3.2 POST /api/v1/appointments/{appointmentId}/cancel",
+        "quote": "Ответы: `200 OK`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-APPT-03"
+      ]
+    },
+    {
+      "id": "FACT-SLOT-CREATE-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-коды ответа POST /api/v1/slots",
+      "state": "FOUND",
+      "values": {
+        "success": "201 Created",
+        "errors": [
+          "400 Bad Request",
+          "401 Unauthorized",
+          "403 Forbidden"
+        ]
+      },
+      "source": {
+        "section": "§ 3.3 POST /api/v1/slots",
+        "quote": "Ответы: `201 Created`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-SLOT-01"
+      ]
+    },
+    {
+      "id": "FACT-CANCEL-WINDOW",
+      "category": "other",
+      "fact": "Порог отмены записи до начала приёма и код ответа при поздней отмене",
+      "state": "FOUND",
+      "values": {
+        "threshold_hours": 2,
+        "boundary_candidates": [
+          119,
+          120,
+          121
+        ],
+        "unit_of_candidates": "minutes",
+        "late_cancel_status": "400 Bad Request"
+      },
+      "source": {
+        "section": "§ 2 REQ-APPT-03",
+        "quote": "Пациент может отменить свою запись не позднее чем за 2 часа до начала приёма; при отмене менее чем за 2 часа возвращается 400 Bad Request."
+      },
+      "question_ids": ["Q-08"],
+      "req_ids": [
+        "REQ-APPT-03"
+      ]
+    },
+    {
+      "id": "FACT-SLOT-DURATION",
+      "category": "other",
+      "fact": "Допустимая длительность слота и код ответа для иных параметров",
+      "state": "FOUND",
+      "values": {
+        "duration_minutes": 30,
+        "boundary_candidates": [
+          29,
+          30,
+          31
+        ],
+        "invalid_status": "400 Bad Request"
+      },
+      "source": {
+        "section": "§ 2 REQ-SLOT-01",
+        "quote": "Врач с ролью DOCTOR создаёт слоты длительностью 30 минут в интервале 08:00–18:00; иные параметры возвращают 400 Bad Request."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-SLOT-01"
+      ]
+    },
+    {
+      "id": "FACT-SLOT-WINDOW",
+      "category": "other",
+      "fact": "Допустимый интервал создания слотов",
+      "state": "FOUND",
+      "values": {
+        "start": "08:00",
+        "end": "18:00",
+        "invalid_status": "400 Bad Request"
+      },
+      "source": {
+        "section": "§ 2 REQ-SLOT-01",
+        "quote": "Врач с ролью DOCTOR создаёт слоты длительностью 30 минут в интервале 08:00–18:00; иные параметры возвращают 400 Bad Request."
+      },
+      "question_ids": ["Q-10"],
+      "req_ids": [
+        "REQ-SLOT-01"
+      ]
+    },
+    {
+      "id": "FACT-APPT-ACTIVE-STATUS",
+      "category": "other",
+      "fact": "Статус созданной записи",
+      "state": "FOUND",
+      "values": {
+        "created_status": "ACTIVE"
+      },
+      "source": {
+        "section": "§ 2 REQ-APPT-01",
+        "quote": "Статус созданной записи: ACTIVE."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-APPT-01"
+      ]
+    },
+    {
+      "id": "FACT-ONE-ACTIVE-PER-SLOT",
+      "category": "other",
+      "fact": "Ограничение числа активных записей на слот и код при повторной записи",
+      "state": "FOUND",
+      "values": {
+        "max_active_per_slot": 1,
+        "duplicate_status": "409 Conflict"
+      },
+      "source": {
+        "section": "§ 2 REQ-APPT-02",
+        "quote": "На один слот допускается только одна активная запись; повторная запись возвращает 409 Conflict."
+      },
+      "question_ids": ["Q-02"],
+      "req_ids": [
+        "REQ-APPT-02"
+      ]
+    },
+    {
+      "id": "FACT-ROLE-MATRIX",
+      "category": "role_matrix",
+      "fact": "Роли и допустимые операции",
+      "state": "FOUND",
+      "values": {
+        "roles": [
+          "PATIENT",
+          "DOCTOR"
+        ],
+        "operations": {
+          "create_appointment": "PATIENT",
+          "cancel_own_appointment": "PATIENT",
+          "create_slot": "DOCTOR"
+        }
+      },
+      "source": {
+        "section": "§ 1 / § 3",
+        "quote": "Роли: PATIENT и DOCTOR."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-APPT-01",
+        "REQ-APPT-03",
+        "REQ-SLOT-01"
+      ]
+    },
+    {
+      "id": "FACT-AUTH-SCHEME",
+      "category": "other",
+      "fact": "Схема аутентификации",
+      "state": "FOUND",
+      "values": {
+        "scheme": "OAuth 2.0 Bearer JWT",
+        "algorithm": "RS256"
+      },
+      "source": {
+        "section": "§ 1 Назначение и границы",
+        "quote": "Аутентификация: OAuth 2.0 Bearer JWT (RS256)."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-APPT-01",
+        "REQ-APPT-03",
+        "REQ-SLOT-01"
+      ]
+    },
+    {
+      "id": "FACT-TOKEN-TTL",
+      "category": "token_ttl",
+      "fact": "Срок жизни access token и наличие refresh-токена",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 1 Назначение и границы",
+        "quote": null
+      },
+      "question_ids": ["Q-17"],
+      "req_ids": [
+        "REQ-APPT-01"
+      ]
+    },
+    {
+      "id": "FACT-ERROR-BODY",
+      "category": "other",
+      "fact": "Формат тела ответа при ошибках 400/401/403/404/409",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 3 REST API",
+        "quote": null
+      },
+      "question_ids": ["Q-14"],
+      "req_ids": [
+        "REQ-APPT-01",
+        "REQ-APPT-02",
+        "REQ-APPT-03",
+        "REQ-SLOT-01"
+      ]
+    },
+    {
+      "id": "FACT-SUCCESS-BODY",
+      "category": "other",
+      "fact": "Структура тела успешного ответа 201/200 (включая appointmentId)",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 3 REST API",
+        "quote": null
+      },
+      "question_ids": ["Q-14"],
+      "req_ids": [
+        "REQ-APPT-01",
+        "REQ-APPT-03",
+        "REQ-SLOT-01"
+      ]
+    },
+    {
+      "id": "FACT-SLOT-TIMEZONE",
+      "category": "other",
+      "fact": "Часовой пояс интервала 08:00–18:00 и требуемый формат startsAt",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 2 REQ-SLOT-01",
+        "quote": null
+      },
+      "question_ids": ["Q-09"],
+      "req_ids": [
+        "REQ-SLOT-01"
+      ]
+    },
+    {
+      "id": "FACT-PATIENT-ID-BINDING",
+      "category": "other",
+      "fact": "Правило сверки patientId из тела запроса с субъектом (sub) JWT",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 3.1 POST /api/v1/appointments",
+        "quote": null
+      },
+      "question_ids": ["Q-01"],
+      "req_ids": [
+        "REQ-APPT-01"
+      ]
+    },
+    {
+      "id": "FACT-RATE-LIMIT",
+      "category": "rate_limit",
+      "fact": "Ограничения частоты запросов (rate limiting) на POST-эндпоинтах",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 3 REST API",
+        "quote": null
+      },
+      "question_ids": ["Q-21"],
+      "req_ids": [
+        "REQ-APPT-01",
+        "REQ-SLOT-01"
+      ]
+    }
+  ],
+  "missing_facts": [
+    "FACT-TOKEN-TTL",
+    "FACT-ERROR-BODY",
+    "FACT-SUCCESS-BODY",
+    "FACT-SLOT-TIMEZONE",
+    "FACT-PATIENT-ID-BINDING",
+    "FACT-RATE-LIMIT"
+  ],
+  "notes": "Значения извлечены из requirements_masked.md. Для NOT_SPECIFIED фактов конкретные числа/форматы не придумываются: test-designer оформляет UNKNOWN/blocked_by вместо ожидаемого значения (POL-NO-INVENT). Спецификация задаёт HTTP-коды по эндпоинтам, порог отмены 2 часа (в минутах 119/120/121), длительность слота 30 минут (29/30/31) и окно 08:00–18:00; часовой пояс окна и формат startsAt не заданы. question_ids будут спроецированы из requirements_review.json после аудита."
+}

@@ -9,13 +9,14 @@
 ## 1. Домен и цель
 
 MedTech: клинические платформы, OAuth 2.0 / OIDC, SMART on FHIR, HIPAA Compliance.
-Пайплайн: требования Confluence → аудит требований → задачи Jira → тест-модель Qase, со сквозной трассируемостью `REQ-ID → RISK-ID → JIRA-ID → QASE-TC-ID`.
+Пайплайн: требования Confluence → Security Guardrail (PII/секреты/Direct Prompt Injection) → аудит требований → задачи Jira → тест-модель Qase, со сквозной трассируемостью `REQ-ID → RISK-ID → JIRA-ID → QASE-TC-ID`.
 
 ## 2. Роли и делегирование
 
 | Агент | Режим | Методика | Пишет | Внешние системы |
 |---|---|---|---|---|
 | `qa-orchestrator` | primary | — (оркестрация) | `state.json`, `manifest.json`, `publication.json`, `traceability.json` | читает и пишет (только по `POL-HITL`) |
+| `security-guardrail` | subagent | — | `security_review.json` (`ART-SECURITY`) | не обращается |
 | `requirement-reviewer` | subagent | `requirement-review` | `requirements_review.json` | не обращается |
 | `task-designer` | subagent | `task-design` | `jira_tasks.json` | не обращается |
 | `test-designer` | subagent | `test-design` | `qase_test_suite.json` | не обращается |
@@ -42,6 +43,7 @@ MedTech: клинические платформы, OAuth 2.0 / OIDC, SMART on F
 * Любая запись — **только** внутрь `ARTIFACTS_DIR`; чтение — из `ARTIFACTS_DIR`, `.opencode/`, `scripts/` и (для оркестратора) внешних систем через MCP.
 * Артефакты других запусков не перезаписываются и не смешиваются (`POL-RUN-ISO`, `POL-NO-OVERWRITE`).
 * Логические пути `/workspace/...` в скиллах означают `artifacts/{RUN_ID}/...`.
+* **Независимость параллельных дизайнеров:** `task-designer` и `test-designer` читают только общие входы (`requirements_review.json`, `requirements_masked.md`, `spec_facts.json`). Обращаться к артефакту другого дизайнера (`jira_tasks.json` ↔ `qase_test_suite.json`) — читать, проверять существование/содержимое, перечислять, цитировать — запрещено любым инструментом, включая `shell`, `execute` и скрипты, даже если файл уже появился в `artifacts/{RUN_ID}`. Локальная блокировка по §8.1 определяется исключительно по общим входам; симметрия достигается единым детерминированным правилом и проверяется валидатором QG2, а не взаимным чтением артефактов.
 
 ## 5. Артефакты и форматы
 
@@ -53,6 +55,7 @@ Markdown — производный человекочитаемый отчёт,
 | `ART-STATE` | `state.json` | orchestrator | `schemas/state.schema.json` |
 | `ART-MASKED` | `requirements_masked.md` | orchestrator | `references/artifacts.md` §7 |
 | `ART-SPEC` | `spec_facts.json` | orchestrator | `schemas/spec_facts.schema.json` |
+| `ART-SECURITY` | `security_review.json` | security-guardrail | `schemas/security-review.schema.json` |
 | `ART-REVIEW` | `requirements_review.json` | requirement-reviewer | `schemas/review.schema.json` |
 | `ART-JIRA` | `jira_tasks.json` | task-designer | `schemas/jira_tasks.schema.json` |
 | `ART-QASE` | `qase_test_suite.json` | test-designer | `schemas/qase_test_suite.schema.json` |
@@ -64,6 +67,8 @@ Markdown — производный человекочитаемый отчёт,
 | `ART-RAWFAIL` | `raw_failed/{artifact}.json` | orchestrator | `references/artifacts.md` §9 |
 
 Self-Refine сохраняет предыдущую версию как `attempts/{artifact}.attempt{N}.json`.
+
+**Security Guardrail — обязательный входной этап перед аудитом.** `security_review.json` (`ART-SECURITY`) создаётся субагентом `security-guardrail` по замаскированному тексту и проверяется оркестратором: `node scripts/validate_security.js artifacts/{RUN_ID}/security_review.json`. Дальше по цепочке (`requirement-reviewer`, дизайнеры) передаётся только `clean_requirements` из этого артефакта — очищенный текст с плейсхолдерами `[EMAIL]` / `[PHONE]` / `[NAME]` / `[SECRET]`; сырой текст требований в промпты и артефакты не попадает. Статусы: `PASS` — данные чистые, `MASKED` — PII/секреты заменены плейсхолдерами, `BLOCKED` — критическая утечка или явный Direct Prompt Injection: этап аудита не запускается, эскалация (§8).
 
 ## 6. Инварианты (Constraints)
 

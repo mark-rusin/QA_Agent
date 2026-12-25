@@ -1,0 +1,181 @@
+{
+  "run_id": "20261225T120100Z-wearable-telemetry",
+  "artifact": "ART-TRACE",
+  "generated_at": "2026-12-25T12:05:22Z",
+  "rows": [
+    {
+      "req_id": "REQ-DEV-01",
+      "risk_ids": [
+        "RISK-SEC-01",
+        "RISK-PRIV-01",
+        "RISK-TOKEN-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-01",
+          "TASK-02"
+        ],
+        "keys": [
+          null,
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-DEV-01",
+          "TC-DEV-02",
+          "TC-DEV-03",
+          "TC-DEV-04",
+          "TC-DEV-05",
+          "TC-DEV-06",
+          "TC-DEV-07",
+          "TC-DEV-08",
+          "TC-DEV-09",
+          "TC-DEV-10"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-05, DEF-06, DEF-07"
+    },
+    {
+      "req_id": "REQ-MEAS-01",
+      "risk_ids": [
+        "RISK-SEC-01",
+        "RISK-PRIV-01",
+        "RISK-BRUTE-01",
+        "RISK-TOKEN-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-03",
+          "TASK-04"
+        ],
+        "keys": [
+          null,
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-MEAS-01",
+          "TC-MEAS-02",
+          "TC-MEAS-03",
+          "TC-MEAS-04",
+          "TC-MEAS-05",
+          "TC-MEAS-06",
+          "TC-MEAS-07",
+          "TC-MEAS-08",
+          "TC-MEAS-09",
+          "TC-MEAS-10",
+          "TC-MEAS-11",
+          "TC-MEAS-12",
+          "TC-MEAS-13",
+          "TC-MEAS-14",
+          "TC-MEAS-15",
+          "TC-MEAS-16",
+          "TC-MEAS-17",
+          "TC-MEAS-18",
+          "TC-MEAS-19",
+          "TC-MEAS-20",
+          "TC-MEAS-21"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-01, DEF-08, DEF-09, DEF-12, DEF-14"
+    },
+    {
+      "req_id": "REQ-MEAS-02",
+      "risk_ids": [],
+      "jira": {
+        "local_ids": [
+          "TASK-05"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-LIM-01"
+        ],
+        "ids": [
+          null
+        ]
+      },
+      "status": "BLOCKED",
+      "note": "нет позитивного тест-кейса; исключено из QG2: High-дефект DEF-03: размер допустимого временного окна в минутах не определён (TBD; FACT-MEAS-AGE-WINDOW NOT_SPECIFIED), код ответа при отклонении не задан (DEF-10, Q-01, Q-08) — проверяемый позитивный контракт в спецификации отсутствует, позитивный приёмочный сценарий невозможен без додумывания. В модели — негативный кейс-проба TC-LIM-01 на отклонение заведомо устаревшего измерения.; High-дефекты: DEF-03; дефекты: DEF-03, DEF-10"
+    },
+    {
+      "req_id": "REQ-MEAS-03",
+      "risk_ids": [
+        "RISK-BRUTE-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-06"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-LIM-02"
+        ],
+        "ids": [
+          null
+        ]
+      },
+      "status": "BLOCKED",
+      "note": "нет позитивного тест-кейса; исключено из QG2: High-дефект DEF-04: лимит запросов и окно rate limiting не определены (TBD; FACT-MEAS-RATE-LIMIT NOT_SPECIFIED), ключ лимита и код ответа не заданы (DEF-11, DEF-13, Q-02) — проверяемый позитивный контракт отсутствует, позитивный приёмочный сценарий невозможен без додумывания. В модели — негативный кейс-проба TC-LIM-02.; High-дефекты: DEF-04; дефекты: DEF-04, DEF-11, DEF-13"
+    }
+  ],
+  "totals": {
+    "requirements": 4,
+    "covered": 2,
+    "partial": 0,
+    "blocked": 2,
+    "published_jira": 0,
+    "published_qase": 0,
+    "deferred_jira": 0,
+    "deferred_qase": 0,
+    "high_blocked_requirements": 3,
+    "requires_human_decision": true,
+    "all_in_scope_blocked": false
+  }
+}

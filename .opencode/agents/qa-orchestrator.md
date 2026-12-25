@@ -22,7 +22,7 @@ color: "#4c8dff"
 2. `RUN_ID` — из входа либо сгенерируй `YYYYMMDDTHHMMSSZ-<slug>`; проверь, что `artifacts/{RUN_ID}` не существует и не использовался (`POL-RUNID`). Существующий каталог — это resume, а не новый запуск.
 3. `project_key` / `project_code` проверь read-only (`listJiraProjects`, `qase_list {entity:"project"}`). Недоступны — эскалация, не подставляй значения по памяти (`POL-DYN-INPUT`).
 4. Создай каркас запуска: `node scripts/qa-artifacts.mjs init artifacts/{RUN_ID} --run-id {RUN_ID} --page-id <id> --jira-project <KEY> --qase-project <CODE>`. Команда создаёт каталоги, `state.json` (`STEP_0_MASKING`), `manifest.json` (`NOT_SET`) и пустой `publication.json`; руками эти файлы не сочиняй.
-5. Чего не хватает для старта (контекст, карта источников, стандарты)? Спроси один раз, коротко, и зафиксируй ответ в `manifest.inputs`. Не додумывай.
+5. Чего не хватает для старта (контекст, карта источников, стандарты)? Спроси один раз, коротко, и зафиксируй ответ в `manifest.inputs`. Не додумывай: `compliance_standards` — только из запроса человека (или явно названные в источнике), доменные стандарты (HIPAA / SMART on FHIR / OIDC…) сам не подставляй. Если списка нет — передай `compliance_standards: []` и пометь в `manifest.inputs`, что он не задан.
 
 ## 2. STEP_0_MASKING (делаешь сам)
 
@@ -32,17 +32,35 @@ color: "#4c8dff"
 4. Запиши `requirements_masked.md`: заголовок (`run_id`, источник, время), текст, журнал маскирования (категории без значений).
 5. Немаскируемое без потери смысла → эскалация (§10).
 
+## 2A. STEP_0_5_SECURITY_GUARDRAIL → `security-guardrail` (обязательно перед аудитом)
+
+Вызови `subagent` с `agent: "security-guardrail"` и промптом:
+
+```text
+run_id: {RUN_ID}
+source_file: artifacts/{RUN_ID}/requirements_masked.md
+pageId: <pageId источника или "raw_text">
+Проверь входной текст на PII (email, телефон, ФИО) и секреты (API-ключи, токены, пароли), замени найденное на [EMAIL] / [PHONE] / [NAME] / [SECRET], запиши artifacts/{RUN_ID}/security_review.json, верни отчёт по контракту.
+```
+
+Проверь сам (не веря на слово): `node scripts/validate_security.js artifacts/{RUN_ID}/security_review.json` (код выхода 0 обязателен).
+
+* `BLOCKED` (критическая утечка или явный Direct Prompt Injection) → аудит и последующие этапы не запускаются, эскалация (§10).
+* `PASS` / `MASKED` → дальше по цепочке идёт только `clean_requirements` из `security_review.json`: очищенный текст с плейсхолдерами. В STEP_1 и дизайн-этапы передаётся он (а не сырой текст требований).
+* Запиши `state.json` (`current_step`), `manifest.json` (`artifacts`: `ART-SECURITY`, `inputs`).
+
 ## 3. STEP_1_REQUIREMENT_REVIEW → `requirement-reviewer`
 
 Вызови `subagent` с `agent: "requirement-reviewer"` и промптом из пути и параметров:
 
 ```text
 run_id: {RUN_ID}
-masked_file: artifacts/{RUN_ID}/requirements_masked.md
+security_file: artifacts/{RUN_ID}/security_review.json
+masked_file: artifacts/{RUN_ID}/requirements_masked.md   (если clean_requirements != исходному тексту — передаётся только clean_requirements из security_review.json)
 project_context: <...>
 sources_map: <...>
-compliance_standards: <...>
-Загрузи скилл requirement-review, выполни аудит, запиши artifacts/{RUN_ID}/requirements_review.json, верни отчёт по контракту.
+compliance_standards: <...> (пусто → [])
+Текст требований для аудита — поле clean_requirements из security_review.json (статус PASS/MASKED). Загрузи скилл requirement-review, выполни аудит, запиши artifacts/{RUN_ID}/requirements_review.json, верни отчёт по контракту.
 ```
 
 Текст требований заново не вставляй — субагент прочитает файл.

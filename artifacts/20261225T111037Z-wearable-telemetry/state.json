@@ -1,0 +1,55 @@
+{
+  "run_id": "20261225T111037Z-wearable-telemetry",
+  "current_step": "STEP_4_PUBLICATION",
+  "status": "WAITING_FOR_HUMAN",
+  "outcome": "REQUIRES_HUMAN_DECISION",
+  "quality_gate_1": "PASSED",
+  "quality_gate_2": "PASSED",
+  "publication_gate_jira": "NOT_STARTED",
+  "publication_gate_qase": "NOT_STARTED",
+  "final_gate": "BLOCKED",
+  "self_refine_attempts": {
+    "jira_tasks": 0,
+    "qase_test_suite": 0,
+    "requirements_review": 0
+  },
+  "open_questions": 10,
+  "artifacts_created": [
+    "requirements_masked.md",
+    "spec_facts.json",
+    "requirements_review.json",
+    "jira_tasks.json",
+    "qase_test_suite.json",
+    "traceability.json",
+    "reports/requirements_review.md",
+    "reports/traceability.md",
+    "reports/agent_summary.md"
+  ],
+  "delegations": [
+    {
+      "agent": "requirement-reviewer",
+      "step": "STEP_1_REQUIREMENT_REVIEW",
+      "status": "DONE",
+      "session_id": "ses_d531a2937ffe7wuB0GKrJxryPy",
+      "started_at": "2026-12-25T11:12:00Z",
+      "finished_at": "2026-12-25T11:20:00Z"
+    },
+    {
+      "agent": "task-designer",
+      "step": "STEP_2A_TASK_DESIGN",
+      "status": "DONE",
+      "session_id": "ses_d5319108bffeQeG4QwEzWGxsYG",
+      "started_at": "2026-12-25T11:22:00Z",
+      "finished_at": "2026-12-25T11:35:00Z"
+    },
+    {
+      "agent": "test-designer",
+      "step": "STEP_2B_TEST_DESIGN",
+      "status": "DONE",
+      "session_id": "ses_d5319108affeWcByW0XdpFu09C",
+      "started_at": "2026-12-25T11:22:00Z",
+      "finished_at": "2026-12-25T11:30:00Z"
+    }
+  ],
+  "last_updated": "2026-12-25T11:44:00Z"
+}

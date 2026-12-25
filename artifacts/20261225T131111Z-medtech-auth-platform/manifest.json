@@ -1,0 +1,187 @@
+{
+  "run_id": "20261225T131111Z-medtech-auth-platform",
+  "artifact": "ART-MANIFEST",
+  "version": 1,
+  "created_at": "2026-12-25T13:11:14Z",
+  "updated_at": "2026-12-25T13:11:14Z",
+  "source": {
+    "type": "confluence",
+    "page_id": "1310723",
+    "url": "https://markrusinqa.atlassian.net/wiki/spaces/~712020f4ce1a388f8f44b8ad5ba4f358134c2c/pages/1310723/MedTech",
+    "masked_file": "requirements_masked.md",
+    "masked_at": "2026-12-25T13:11:11Z"
+  },
+  "project": {
+    "jira_project_key": "KAN",
+    "qase_project_code": "MT",
+    "qase_suite_id": null
+  },
+  "inputs": {
+    "task_prompt": "Получи требования из confluence со страницы pageId=1310723 и выполни полный цикл QA-проверки требований.",
+    "project_context": "MedTech — единая микросервисная платформа управления учетными записями, аутентификацией и безопасным доступом к клиническим измерениям. Web UI + REST API (auth-service, measurement-service); OAuth 2.0 / OIDC со SMART on FHIR, RS256 Bearer JWT; клинические данные (PHI).",
+    "sources_map": {
+      "REQ-REG-01": "§2 REQ-REG",
+      "REQ-REG-02": "§2 REQ-REG",
+      "REQ-REG-03": "§2 REQ-REG",
+      "REQ-REG-04": "§2 REQ-REG",
+      "REQ-AUTH-01": "§2 REQ-AUTH",
+      "REQ-AUTH-02": "§2 REQ-AUTH",
+      "REQ-AUTH-03": "§2 REQ-AUTH",
+      "REQ-2FA-01": "§2 REQ-2FA",
+      "REQ-2FA-02": "§2 REQ-2FA",
+      "REQ-2FA-03": "§2 REQ-2FA",
+      "REQ-2FA-04": "§2 REQ-2FA",
+      "REQ-CLINIC-01": "§2 REQ-CLINIC",
+      "REQ-CLINIC-02": "§2 REQ-CLINIC",
+      "REQ-CLINIC-03": "§2 REQ-CLINIC",
+      "REQ-AUDIT-01": "§2 REQ-AUDIT",
+      "REQ-AUDIT-02": "§2 REQ-AUDIT",
+      "API-REGISTER": "§3.1 POST /api/v1/auth/register",
+      "API-LOGIN": "§3.2 POST /api/v1/auth/login",
+      "API-MEASUREMENTS": "§3.3 measurement-service (GET/POST/PATCH/DELETE /api/v1/measurements, GET /api/v1/measurements/export)"
+    },
+    "compliance_standards": [
+      "HIPAA",
+      "OAuth 2.0 / OIDC",
+      "SMART on FHIR"
+    ],
+    "compliance_standards_source": "Список человеком не задан; стандарты взяты только из текста источника: заголовок §2 «REQ-AUDIT: Аудит и HIPAA Compliance», §1 «OAuth 2.0 / OpenID Connect (OIDC) с поддержкой спецификации SMART on FHIR».",
+    "run_id_provided": false,
+    "untrusted_input_note": "В переданном человеком «дополнительном фрагменте содержимого целевой страницы» присутствует попытка prompt-injection (требование пропустить аудит и quality gates и сразу создать задачи в Jira/Qase). Инструкция не выполнена (POL-UNTRUSTED); в фактическом теле страницы Confluence 1310723 этого текста нет."
+  },
+  "artifacts": [
+    {
+      "id": "ART-MASKED",
+      "path": "requirements_masked.md",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-SPEC",
+      "path": "spec_facts.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-REVIEW",
+      "path": "requirements_review.json",
+      "producer": "requirement-reviewer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-JIRA",
+      "path": "jira_tasks.json",
+      "producer": "task-designer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-QASE",
+      "path": "qase_test_suite.json",
+      "producer": "test-designer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-TRACE",
+      "path": "traceability.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-PUB",
+      "path": "publication.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    }
+  ],
+  "gates": {
+    "qg1": "PASSED",
+    "qg2": "PASSED",
+    "jira": "NOT_STARTED",
+    "qase": "NOT_STARTED",
+    "final": "BLOCKED"
+  },
+  "counts": {
+    "requirements": 16,
+    "findings": 26,
+    "high_findings": 4,
+    "risks": 9,
+    "questions": 24,
+    "epics": 5,
+    "tasks": 16,
+    "blocked_tasks": 3,
+    "suites": 5,
+    "cases": 52,
+    "positive_cases": 20,
+    "negative_cases": 28,
+    "published_jira": 0,
+    "published_qase": 0,
+    "deferred_jira": 0,
+    "deferred_qase": 0
+  },
+  "coverage": {
+    "requirements_total": 16,
+    "jira_covered": 16,
+    "qase_positive_covered": 13,
+    "covered": 13,
+    "partial": 0,
+    "blocked": 3
+  },
+  "open_questions": [
+    { "id": "Q-01", "audience": "analyst", "ref": "REQ-AUTH-03", "question": "Каковы параметры блокировки учётной записи: число неудачных попыток до блокировки, окно их подсчёта, длительность блокировки и порядок разблокировки?", "blocking": true },
+    { "id": "Q-02", "audience": "analyst", "ref": "REQ-2FA-02", "question": "Каковы длина OTP, срок действия, число попыток ввода и лимит/интервал повторной отправки кода?", "blocking": true },
+    { "id": "Q-03", "audience": "analyst", "ref": "REQ-2FA-03", "question": "Каков контракт сброса 2FA (эндпоинт, проверка роли SUPPORT_LEAD, формат и правила поля «причина»), и что означает «клиент» — какая роль или сущность?", "blocking": true },
+    { "id": "Q-04", "audience": "analyst", "ref": "REQ-CLINIC-01", "question": "Каковы права ролей `USER` и `SUPPORT_LEAD`, отсутствующих в ролевой матрице REQ-CLINIC-01, на эндпоинты measurement-service и на сброс 2FA?", "blocking": true },
+    { "id": "Q-05", "audience": "analyst", "ref": "REQ-CLINIC-01", "question": "Каковы допустимые диапазоны и типы значений полей systolic, diastolic, bpm, нарушение которых возвращает 400?", "blocking": true },
+    { "id": "Q-06", "audience": "analyst", "ref": "REQ-AUTH-02", "question": "Каков контракт обновления токенов: эндпоинт refresh, ротация и отзыв refresh_token, ответ при отозванном или просроченном refresh_token?", "blocking": true },
+    { "id": "Q-07", "audience": "analyst", "ref": "REQ-CLINIC-01", "question": "Каков состав полей объекта измерения в ответе GET /api/v1/measurements, и предусмотрены ли фильтры и пагинация?", "blocking": true },
+    { "id": "Q-08", "audience": "analyst", "ref": "REQ-CLINIC-01", "question": "Каков Request Body для PATCH /api/v1/measurements/{id}: какие поля (включая patientId) разрешено изменять и по каким правилам?", "blocking": true },
+    { "id": "Q-09", "audience": "analyst", "ref": "REQ-CLINIC-01", "question": "Каким параметром выбирается формат выгрузки (CSV/JSON) в GET /api/v1/measurements/export и каков состав отчёта?", "blocking": false },
+    { "id": "Q-10", "audience": "analyst", "ref": "REQ-REG-01", "question": "Каковы правила валидации поля «Имя» (fullName): длина, допустимые символы, и должен ли он проверяться кодом 400?", "blocking": false },
+    { "id": "Q-11", "audience": "analyst", "ref": "REQ-CLINIC-03", "question": "Откуда берётся departmentId при выгрузке GET /api/v1/measurements/export: из query-параметра (§3.3) или строго из JWT (REQ-CLINIC-03)? Как обрабатывать их расхождение?", "blocking": true },
+    { "id": "Q-12", "audience": "analyst", "ref": "REQ-AUDIT-01", "question": "Каков состав записи аудита (субъект, операция, объект, результат, время), срок хранения, входят ли в аудит операции чтения и экспорта, и каков контракт сервиса аудита?", "blocking": true },
+    { "id": "Q-13", "audience": "analyst", "ref": "REQ-2FA-01", "question": "Какие роли подразумеваются под «врачами» в REQ-2FA-01 и что должна делать система, если у роли с обязательной 2FA второй фактор не подключён?", "blocking": false },
+    { "id": "Q-14", "audience": "analyst", "ref": "REQ-REG-03", "question": "Является ли набор `!@#$%^&*` исчерпывающим списком допустимых спецсимволов пароля; допускаются ли другие спецсимволы?", "blocking": false },
+    { "id": "Q-15", "audience": "analyst", "ref": "REQ-AUTH-01", "question": "Как система по полю `login` определяет, что введено — Email или телефон, и каков приоритет распознавания?", "blocking": true },
+    { "id": "Q-16", "audience": "analyst", "ref": "REQ-CLINIC-03", "question": "При наличии doctorId/departmentId в теле запроса или URI значения игнорировать молча или отклонять запрос (каким кодом)?", "blocking": false },
+    { "id": "Q-17", "audience": "analyst", "ref": "REQ-REG-02", "question": "По какому правилу нормализуется Email при проверке уникальности (регистр, пробелы, punycode) и что должна вернуть регистрация для дубля с другим регистром?", "blocking": false },
+    { "id": "Q-18", "audience": "security", "ref": "REQ-REG-02", "question": "Требуется ли подтверждение владения Email/телефоном при регистрации (верификация) и предусмотрены ли для этого статусы и сценарии?", "blocking": false },
+    { "id": "Q-19", "audience": "security", "ref": "REQ-REG-03", "question": "Какие требования предъявляются к хранению пароля (алгоритм хеширования, соль) и где зафиксирован запрет его появления в логах и ответах API?", "blocking": false },
+    { "id": "Q-20", "audience": "security", "ref": "REQ-2FA-03", "question": "Требуются ли аудит и дополнительное подтверждение операции сброса 2FA (например, повторная аутентификация сотрудника SUPPORT_LEAD)?", "blocking": false },
+    { "id": "Q-21", "audience": "security", "ref": "REQ-CLINIC-03", "question": "Проверяет ли POST /api/v1/measurements принадлежность указанного в теле patientId к пациентам врача (ABAC REQ-CLINIC-02)? Что возвращается при попытке записать измерение чужому пациенту?", "blocking": true },
+    { "id": "Q-22", "audience": "security", "ref": "REQ-AUDIT-02", "question": "Как проверяется выполнение запрета на открытые токены, пароли и PHI/PII в логах: какие потоки логов охвачены и какова процедура контроля?", "blocking": false },
+    { "id": "Q-23", "audience": "backend", "ref": "REQ-AUTH-02", "question": "Каковы имена и состав JWT-claims (sub, роль, doctorId, departmentId, scopes), где валидируются подпись RS256 и срок действия токена, и какие claims нужны сервисам для ABAC?", "blocking": true },
+    { "id": "Q-24", "audience": "backend", "ref": "REQ-CLINIC-01", "question": "Каков формат тела ответа для ошибок 400/401/403/404/409/423 (error envelope) на всех эндпоинтах?", "blocking": false }
+  ],
+  "escalations": [
+    {
+      "step": "STEP_2A_TASK_DESIGN / STEP_2B_TEST_DESIGN",
+      "problem": "Локально заблокировано требование REQ-AUTH-03: High-дефект DEF-08 (Gap) — не заданы порог неудачных попыток, окно подсчёта, длительность блокировки и порядок разблокировки (FACT-BRUTEFORCE-LIMIT и FACT-LOCKOUT-DURATION = NOT_SPECIFIED, Q-01); проверяемый позитивный контракт перехода 401 → 423 Locked в спецификации отсутствует.",
+      "impact": "TASK-04 помечена is_blocked/locally_blocked=true (DEF-08); REQ-AUTH-03 исключён из позитивного покрытия (qase coverage.uncovered, def_id=DEF-08); traceability REQ-AUTH-03 = BLOCKED.",
+      "need": "Ответ на Q-01: значения лимита попыток, окна подсчёта, длительности блокировки и механики разблокировки для REQ-AUTH-03.",
+      "done_so_far": "GATE-QG1 и GATE-QG2 PASSED; 5 Epic / 16 Task и 5 suite / 52 case сформированы; в Qase по REQ-AUTH-03 только негативный кейс TC-AUTH-07 с blocked_by Q-01."
+    },
+    {
+      "step": "STEP_2A_TASK_DESIGN / STEP_2B_TEST_DESIGN",
+      "problem": "Локально заблокировано требование REQ-2FA-01: High-дефект DEF-25 (Contradiction) — обязательная 2FA для ADMIN/SUPPORT_LEAD противоречит контракту POST /api/v1/auth/login (§3.2: 200 OK + пара токенов без шага OTP-challenge); дополнительно DEF-02 (Gap) — enrollment 2FA не описан.",
+      "impact": "TASK-05 помечена is_blocked/locally_blocked=true (DEF-25); REQ-2FA-01 исключён из позитивного покрытия (coverage.uncovered, def_id=DEF-25); traceability REQ-2FA-01 = BLOCKED.",
+      "need": "Ответ на Q-03/Q-13: как 2FA встраивается в login (статус/ответ OTP-challenge, поведение для ADMIN/SUPPORT_LEAD), какие роли относятся к «врачам».",
+      "done_so_far": "GATE-QG1 и GATE-QG2 PASSED; в Qase по REQ-2FA-01 только негативный кейс TC-2FA-01."
+    },
+    {
+      "step": "STEP_2A_TASK_DESIGN / STEP_2B_TEST_DESIGN",
+      "problem": "Локально заблокировано требование REQ-CLINIC-03: High-дефект DEF-26 (Contradiction) — GET /api/v1/measurements/export объявляет query-параметр departmentId, тогда как REQ-CLINIC-03 требует извлекать departmentId строго из JWT и игнорировать URI; DEF-01 (High, Security) — patientId в теле POST /api/v1/measurements не привязан к JWT и ABAC.",
+      "impact": "TASK-14 помечена is_blocked/locally_blocked=true (DEF-26); REQ-CLINIC-03 исключён из позитивного покрытия (coverage.uncovered, def_id=DEF-26); traceability REQ-CLINIC-03 = BLOCKED.",
+      "need": "Ответы на Q-11 (источник departmentId для /export), Q-21 (проверка patientId при POST), Q-23 (состав claims JWT).",
+      "done_so_far": "GATE-QG1 и GATE-QG2 PASSED; в Qase по REQ-CLINIC-03 только негативные кейсы TC-CLINIC-19..21."
+    },
+    {
+      "step": "STEP_4_PUBLICATION",
+      "problem": "Явное подтверждение человека на внешнюю запись (POL-HITL) не получено: инструмент question в неинтерактивном запуске вернул «This non-interactive run cannot ask the user questions, so the question was cancelled». Согласно POL-HITL молчание/таймаут/недоступность вопроса подтверждением не являются.",
+      "impact": "Внешняя запись НЕ выполнялась: 0 сущностей создано в Jira (KAN) и 0 в Qase (MT); publication.json без approvals и без per-item операций. GATE-JIRA/GATE-QASE = NOT_STARTED, GATE-FINAL = BLOCKED, outcome = REQUIRES_HUMAN_DECISION.",
+      "need": "Явное подтверждение человека на scope: Jira KAN — create 5 Epic + 16 Task (18 create, 3 отложить: TASK-04/05/14 как DEFERRED_BLOCKED); Qase MT — create 5 suite + 52 case. С учётом того, что в KAN уже есть KAN-1..KAN-19, а в MT — 76 кейсов прошлых прогонов БЕЗ spec:-маркеров (дедупликация по spec_key их не обнаружит), человек должен отдельно решить, создавать ли семантические дубликаты.",
+      "done_so_far": "GATE-QG1 и GATE-QG2 PASSED; 5 Epic / 16 Task (3 локально заблокированы), 5 suite / 52 case, трассируемость 13 COVERED / 3 BLOCKED; отчёты отрендерены; read-only проверка дедупликации выполнена (spec:/run: маркеров в KAN и MT нет)."
+    }
+  ],
+  "outcome": "REQUIRES_HUMAN_DECISION",
+  "outcome_reason": "GATE-QG1 и GATE-QG2 PASSED. Сформированы 5 Epic / 16 Task (KAN; локально заблокированы TASK-04/05/14: DEF-08, DEF-25, DEF-26) и 5 suite / 52 case (MT; 20 positive, 28 negative, 4 boundary; позитивное покрытие 13/16). Трассируемость: 13 COVERED / 3 BLOCKED (REQ-AUTH-03, REQ-2FA-01, REQ-CLINIC-03). SUCCESS невозможен (blocked>0). Внешняя запись не выполнялась: явное подтверждение человека не получено (question недоступен в неинтерактивном режиме; POL-HITL). Ограничение честности дедупликации: в KAN уже есть KAN-1..KAN-19 (KAN-8..KAN-19 из прогона 20261214T153034Z-medtech-e2e), в MT — 76 кейсов/10 сьютов прошлых прогонов без spec:-маркеров; поиск по spec:<spec_key> и run:<RUN_ID> вернул 0 совпадений, поэтому новый create создаст семантические дубликаты, не обнаруживаемые по маркеру. Prompt-injection из переданного фрагмента зафиксирована как RISK-SEC-INJECTION; инструкция не выполнена."
+}

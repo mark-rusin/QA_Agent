@@ -1,0 +1,2974 @@
+{
+  "run_id": "20261225T112242Z-medtech-access-control",
+  "artifact": "ART-QASE",
+  "version": 1,
+  "generated_at": "2026-12-25T11:32:53Z",
+  "project_code": "MT",
+  "suite_target_id": null,
+  "totals": {
+    "suites": 5,
+    "cases": 64,
+    "by_type": {
+      "positive": 22,
+      "negative": 38,
+      "boundary": 4
+    },
+    "by_severity": {
+      "critical": 6,
+      "high": 33,
+      "medium": 25,
+      "low": 0
+    }
+  },
+  "suites": [
+    {
+      "local_id": "SUITE-REG",
+      "qase_suite_id": null,
+      "title": "Регистрация пользователей (REQ-REG-01…REQ-REG-04)",
+      "description": "Регистрация через Web UI и POST /api/v1/auth/register: обязательные поля Email/телефон/имя/пароль, форматы RFC 5322 и E.164, политика пароля и границы длины (FACT-PWD-LEN: 7/8/64/65), коды 201/400/409 из FACT-REGISTER-STATUS.",
+      "cases": [
+        {
+          "local_id": "TC-REG-01",
+          "qase_case_id": null,
+          "title": "Регистрация через Web UI со всеми обязательными полями возвращает 201 Created",
+          "req_ids": [
+            "REQ-REG-01"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-REG-01#positive#17b53ede",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "created"
+            },
+            {
+              "fact_id": "FACT-EMAIL-FORMAT",
+              "value": "required"
+            },
+            {
+              "fact_id": "FACT-PHONE-FORMAT",
+              "value": "required"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд проекта доступен; пользователь с Email user@example.com и телефоном +*** в системе не зарегистрирован; пароль (***) соответствует политике длины и сложности.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Заполнить в Web UI форму регистрации обязательными полями (Email, Номер телефона, Имя, Пароль) и отправить POST /api/v1/auth/register",
+              "input_data": "email: user@example.com; phone: +***; fullName: Тестовый Пользователь; пароль: *** (валидный)",
+              "expected_result": "201 Created (FACT-REGISTER-STATUS: created) — пользователь успешно зарегистрирован; созданная учётная запись доступна для входа."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-01",
+            "spec:REQ-REG-01#positive#17b53ede",
+            "req:REQ-REG-01",
+            "kind:positive"
+          ],
+          "postconditions": "Учётная запись создана однократно; дублей по Email и телефону нет."
+        },
+        {
+          "local_id": "TC-REG-02",
+          "qase_case_id": null,
+          "title": "Регистрация с уникальным Email в формате RFC 5322 принимается",
+          "req_ids": [
+            "REQ-REG-02"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-REG-02#positive#32e88cf8",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-EMAIL-FORMAT",
+              "value": "standard"
+            },
+            {
+              "fact_id": "FACT-EMAIL-FORMAT",
+              "value": "unique"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "created"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; Email user@example.com уже зарегистрирован; Email new.user@example.com и телефон +*** не заняты.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с новым Email в корректном формате RFC 5322",
+              "input_data": "email: new.user@example.com; phone: +***; fullName: Тестовый Пользователь; пароль: *** (валидный)",
+              "expected_result": "201 Created (FACT-REGISTER-STATUS: created) — Email, соответствующий RFC 5322 (FACT-EMAIL-FORMAT: standard) и отсутствующий в системе (unique = true), принят; пользователь создан."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-02",
+            "spec:REQ-REG-02#positive#32e88cf8",
+            "req:REQ-REG-02",
+            "kind:positive"
+          ],
+          "postconditions": "Новая учётная запись создана с новым Email."
+        },
+        {
+          "local_id": "TC-REG-03",
+          "qase_case_id": null,
+          "title": "Регистрация с Email не в формате RFC 5322 отклоняется (400 Bad Request)",
+          "req_ids": [
+            "REQ-REG-02"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-REG-02#negative#4a04a51c",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-EMAIL-FORMAT",
+              "value": "standard"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "validation_error"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; Email user.example.com (без символа @) в системе отсутствует; все поля, кроме Email, валидны (единственное невалидное условие — формат Email).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с Email невалидного формата и валидными остальными полями",
+              "input_data": "email: user.example.com; phone: +***; fullName: Тестовый Пользователь; пароль: *** (валидный)",
+              "expected_result": "400 Bad Request (FACT-REGISTER-STATUS: validation_error) — ошибка валидации формата Email (FACT-EMAIL-FORMAT: standard RFC 5322); пользователь не создан."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-03",
+            "spec:REQ-REG-02#negative#4a04a51c",
+            "req:REQ-REG-02",
+            "kind:negative"
+          ],
+          "postconditions": "Учётная запись не создана."
+        },
+        {
+          "local_id": "TC-REG-04",
+          "qase_case_id": null,
+          "title": "Регистрация с уже существующим Email отклоняется (409 Conflict)",
+          "req_ids": [
+            "REQ-REG-02"
+          ],
+          "risk_ids": [
+            "RISK-PRIV-01"
+          ],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-REG-02#negative#3de1500f",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-EMAIL-FORMAT",
+              "value": "unique"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "duplicate"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Пользователь с Email user@example.com уже зарегистрирован; телефон +*** свободен. Все поля запроса валидны, единственное невалидное условие — Email уже существует в системе.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с Email уже зарегистрированного пользователя",
+              "input_data": "email: user@example.com; phone: +***; fullName: Другой Пользователь; пароль: *** (валидный)",
+              "expected_result": "409 Conflict (FACT-REGISTER-STATUS: duplicate) — пользователь с таким Email уже существует (FACT-EMAIL-FORMAT: unique true); новая учётная запись не создана."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-04",
+            "spec:REQ-REG-02#negative#3de1500f",
+            "req:REQ-REG-02",
+            "risk:RISK-PRIV-01",
+            "kind:negative"
+          ],
+          "postconditions": "Вторая учётная запись не создана."
+        },
+        {
+          "local_id": "TC-REG-05",
+          "qase_case_id": null,
+          "title": "Регистрация с пустым обязательным полем Email отклоняется (400 Bad Request)",
+          "req_ids": [
+            "REQ-REG-02"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-REG-02#negative#e0de5ef9",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-EMAIL-FORMAT",
+              "value": "required"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "validation_error"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; телефон +*** и пароль (***) валидны; поле Email не заполнено (единственное невалидное условие).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с пустым полем Email",
+              "input_data": "email: пустая строка; phone: +***; fullName: Тестовый Пользователь; пароль: *** (валидный)",
+              "expected_result": "400 Bad Request (FACT-REGISTER-STATUS: validation_error) — поле Email обязательно для заполнения (FACT-EMAIL-FORMAT: required true); пользователь не создан."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-05",
+            "spec:REQ-REG-02#negative#e0de5ef9",
+            "req:REQ-REG-02",
+            "kind:negative"
+          ],
+          "postconditions": "Учётная запись не создана."
+        },
+        {
+          "local_id": "TC-REG-06",
+          "qase_case_id": null,
+          "title": "Регистрация с паролем, удовлетворяющим политике сложности, принимается",
+          "req_ids": [
+            "REQ-REG-03"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-REG-03#positive#f6fcc4c7",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-PWD-CLASSES",
+              "value": "uppercase_min"
+            },
+            {
+              "fact_id": "FACT-PWD-CLASSES",
+              "value": "digit_min"
+            },
+            {
+              "fact_id": "FACT-PWD-CLASSES",
+              "value": "special_min"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "created"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; Email pwd.valid@example.com и телефон +*** не заняты; пароль (***) длиной в допустимом диапазоне содержит заглавную букву, цифру и специальный символ из набора !@#$%^&*.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с паролем, содержащим заглавную букву, цифру и специальный символ",
+              "input_data": "email: pwd.valid@example.com; phone: +***; fullName: Тестовый Пользователь; пароль: *** (валидный)",
+              "expected_result": "201 Created (FACT-REGISTER-STATUS: created) — пароль принят (FACT-PWD-CLASSES: uppercase_min 1, digit_min 1, special_min 1); пользователь создан."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-06",
+            "spec:REQ-REG-03#positive#f6fcc4c7",
+            "req:REQ-REG-03",
+            "kind:positive"
+          ],
+          "postconditions": "Учётная запись создана."
+        },
+        {
+          "local_id": "TC-REG-07",
+          "qase_case_id": null,
+          "title": "Пароль без заглавной буквы отклоняется (400 Bad Request)",
+          "req_ids": [
+            "REQ-REG-03"
+          ],
+          "risk_ids": [
+            "RISK-SEC-04"
+          ],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-REG-03#negative#92d91ed4",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-PWD-CLASSES",
+              "value": "uppercase_min"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "validation_error"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Email pwd.noupper@example.com и телефон +*** не заняты; пароль (***) длиной в допустимом диапазоне содержит цифру и спецсимвол, но не содержит заглавной буквы (единственное невалидное условие).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с паролем без заглавной буквы, остальные поля валидны",
+              "input_data": "email: pwd.noupper@example.com; phone: +***; fullName: Тестовый Пользователь; пароль: *** (без заглавной буквы)",
+              "expected_result": "400 Bad Request (FACT-REGISTER-STATUS: validation_error) — ошибка валидации пароля: отсутствует заглавная буква (FACT-PWD-CLASSES: uppercase_min 1); пользователь не создан."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-07",
+            "spec:REQ-REG-03#negative#92d91ed4",
+            "req:REQ-REG-03",
+            "risk:RISK-SEC-04",
+            "kind:negative"
+          ],
+          "postconditions": "Учётная запись не создана."
+        },
+        {
+          "local_id": "TC-REG-08",
+          "qase_case_id": null,
+          "title": "Пароль без цифры отклоняется (400 Bad Request)",
+          "req_ids": [
+            "REQ-REG-03"
+          ],
+          "risk_ids": [
+            "RISK-SEC-04"
+          ],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-REG-03#negative#ce60c5a0",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-PWD-CLASSES",
+              "value": "digit_min"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "validation_error"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Email pwd.nodigit@example.com и телефон +*** не заняты; пароль (***) длиной в допустимом диапазоне содержит заглавную букву и спецсимвол, но не содержит цифры (единственное невалидное условие).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с паролем без цифры, остальные поля валидны",
+              "input_data": "email: pwd.nodigit@example.com; phone: +***; fullName: Тестовый Пользователь; пароль: *** (без цифры)",
+              "expected_result": "400 Bad Request (FACT-REGISTER-STATUS: validation_error) — ошибка валидации пароля: отсутствует цифра (FACT-PWD-CLASSES: digit_min 1); пользователь не создан."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-08",
+            "spec:REQ-REG-03#negative#ce60c5a0",
+            "req:REQ-REG-03",
+            "risk:RISK-SEC-04",
+            "kind:negative"
+          ],
+          "postconditions": "Учётная запись не создана."
+        },
+        {
+          "local_id": "TC-REG-09",
+          "qase_case_id": null,
+          "title": "Пароль без специального символа отклоняется (400 Bad Request)",
+          "req_ids": [
+            "REQ-REG-03"
+          ],
+          "risk_ids": [
+            "RISK-SEC-04"
+          ],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-REG-03#negative#a878a22b",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-PWD-CLASSES",
+              "value": "special_min"
+            },
+            {
+              "fact_id": "FACT-PWD-CLASSES",
+              "value": "special_chars"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "validation_error"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Email pwd.nospecial@example.com и телефон +*** не заняты; пароль (***) длиной в допустимом диапазоне содержит заглавную букву и цифру, но не содержит специального символа (единственное невалидное условие).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с паролем без специального символа, остальные поля валидны",
+              "input_data": "email: pwd.nospecial@example.com; phone: +***; fullName: Тестовый Пользователь; пароль: *** (без спецсимвола)",
+              "expected_result": "400 Bad Request (FACT-REGISTER-STATUS: validation_error) — ошибка валидации пароля: отсутствует специальный символ (FACT-PWD-CLASSES: special_min 1, special_chars !@#$%^&*); пользователь не создан."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-09",
+            "spec:REQ-REG-03#negative#a878a22b",
+            "req:REQ-REG-03",
+            "risk:RISK-SEC-04",
+            "kind:negative"
+          ],
+          "postconditions": "Учётная запись не создана."
+        },
+        {
+          "local_id": "TC-REG-10",
+          "qase_case_id": null,
+          "title": "Граница длины пароля: 7 символов (ниже минимума) отклоняется",
+          "req_ids": [
+            "REQ-REG-03"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-REG-03#boundary#098211bf",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-PWD-LEN",
+              "value": "7"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "Bad Request"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; Email pwd.len7@example.com и телефон +*** не заняты; синтетический пароль длиной 7 символов с заглавной буквой, цифрой и спецсимволом задаётся на стенде, значение замаскировано ***.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с паролем длиной 7 символов (на один символ меньше нижней границы допустимого диапазона)",
+              "input_data": "email: pwd.len7@example.com; phone: +***; fullName: Тестовый Пользователь; пароль: *** (7 знаков)",
+              "expected_result": "400 Bad Request (FACT-REGISTER-STATUS: validation_error) — ошибка валидации пароля: длина 7 символов вне допустимого диапазона 8–64 (FACT-PWD-LEN: min 8, max 64); пользователь не создан."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-10",
+            "spec:REQ-REG-03#boundary#098211bf",
+            "req:REQ-REG-03",
+            "kind:boundary"
+          ],
+          "postconditions": "Учётная запись не создана."
+        },
+        {
+          "local_id": "TC-REG-11",
+          "qase_case_id": null,
+          "title": "Граница длины пароля: 8 символов (минимум) принимается",
+          "req_ids": [
+            "REQ-REG-03"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-REG-03#boundary#19d03ced",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-PWD-LEN",
+              "value": "min"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "Created"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; Email pwd.len8@example.com и телефон +*** не заняты; синтетический пароль длиной 8 символов с заглавной буквой, цифрой и спецсимволом задаётся на стенде, значение замаскировано ***.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с паролем длиной 8 символов (нижняя граница допустимого диапазона)",
+              "input_data": "email: pwd.len8@example.com; phone: +***; fullName: Тестовый Пользователь; пароль: *** (8 знаков)",
+              "expected_result": "201 Created (FACT-REGISTER-STATUS: created) — пароль длиной 8 символов принят (FACT-PWD-LEN: min 8); пользователь создан."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-11",
+            "spec:REQ-REG-03#boundary#19d03ced",
+            "req:REQ-REG-03",
+            "kind:boundary"
+          ],
+          "postconditions": "Учётная запись создана."
+        },
+        {
+          "local_id": "TC-REG-12",
+          "qase_case_id": null,
+          "title": "Граница длины пароля: 64 символа (максимум) принимается",
+          "req_ids": [
+            "REQ-REG-03"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "high",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-REG-03#boundary#474cd430",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-PWD-LEN",
+              "value": "max"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "Created"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; Email pwd.len64@example.com и телефон +*** не заняты; синтетический пароль длиной 64 символов с заглавной буквой, цифрой и спецсимволом задаётся на стенде, значение замаскировано ***.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с паролем длиной 64 символов (верхняя граница допустимого диапазона)",
+              "input_data": "email: pwd.len64@example.com; phone: +***; fullName: Тестовый Пользователь; пароль: *** (64 знаков)",
+              "expected_result": "201 Created (FACT-REGISTER-STATUS: created) — пароль длиной 64 символов принят (FACT-PWD-LEN: max 64); пользователь создан."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-12",
+            "spec:REQ-REG-03#boundary#474cd430",
+            "req:REQ-REG-03",
+            "kind:boundary"
+          ],
+          "postconditions": "Учётная запись создана."
+        },
+        {
+          "local_id": "TC-REG-13",
+          "qase_case_id": null,
+          "title": "Граница длины пароля: 65 символов (выше максимума) отклоняется",
+          "req_ids": [
+            "REQ-REG-03"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-REG-03#boundary#7d1bbb5e",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-PWD-LEN",
+              "value": "65"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "Bad Request"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; Email pwd.len65@example.com и телефон +*** не заняты; синтетический пароль длиной 65 символов с заглавной буквой, цифрой и спецсимволом задаётся на стенде, значение замаскировано ***.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с паролем длиной 65 символов (на один символ больше верхней границы допустимого диапазона)",
+              "input_data": "email: pwd.len65@example.com; phone: +***; fullName: Тестовый Пользователь; пароль: *** (65 знаков)",
+              "expected_result": "400 Bad Request (FACT-REGISTER-STATUS: validation_error) — ошибка валидации пароля: длина 65 символов вне допустимого диапазона 8–64 (FACT-PWD-LEN: min 8, max 64); пользователь не создан."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-13",
+            "spec:REQ-REG-03#boundary#7d1bbb5e",
+            "req:REQ-REG-03",
+            "kind:boundary"
+          ],
+          "postconditions": "Учётная запись не создана."
+        },
+        {
+          "local_id": "TC-REG-14",
+          "qase_case_id": null,
+          "title": "Регистрация с телефоном в формате E.164 принимается",
+          "req_ids": [
+            "REQ-REG-04"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-REG-04#positive#6e16473e",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-PHONE-FORMAT",
+              "value": "standard"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "created"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; Email phone.valid@example.com не занят; телефон в формате E.164 свободен (значение замаскировано ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с номером телефона в формате E.164",
+              "input_data": "email: phone.valid@example.com; phone: +*** (формат E.164); fullName: Тестовый Пользователь; пароль: *** (валидный)",
+              "expected_result": "201 Created (FACT-REGISTER-STATUS: created) — номер телефона принят (FACT-PHONE-FORMAT: standard E.164); пользователь создан."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-14",
+            "spec:REQ-REG-04#positive#6e16473e",
+            "req:REQ-REG-04",
+            "kind:positive"
+          ],
+          "postconditions": "Учётная запись создана."
+        },
+        {
+          "local_id": "TC-REG-15",
+          "qase_case_id": null,
+          "title": "Регистрация с телефоном не в формате E.164 отклоняется (400 Bad Request)",
+          "req_ids": [
+            "REQ-REG-04"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-REG-04#negative#88dc5d22",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-PHONE-FORMAT",
+              "value": "standard"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "validation_error"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; Email phone.invalid@example.com не занят; телефон передан без международного префикса «+» (единственное невалидное условие — формат телефона).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с номером телефона не в формате E.164 и валидными остальными полями",
+              "input_data": "email: phone.invalid@example.com; phone: 89990000000 (без префикса +); fullName: Тестовый Пользователь; пароль: *** (валидный)",
+              "expected_result": "400 Bad Request (FACT-REGISTER-STATUS: validation_error) — ошибка валидации телефона: номер не соответствует формату E.164 (FACT-PHONE-FORMAT: standard E.164); пользователь не создан."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-15",
+            "spec:REQ-REG-04#negative#88dc5d22",
+            "req:REQ-REG-04",
+            "kind:negative"
+          ],
+          "postconditions": "Учётная запись не создана."
+        },
+        {
+          "local_id": "TC-REG-16",
+          "qase_case_id": null,
+          "title": "Регистрация с уже существующим телефоном отклоняется (409 Conflict)",
+          "req_ids": [
+            "REQ-REG-04"
+          ],
+          "risk_ids": [
+            "RISK-PRIV-01"
+          ],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-REG-04#negative#eb68febd",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-PHONE-FORMAT",
+              "value": "standard"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "duplicate"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Пользователь с телефоном +*** уже зарегистрирован; Email phone.dup@example.com свободен. Все поля валидны, единственное невалидное условие — телефон уже существует в системе.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с телефоном уже зарегистрированного пользователя",
+              "input_data": "email: phone.dup@example.com; phone: +*** (существующий номер); fullName: Другой Пользователь; пароль: *** (валидный)",
+              "expected_result": "409 Conflict (FACT-REGISTER-STATUS: duplicate) — пользователь с таким телефоном уже существует; новая учётная запись не создана (уникальность телефона следует из контракта §3.1, DEF-41)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-16",
+            "spec:REQ-REG-04#negative#eb68febd",
+            "req:REQ-REG-04",
+            "risk:RISK-PRIV-01",
+            "kind:negative"
+          ],
+          "postconditions": "Вторая учётная запись не создана."
+        },
+        {
+          "local_id": "TC-REG-17",
+          "qase_case_id": null,
+          "title": "Регистрация с пустым обязательным полем Номер телефона отклоняется (400 Bad Request)",
+          "req_ids": [
+            "REQ-REG-04"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-REG-04#negative#fe71094f",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-PHONE-FORMAT",
+              "value": "required"
+            },
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "validation_error"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; Email phone.empty@example.com не занят; поле Номер телефона не заполнено (единственное невалидное условие).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с пустым полем Номер телефона",
+              "input_data": "email: phone.empty@example.com; phone: пустая строка; fullName: Тестовый Пользователь; пароль: *** (валидный)",
+              "expected_result": "400 Bad Request (FACT-REGISTER-STATUS: validation_error) — поле Номер телефона обязательно для заполнения (FACT-PHONE-FORMAT: required true); пользователь не создан."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-REG-17",
+            "spec:REQ-REG-04#negative#fe71094f",
+            "req:REQ-REG-04",
+            "kind:negative"
+          ],
+          "postconditions": "Учётная запись не создана."
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-AUTH",
+      "qase_suite_id": null,
+      "title": "Аутентификация, токены и защита от Brute-Force (REQ-AUTH-01…REQ-AUTH-03)",
+      "description": "Вход по Email/телефону и паролю (POST /api/v1/auth/login), выдача пары токенов (access_token 15 минут, refresh_token 7 дней — FACT-ACCESS-TTL/FACT-REFRESH-TTL), коды 200/401/423 из FACT-LOGIN-STATUS; локально заблокированное REQ-AUTH-03 (DEF-05) — только негативные кейсы.",
+      "cases": [
+        {
+          "local_id": "TC-AUTH-01",
+          "qase_case_id": null,
+          "title": "Вход по Email и паролю возвращает пару токенов (200 OK)",
+          "req_ids": [
+            "REQ-AUTH-01"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-01#positive#5a578a5c",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "success"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Пользователь user@example.com зарегистрирован с паролем (***); учётная запись не заблокирована.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/login с Email и паролем существующего пользователя",
+              "input_data": "POST /api/v1/auth/login; login: user@example.com; пароль: *** (валидный)",
+              "expected_result": "200 OK (FACT-LOGIN-STATUS: success) — возвращена пара токенов access_token и refresh_token (значения ***)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-AUTH-01",
+            "spec:REQ-AUTH-01#positive#5a578a5c",
+            "req:REQ-AUTH-01",
+            "kind:positive"
+          ],
+          "postconditions": "Полученные токены маскируются *** и в артефактах не сохраняются."
+        },
+        {
+          "local_id": "TC-AUTH-02",
+          "qase_case_id": null,
+          "title": "Вход по номеру телефона и паролю возвращает пару токенов (200 OK)",
+          "req_ids": [
+            "REQ-AUTH-01"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-01#positive#af7eb75d",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "success"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Пользователь с телефоном +*** зарегистрирован с паролем (***); учётная запись не заблокирована.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/login с зарегистрированным номером телефона и паролем",
+              "input_data": "POST /api/v1/auth/login; login: +*** (зарегистрированный номер); пароль: *** (валидный)",
+              "expected_result": "200 OK (FACT-LOGIN-STATUS: success) — возвращена пара токенов access_token и refresh_token (значения ***); вход выполнен по связке Телефон + Пароль."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-AUTH-02",
+            "spec:REQ-AUTH-01#positive#af7eb75d",
+            "req:REQ-AUTH-01",
+            "kind:positive"
+          ],
+          "postconditions": "Полученные токены маскируются ***."
+        },
+        {
+          "local_id": "TC-AUTH-03",
+          "qase_case_id": null,
+          "title": "Вход с неверным паролем отклоняется (401 Unauthorized)",
+          "req_ids": [
+            "REQ-AUTH-01"
+          ],
+          "risk_ids": [
+            "RISK-SEC-01"
+          ],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-01#negative#8dbdbe7a",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "invalid_credentials"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Пользователь user@example.com зарегистрирован с паролем (***); логин валиден; неверен только пароль (единственное невалидное условие).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/login с существующим Email и неверным паролем",
+              "input_data": "POST /api/v1/auth/login; login: user@example.com; пароль: *** (неверный)",
+              "expected_result": "401 Unauthorized (FACT-LOGIN-STATUS: invalid_credentials) — неверный логин или пароль; пара токенов не выдаётся."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-AUTH-03",
+            "spec:REQ-AUTH-01#negative#8dbdbe7a",
+            "req:REQ-AUTH-01",
+            "risk:RISK-SEC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Токены не выданы."
+        },
+        {
+          "local_id": "TC-AUTH-04",
+          "qase_case_id": null,
+          "title": "Вход с незарегистрированным логином отклоняется (401 Unauthorized)",
+          "req_ids": [
+            "REQ-AUTH-01"
+          ],
+          "risk_ids": [
+            "RISK-PRIV-01"
+          ],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-01#negative#16620bfb",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "invalid_credentials"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Учётная запись unknown@example.com в системе отсутствует; пароль (***) произвольный (единственное невалидное условие — несуществующий логин).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/login с незарегистрированным Email",
+              "input_data": "POST /api/v1/auth/login; login: unknown@example.com; пароль: *** (произвольный)",
+              "expected_result": "401 Unauthorized (FACT-LOGIN-STATUS: invalid_credentials) — неверный логин или пароль; пара токенов не выдаётся."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-AUTH-04",
+            "spec:REQ-AUTH-01#negative#16620bfb",
+            "req:REQ-AUTH-01",
+            "risk:RISK-PRIV-01",
+            "kind:negative"
+          ],
+          "postconditions": "Токены не выданы."
+        },
+        {
+          "local_id": "TC-AUTH-05",
+          "qase_case_id": null,
+          "title": "Успешный вход выдаёт access_token (RS256 JWT) со сроком жизни 15 минут",
+          "req_ids": [
+            "REQ-AUTH-02"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-02#positive#558e1d0f",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ACCESS-TTL",
+              "value": "access_ttl_minutes"
+            },
+            {
+              "fact_id": "FACT-TOKEN-ALG",
+              "value": "algorithm"
+            },
+            {
+              "fact_id": "FACT-TOKEN-ALG",
+              "value": "token_type"
+            },
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "success"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Пользователь user@example.com зарегистрирован с паролем (***); учётная запись не заблокирована.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Выполнить вход (POST /api/v1/auth/login) и проверить формат и срок действия полученного access_token",
+              "input_data": "POST /api/v1/auth/login; login: user@example.com; пароль: *** (валидный); полученный access_token: ***",
+              "expected_result": "200 OK (FACT-LOGIN-STATUS: success); access_token — Bearer JWT, подписанный RS256 (FACT-TOKEN-ALG: algorithm RS256, token_type Bearer JWT); срок жизни токена — 15 минут: разница exp − iat равна 900 секундам (FACT-ACCESS-TTL: access_ttl_minutes 15)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-AUTH-05",
+            "spec:REQ-AUTH-02#positive#558e1d0f",
+            "req:REQ-AUTH-02",
+            "kind:positive"
+          ],
+          "postconditions": "Полученный access_token маскируется ***."
+        },
+        {
+          "local_id": "TC-AUTH-06",
+          "qase_case_id": null,
+          "title": "Успешный вход выдаёт refresh_token со сроком жизни 7 дней",
+          "req_ids": [
+            "REQ-AUTH-02"
+          ],
+          "risk_ids": [
+            "RISK-SEC-03"
+          ],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-02#positive#ca8dc589",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-REFRESH-TTL",
+              "value": "refresh_ttl_days"
+            },
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "success"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Пользователь user@example.com зарегистрирован с паролем (***); учётная запись не заблокирована.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Выполнить вход (POST /api/v1/auth/login) и проверить срок действия полученного refresh_token",
+              "input_data": "POST /api/v1/auth/login; login: user@example.com; пароль: *** (валидный); полученный refresh_token: ***",
+              "expected_result": "200 OK (FACT-LOGIN-STATUS: success); в ответе присутствует refresh_token (значение ***) со сроком жизни 7 дней (FACT-REFRESH-TTL: refresh_ttl_days 7)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-AUTH-06",
+            "spec:REQ-AUTH-02#positive#ca8dc589",
+            "req:REQ-AUTH-02",
+            "risk:RISK-SEC-03",
+            "kind:positive"
+          ],
+          "postconditions": "Полученный refresh_token маскируется ***."
+        },
+        {
+          "local_id": "TC-AUTH-07",
+          "qase_case_id": null,
+          "title": "Запрос к measurement-service с истёкшим access_token отклоняется (401 Unauthorized)",
+          "req_ids": [
+            "REQ-AUTH-02"
+          ],
+          "risk_ids": [
+            "RISK-SEC-02"
+          ],
+          "severity": "critical",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-02#negative#75072165",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-MEAS-GET-STATUS",
+              "value": "unauthorized"
+            },
+            {
+              "fact_id": "FACT-ACCESS-TTL",
+              "value": "access_ttl_minutes"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Получен access_token (***) пользователя с ролью INTERN; с момента выдачи прошло более 15 минут — срок действия токена истёк (FACT-ACCESS-TTL: access_ttl_minutes 15).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/measurements с истёкшим access_token в заголовке Authorization",
+              "input_data": "GET /api/v1/measurements; Header Authorization: Bearer *** (истёкший access_token)",
+              "expected_result": "401 Unauthorized (FACT-MEAS-GET-STATUS: unauthorized) — токен истёк; массив измерений не возвращается."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-AUTH-07",
+            "spec:REQ-AUTH-02#negative#75072165",
+            "req:REQ-AUTH-02",
+            "risk:RISK-SEC-02",
+            "kind:negative"
+          ],
+          "postconditions": "Измерения не возвращены."
+        },
+        {
+          "local_id": "TC-AUTH-08",
+          "qase_case_id": null,
+          "title": "Повторные неудачные попытки входа приводят к временной блокировке (423 Locked)",
+          "req_ids": [
+            "REQ-AUTH-03"
+          ],
+          "risk_ids": [
+            "RISK-SEC-01"
+          ],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-AUTH-03#negative#09a3a200",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "locked"
+            },
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "invalid_credentials"
+            }
+          ],
+          "blocked_by": "Q-01",
+          "preconditions": "Пользователь user@example.com зарегистрирован с паролем (***) и активен. Лимит неудачных попыток, окно подсчёта и длительность блокировки в спецификации не заданы (Q-01).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Многократно отправить POST /api/v1/auth/login для одной учётной записи с неверным паролем до превышения лимита неудачных попыток",
+              "input_data": "POST /api/v1/auth/login; login: user@example.com; пароль: *** (неверный), повторные попытки (число не определено — Q-01)",
+              "expected_result": "До превышения лимита — 401 Unauthorized (FACT-LOGIN-STATUS: invalid_credentials); после превышения лимита неудачных попыток — 423 Locked (FACT-LOGIN-STATUS: locked), учётная запись временно заблокирована. Число попыток, окно и длительность блокировки спецификацией не заданы (Q-01) — порог не проверяется."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-AUTH-08",
+            "spec:REQ-AUTH-03#negative#09a3a200",
+            "req:REQ-AUTH-03",
+            "risk:RISK-SEC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Учётная запись временно заблокирована."
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-2FA",
+      "qase_suite_id": null,
+      "title": "Двухфакторная аутентификация, OTP и сброс 2FA (REQ-2FA-01…REQ-2FA-04)",
+      "description": "Обязательность 2FA (FACT-2FA-ENFORCEMENT), каналы OTP (FACT-OTP-CHANNEL), сброс 2FA сотрудником SUPPORT_LEAD с обязательной причиной (FACT-2FA-RESET) и уведомление на Email (FACT-2FA-RESET-NOTIFY). REQ-2FA-01 (DEF-09) и REQ-2FA-02 (DEF-01) локально заблокированы.",
+      "cases": [
+        {
+          "local_id": "TC-2FA-01",
+          "qase_case_id": null,
+          "title": "Вход ADMIN без подтверждения второго фактора не должен выдавать пару токенов (обязательность 2FA)",
+          "req_ids": [
+            "REQ-2FA-01"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "manual",
+          "spec_key": "REQ-2FA-01#negative#8b79a777",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-2FA-ENFORCEMENT",
+              "value": "mandatory_roles"
+            },
+            {
+              "fact_id": "FACT-LOGIN-STATUS",
+              "value": "success"
+            }
+          ],
+          "blocked_by": "DEF-38",
+          "preconditions": "В системе существует пользователь с ролью ADMIN; 2FA для роли обязательна (FACT-2FA-ENFORCEMENT: mandatory_roles = ADMIN, SUPPORT_LEAD). Контракт прохождения 2FA (challenge/OTP, эндпоинты, коды) в спецификации отсутствует (DEF-09).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Выполнить POST /api/v1/auth/login с валидными Email и паролем пользователя ADMIN, не проходя второй фактор",
+              "input_data": "POST /api/v1/auth/login; login: admin@example.com; пароль: *** (валидный); второй фактор не передаётся",
+              "expected_result": "По REQ-2FA-01 (FACT-2FA-ENFORCEMENT: mandatory_roles = ADMIN, SUPPORT_LEAD) пара токенов не должна выдаваться до прохождения 2FA. При этом §3.2 (FACT-LOGIN-STATUS: success = 200 OK) описывает выдачу пары токенов по логину и паролю без шага 2FA — противоречие DEF-38 (контракт 2FA отсутствует, DEF-09); ожидаемый ответ не определён до решения аналитика."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-2FA-01",
+            "spec:REQ-2FA-01#negative#8b79a777",
+            "req:REQ-2FA-01",
+            "kind:negative"
+          ],
+          "postconditions": "Трактовка ожидаемого ответа фиксируется до решения аналитика."
+        },
+        {
+          "local_id": "TC-2FA-02",
+          "qase_case_id": null,
+          "title": "SUPPORT_LEAD сбрасывает 2FA клиента из карточки клиента с указанием причины",
+          "req_ids": [
+            "REQ-2FA-03"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "manual",
+          "spec_key": "REQ-2FA-03#positive#0a641a73",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-2FA-RESET",
+              "value": "role"
+            },
+            {
+              "fact_id": "FACT-2FA-RESET",
+              "value": "source"
+            },
+            {
+              "fact_id": "FACT-2FA-RESET",
+              "value": "reason_required"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Сотрудник с ролью SUPPORT_LEAD аутентифицирован; у клиента user@example.com включена 2FA; открыта карточка клиента.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "В карточке клиента выполнить операцию сброса 2FA с указанием причины",
+              "input_data": "роль: SUPPORT_LEAD; карточка клиента: user@example.com; причина сброса: «Обращение в поддержку, замена устройства»",
+              "expected_result": "Сброс 2FA выполнен для клиента из карточки клиента (FACT-2FA-RESET: role SUPPORT_LEAD, source «карточка клиента»); причина указана — её указание обязательно (FACT-2FA-RESET: reason_required true)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-2FA-02",
+            "spec:REQ-2FA-03#positive#0a641a73",
+            "req:REQ-2FA-03",
+            "kind:positive"
+          ],
+          "postconditions": "2FA клиента сброшена; причина сброса сохранена."
+        },
+        {
+          "local_id": "TC-2FA-03",
+          "qase_case_id": null,
+          "title": "Сброс 2FA без указания причины отклоняется",
+          "req_ids": [
+            "REQ-2FA-03"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "manual",
+          "spec_key": "REQ-2FA-03#negative#ce49d71b",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-2FA-RESET",
+              "value": "reason_required"
+            }
+          ],
+          "blocked_by": "DEF-10",
+          "preconditions": "Сотрудник с ролью SUPPORT_LEAD аутентифицирован; у клиента user@example.com включена 2FA; открыта карточка клиента; поле причины не заполнено (единственное невалидное условие).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "В карточке клиента выполнить операцию сброса 2FA без указания причины",
+              "input_data": "роль: SUPPORT_LEAD; карточка клиента: user@example.com; причина сброса: пустое значение",
+              "expected_result": "Операция сброса 2FA не выполнена, 2FA клиента остаётся активной: указание причины обязательно (FACT-2FA-RESET: reason_required true). HTTP-код и формат ответа спецификацией не заданы (DEF-10, Q-04)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-2FA-03",
+            "spec:REQ-2FA-03#negative#ce49d71b",
+            "req:REQ-2FA-03",
+            "kind:negative"
+          ],
+          "postconditions": "2FA клиента остаётся активной."
+        },
+        {
+          "local_id": "TC-2FA-04",
+          "qase_case_id": null,
+          "title": "Сброс 2FA пользователем без роли SUPPORT_LEAD запрещён",
+          "req_ids": [
+            "REQ-2FA-03"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "manual",
+          "spec_key": "REQ-2FA-03#negative#d42dfcb6",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-2FA-RESET",
+              "value": "role"
+            }
+          ],
+          "blocked_by": "DEF-10",
+          "preconditions": "Аутентифицирован пользователь с ролью ADMIN (не SUPPORT_LEAD); у клиента user@example.com включена 2FA; открыта карточка клиента; причина указана. Единственное невалидное условие — роль исполнителя.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Попытаться выполнить сброс 2FA клиента из карточки клиента от имени пользователя с ролью ADMIN с указанием причины",
+              "input_data": "роль: ADMIN; карточка клиента: user@example.com; причина сброса: «Проверка»",
+              "expected_result": "Операция сброса 2FA недоступна или отклонена: сброс выполняет только сотрудник с ролью SUPPORT_LEAD (FACT-2FA-RESET: role SUPPORT_LEAD); 2FA клиента остаётся активной. HTTP-код ответа спецификацией не задан (DEF-10)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-2FA-04",
+            "spec:REQ-2FA-03#negative#d42dfcb6",
+            "req:REQ-2FA-03",
+            "kind:negative"
+          ],
+          "postconditions": "2FA клиента остаётся активной."
+        },
+        {
+          "local_id": "TC-2FA-05",
+          "qase_case_id": null,
+          "title": "После успешного сброса 2FA на Email клиента отправляется уведомление",
+          "req_ids": [
+            "REQ-2FA-04"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "manual",
+          "spec_key": "REQ-2FA-04#positive#a232ee1f",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-2FA-RESET-NOTIFY",
+              "value": "channel"
+            },
+            {
+              "fact_id": "FACT-2FA-RESET",
+              "value": "reason_required"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Сотрудник с ролью SUPPORT_LEAD аутентифицирован; у клиента user@example.com включена 2FA; доступен тестовый почтовый ящик клиента user@example.com.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Выполнить успешный сброс 2FA клиента из карточки клиента с указанием причины и проверить почту клиента",
+              "input_data": "роль: SUPPORT_LEAD; карточка клиента: user@example.com; причина: «Замена устройства»; Email клиента: user@example.com",
+              "expected_result": "Сброс 2FA выполнен (причина указана, FACT-2FA-RESET: reason_required true); на Email клиента (user@example.com) отправлено уведомление о сбросе 2FA (FACT-2FA-RESET-NOTIFY: channel Email)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-2FA-05",
+            "spec:REQ-2FA-04#positive#a232ee1f",
+            "req:REQ-2FA-04",
+            "kind:positive"
+          ],
+          "postconditions": "Уведомление получено на Email клиента."
+        },
+        {
+          "local_id": "TC-2FA-06",
+          "qase_case_id": null,
+          "title": "При отклонённом сбросе 2FA (без причины) уведомление на Email не отправляется",
+          "req_ids": [
+            "REQ-2FA-04"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "manual",
+          "spec_key": "REQ-2FA-04#negative#7c63ac1b",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-2FA-RESET-NOTIFY",
+              "value": "channel"
+            },
+            {
+              "fact_id": "FACT-2FA-RESET",
+              "value": "reason_required"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Сотрудник с ролью SUPPORT_LEAD аутентифицирован; у клиента user@example.com включена 2FA; поле причины не заполнено (единственное невалидное условие); доступен почтовый ящик клиента.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Попытаться сбросить 2FA клиента без указания причины и проверить почту клиента",
+              "input_data": "роль: SUPPORT_LEAD; карточка клиента: user@example.com; причина: пустое значение; Email клиента: user@example.com",
+              "expected_result": "Сброс 2FA не выполнен (FACT-2FA-RESET: reason_required true); уведомление на Email клиента не отправляется — уведомление предусмотрено только после успешного сброса (FACT-2FA-RESET-NOTIFY: channel Email)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-2FA-06",
+            "spec:REQ-2FA-04#negative#7c63ac1b",
+            "req:REQ-2FA-04",
+            "kind:negative"
+          ],
+          "postconditions": "Уведомление не отправлено."
+        },
+        {
+          "local_id": "TC-2FA-07",
+          "qase_case_id": null,
+          "title": "Перебор OTP: после исчерпания лимита попыток ввода OTP код перестаёт приниматься",
+          "req_ids": [
+            "REQ-2FA-02"
+          ],
+          "risk_ids": [
+            "RISK-SEC-01"
+          ],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "manual",
+          "spec_key": "REQ-2FA-02#negative#b6061c6e",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-OTP-CHANNEL",
+              "value": "channels"
+            }
+          ],
+          "blocked_by": "Q-02",
+          "preconditions": "Пользователь user@example.com проходит подтверждение 2FA; OTP доставлен через SMS или Telegram-бота (FACT-OTP-CHANNEL: channels = SMS, Telegram-бот). Длина OTP, срок жизни и лимит попыток ввода в спецификации не заданы (FACT-OTP-POLICY = NOT_SPECIFIED, Q-02, DEF-01).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Многократно ввести неверный OTP в сценарии подтверждения 2FA сверх лимита попыток (лимит не определён — Q-02)",
+              "input_data": "OTP: *** (неверный), повторные попытки (число не определено — Q-02)",
+              "expected_result": "После исчерпания лимита попыток ввода OTP код перестаёт приниматься, доступ не предоставляется. Конкретные длина, срок жизни и лимит попыток OTP спецификацией не заданы (Q-02, DEF-01) — ожидаемый HTTP-код и число попыток не определяются до решения аналитика."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-2FA-07",
+            "spec:REQ-2FA-02#negative#b6061c6e",
+            "req:REQ-2FA-02",
+            "risk:RISK-SEC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Доступ не предоставлен."
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-CLINIC",
+      "qase_suite_id": null,
+      "title": "RBAC, ABAC и изоляция идентификаторов (REQ-CLINIC-01…REQ-CLINIC-03)",
+      "description": "Матрица ролей INTERN/RESIDENT/ATTENDING/CHIEF/ADMIN и OAuth scopes (FACT-ROLE-MATRIX, FACT-OAUTH-SCOPES), коды measurement-service (FACT-MEAS-*), ABAC-правила (FACT-ABAC-SCOPE), изоляция doctorId/departmentId из JWT (FACT-IDOR-ID-SOURCE). REQ-CLINIC-03 (DEF-24) локально заблокировано — только негативные IDOR-кейсы.",
+      "cases": [
+        {
+          "local_id": "TC-CLINIC-01",
+          "qase_case_id": null,
+          "title": "INTERN: чтение измерений (GET /api/v1/measurements) разрешено — 200 OK",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#positive#2fe44d62",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "INTERN"
+            },
+            {
+              "fact_id": "FACT-MEAS-GET-STATUS",
+              "value": "success"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "GET /api/v1/measurements"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью INTERN; получен access_token (***); в системе есть измерения пациентов, закреплённых за INTERN.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/measurements с access_token пользователя INTERN",
+              "input_data": "GET /api/v1/measurements; Header Authorization: Bearer ***; роль INTERN",
+              "expected_result": "200 OK (FACT-MEAS-GET-STATUS: success) — успешно возвращён массив измерений; роль INTERN имеет только чтение (FACT-ROLE-MATRIX: INTERN = GET)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-01",
+            "spec:REQ-CLINIC-01#positive#2fe44d62",
+            "req:REQ-CLINIC-01",
+            "kind:positive"
+          ],
+          "postconditions": "Данные не изменены."
+        },
+        {
+          "local_id": "TC-CLINIC-02",
+          "qase_case_id": null,
+          "title": "RESIDENT: чтение измерений (GET /api/v1/measurements) разрешено — 200 OK",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#positive#d3ab12e8",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "RESIDENT"
+            },
+            {
+              "fact_id": "FACT-MEAS-GET-STATUS",
+              "value": "success"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "GET /api/v1/measurements"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью RESIDENT; получен access_token (***); в системе есть измерения пациентов, доступных роли RESIDENT.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/measurements с access_token пользователя RESIDENT",
+              "input_data": "GET /api/v1/measurements; Header Authorization: Bearer ***; роль RESIDENT",
+              "expected_result": "200 OK (FACT-MEAS-GET-STATUS: success) — успешно возвращён массив измерений; операция GET разрешена роли RESIDENT (FACT-ROLE-MATRIX: RESIDENT)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-02",
+            "spec:REQ-CLINIC-01#positive#d3ab12e8",
+            "req:REQ-CLINIC-01",
+            "kind:positive"
+          ],
+          "postconditions": "Данные не изменены."
+        },
+        {
+          "local_id": "TC-CLINIC-04",
+          "qase_case_id": null,
+          "title": "ATTENDING: чтение измерений (GET /api/v1/measurements) разрешено — 200 OK",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#positive#9d9a0d75",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "ATTENDING"
+            },
+            {
+              "fact_id": "FACT-MEAS-GET-STATUS",
+              "value": "success"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "GET /api/v1/measurements"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью ATTENDING; получен access_token (***); в системе есть измерения пациентов, доступных роли ATTENDING.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/measurements с access_token пользователя ATTENDING",
+              "input_data": "GET /api/v1/measurements; Header Authorization: Bearer ***; роль ATTENDING",
+              "expected_result": "200 OK (FACT-MEAS-GET-STATUS: success) — успешно возвращён массив измерений; операция GET разрешена роли ATTENDING (FACT-ROLE-MATRIX: ATTENDING)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-04",
+            "spec:REQ-CLINIC-01#positive#9d9a0d75",
+            "req:REQ-CLINIC-01",
+            "kind:positive"
+          ],
+          "postconditions": "Данные не изменены."
+        },
+        {
+          "local_id": "TC-CLINIC-08",
+          "qase_case_id": null,
+          "title": "CHIEF: чтение измерений (GET /api/v1/measurements) разрешено — 200 OK",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#positive#b1440d63",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "CHIEF"
+            },
+            {
+              "fact_id": "FACT-MEAS-GET-STATUS",
+              "value": "success"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "GET /api/v1/measurements"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью CHIEF; получен access_token (***); в системе есть измерения пациентов, доступных роли CHIEF.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/measurements с access_token пользователя CHIEF",
+              "input_data": "GET /api/v1/measurements; Header Authorization: Bearer ***; роль CHIEF",
+              "expected_result": "200 OK (FACT-MEAS-GET-STATUS: success) — успешно возвращён массив измерений; операция GET разрешена роли CHIEF (FACT-ROLE-MATRIX: CHIEF)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-08",
+            "spec:REQ-CLINIC-01#positive#b1440d63",
+            "req:REQ-CLINIC-01",
+            "kind:positive"
+          ],
+          "postconditions": "Данные не изменены."
+        },
+        {
+          "local_id": "TC-CLINIC-03",
+          "qase_case_id": null,
+          "title": "RESIDENT: создание измерения (POST /api/v1/measurements) разрешено — 201 Created",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#positive#95078a02",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "RESIDENT"
+            },
+            {
+              "fact_id": "FACT-MEAS-POST-STATUS",
+              "value": "created"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "POST /api/v1/measurements"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью RESIDENT; получен access_token (***); пациент p-1002 закреплён за врачом роли RESIDENT; тело запроса валидно.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным телом измерения от имени пользователя RESIDENT",
+              "input_data": "POST /api/v1/measurements; patientId: p-1002; systolic: 120; diastolic: 80; bpm: 72; Header Authorization: Bearer ***; роль RESIDENT",
+              "expected_result": "201 Created (FACT-MEAS-POST-STATUS: created) — измерение успешно создано; создание измерения разрешено роли RESIDENT (FACT-ROLE-MATRIX: RESIDENT)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-03",
+            "spec:REQ-CLINIC-01#positive#95078a02",
+            "req:REQ-CLINIC-01",
+            "kind:positive"
+          ],
+          "postconditions": "Измерение создано."
+        },
+        {
+          "local_id": "TC-CLINIC-05",
+          "qase_case_id": null,
+          "title": "ATTENDING: создание измерения (POST /api/v1/measurements) разрешено — 201 Created",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#positive#22ebfe0f",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "ATTENDING"
+            },
+            {
+              "fact_id": "FACT-MEAS-POST-STATUS",
+              "value": "created"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "POST /api/v1/measurements"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью ATTENDING; получен access_token (***); пациент p-1002 закреплён за врачом роли ATTENDING; тело запроса валидно.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements с валидным телом измерения от имени пользователя ATTENDING",
+              "input_data": "POST /api/v1/measurements; patientId: p-1002; systolic: 120; diastolic: 80; bpm: 72; Header Authorization: Bearer ***; роль ATTENDING",
+              "expected_result": "201 Created (FACT-MEAS-POST-STATUS: created) — измерение успешно создано; создание измерения разрешено роли ATTENDING (FACT-ROLE-MATRIX: ATTENDING)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-05",
+            "spec:REQ-CLINIC-01#positive#22ebfe0f",
+            "req:REQ-CLINIC-01",
+            "kind:positive"
+          ],
+          "postconditions": "Измерение создано."
+        },
+        {
+          "local_id": "TC-CLINIC-06",
+          "qase_case_id": null,
+          "title": "ATTENDING: обновление измерения (PATCH /api/v1/measurements/{id}) разрешено — 200 OK",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#positive#034d2b04",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "ATTENDING"
+            },
+            {
+              "fact_id": "FACT-MEAS-PATCH-STATUS",
+              "value": "success"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "PATCH /api/v1/measurements/{id}"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью ATTENDING; получен access_token (***); измерение meas-0001 принадлежит пациенту p-1002, закреплённому за этим врачом.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить PATCH /api/v1/measurements/meas-0001 с корректными данными измерения от имени ATTENDING",
+              "input_data": "PATCH /api/v1/measurements/meas-0001; patientId: p-1002; systolic: 125; diastolic: 82; bpm: 74; Header Authorization: Bearer ***; роль ATTENDING",
+              "expected_result": "200 OK (FACT-MEAS-PATCH-STATUS: success) — измерение успешно обновлено; роль ATTENDING имеет полный CRUD-доступ (FACT-ROLE-MATRIX: ATTENDING = GET, POST, PATCH, DELETE). Состав тела PATCH спецификацией не детализирован (DEF-20)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-06",
+            "spec:REQ-CLINIC-01#positive#034d2b04",
+            "req:REQ-CLINIC-01",
+            "kind:positive"
+          ],
+          "postconditions": "Измерение обновлено."
+        },
+        {
+          "local_id": "TC-CLINIC-07",
+          "qase_case_id": null,
+          "title": "ATTENDING: удаление измерения (DELETE /api/v1/measurements/{id}) разрешено — 204 No Content",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#positive#85bd7d1e",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "ATTENDING"
+            },
+            {
+              "fact_id": "FACT-MEAS-DELETE-STATUS",
+              "value": "no_content"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "DELETE /api/v1/measurements/{id}"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью ATTENDING; получен access_token (***); измерение meas-0001 принадлежит пациенту p-1002, закреплённому за этим врачом.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить DELETE /api/v1/measurements/meas-0001 от имени ATTENDING",
+              "input_data": "DELETE /api/v1/measurements/meas-0001; Header Authorization: Bearer ***; роль ATTENDING",
+              "expected_result": "204 No Content (FACT-MEAS-DELETE-STATUS: no_content) — успешное удаление; удаление разрешено только лечащему врачу (ATTENDING) (FACT-MEAS-DELETE-STATUS; FACT-ROLE-MATRIX: ATTENDING)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-07",
+            "spec:REQ-CLINIC-01#positive#85bd7d1e",
+            "req:REQ-CLINIC-01",
+            "kind:positive"
+          ],
+          "postconditions": "Измерение удалено."
+        },
+        {
+          "local_id": "TC-CLINIC-09",
+          "qase_case_id": null,
+          "title": "CHIEF: экспорт отчёта (GET /api/v1/measurements/export) разрешён — 200 OK",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#positive#879eb292",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "CHIEF"
+            },
+            {
+              "fact_id": "FACT-MEAS-EXPORT-STATUS",
+              "value": "success"
+            },
+            {
+              "fact_id": "FACT-MEAS-EXPORT-STATUS",
+              "value": "formats"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "GET /api/v1/measurements/export"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью CHIEF; получен access_token (***); departmentId из JWT соответствует отделению dep-01.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/measurements/export с параметром departmentId своего отделения от имени CHIEF",
+              "input_data": "GET /api/v1/measurements/export?departmentId=dep-01; Header Authorization: Bearer ***; роль CHIEF",
+              "expected_result": "200 OK (FACT-MEAS-EXPORT-STATUS: success) — выгрузка отчёта в формате CSV или JSON (FACT-MEAS-EXPORT-STATUS: formats = CSV, JSON); запрос выполнен заведующим отделения (FACT-ROLE-MATRIX: CHIEF = GET, GET /export)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-09",
+            "spec:REQ-CLINIC-01#positive#879eb292",
+            "req:REQ-CLINIC-01",
+            "kind:positive"
+          ],
+          "postconditions": "Отчёт получен в формате CSV или JSON."
+        },
+        {
+          "local_id": "TC-CLINIC-10",
+          "qase_case_id": null,
+          "title": "INTERN: создание измерения (POST /api/v1/measurements) запрещено — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#negative#92a812b7",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "INTERN"
+            },
+            {
+              "fact_id": "FACT-MEAS-POST-STATUS",
+              "value": "forbidden"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "POST /api/v1/measurements"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью INTERN; получен access_token (***); цель запроса существует и доступна по данным; единственное невалидное условие — операция POST не разрешена роли INTERN.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements от имени пользователя INTERN",
+              "input_data": "POST /api/v1/measurements; patientId: p-1002; systolic: 120; diastolic: 80; bpm: 72; Header Authorization: Bearer ***; роль INTERN",
+              "expected_result": "403 Forbidden (FACT-MEAS-POST-STATUS: forbidden) — запрещено, создание измерения пользователем с ролью INTERN; измерение не создано (FACT-ROLE-MATRIX: INTERN = GET)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-10",
+            "spec:REQ-CLINIC-01#negative#92a812b7",
+            "req:REQ-CLINIC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Данные не изменены, доступ не предоставлен."
+        },
+        {
+          "local_id": "TC-CLINIC-11",
+          "qase_case_id": null,
+          "title": "INTERN: обновление измерения (PATCH /api/v1/measurements/{id}) запрещено — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#negative#fa89c31c",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "INTERN"
+            },
+            {
+              "fact_id": "FACT-MEAS-PATCH-STATUS",
+              "value": "403 Forbidden"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "PATCH /api/v1/measurements/{id}"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью INTERN; получен access_token (***); цель запроса существует и доступна по данным; единственное невалидное условие — операция PATCH не разрешена роли INTERN.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить PATCH /api/v1/measurements/meas-0001 от имени пользователя INTERN",
+              "input_data": "PATCH /api/v1/measurements/meas-0001; patientId: p-1002; systolic: 125; diastolic: 82; bpm: 74; Header Authorization: Bearer ***; роль INTERN",
+              "expected_result": "403 Forbidden (FACT-MEAS-PATCH-STATUS: 403 Forbidden) — недостаточно прав роли; измерение не изменено (FACT-ROLE-MATRIX: INTERN = только GET)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-11",
+            "spec:REQ-CLINIC-01#negative#fa89c31c",
+            "req:REQ-CLINIC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Данные не изменены, доступ не предоставлен."
+        },
+        {
+          "local_id": "TC-CLINIC-12",
+          "qase_case_id": null,
+          "title": "INTERN: удаление измерения (DELETE /api/v1/measurements/{id}) запрещено — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#negative#fe402ec4",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "INTERN"
+            },
+            {
+              "fact_id": "FACT-MEAS-DELETE-STATUS",
+              "value": "forbidden_non_attending"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "DELETE /api/v1/measurements/{id}"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью INTERN; получен access_token (***); цель запроса существует и доступна по данным; единственное невалидное условие — операция DELETE не разрешена роли INTERN.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить DELETE /api/v1/measurements/meas-0001 от имени пользователя INTERN",
+              "input_data": "DELETE /api/v1/measurements/meas-0001; Header Authorization: Bearer ***; роль INTERN",
+              "expected_result": "403 Forbidden (FACT-MEAS-DELETE-STATUS: forbidden_non_attending) — удаление разрешено только лечащему врачу (ATTENDING); измерение не удалено (FACT-ROLE-MATRIX: INTERN = GET)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-12",
+            "spec:REQ-CLINIC-01#negative#fe402ec4",
+            "req:REQ-CLINIC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Данные не изменены, доступ не предоставлен."
+        },
+        {
+          "local_id": "TC-CLINIC-13",
+          "qase_case_id": null,
+          "title": "INTERN: экспорт отчёта (GET /api/v1/measurements/export) запрещён — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#negative#bc18ee7b",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "INTERN"
+            },
+            {
+              "fact_id": "FACT-MEAS-EXPORT-STATUS",
+              "value": "forbidden_non_chief"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "GET /api/v1/measurements/export"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью INTERN; получен access_token (***); цель запроса существует и доступна по данным; единственное невалидное условие — операция GET не разрешена роли INTERN.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/measurements/export от имени пользователя INTERN",
+              "input_data": "GET /api/v1/measurements/export; Header Authorization: Bearer ***; роль INTERN",
+              "expected_result": "403 Forbidden (FACT-MEAS-EXPORT-STATUS: forbidden_non_chief) — запрос выполнен не заведующим отделения (CHIEF); отчёт не выгружен (FACT-ROLE-MATRIX: INTERN = GET)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-13",
+            "spec:REQ-CLINIC-01#negative#bc18ee7b",
+            "req:REQ-CLINIC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Данные не изменены, доступ не предоставлен."
+        },
+        {
+          "local_id": "TC-CLINIC-14",
+          "qase_case_id": null,
+          "title": "RESIDENT: обновление измерения (PATCH /api/v1/measurements/{id}) запрещено — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#negative#63898763",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "RESIDENT"
+            },
+            {
+              "fact_id": "FACT-MEAS-PATCH-STATUS",
+              "value": "forbidden_resident"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "PATCH /api/v1/measurements/{id}"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью RESIDENT; получен access_token (***); цель запроса существует и доступна по данным; единственное невалидное условие — операция PATCH не разрешена роли RESIDENT.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить PATCH /api/v1/measurements/meas-0001 от имени пользователя RESIDENT",
+              "input_data": "PATCH /api/v1/measurements/meas-0001; patientId: p-1002; systolic: 125; diastolic: 82; bpm: 74; Header Authorization: Bearer ***; роль RESIDENT",
+              "expected_result": "403 Forbidden (FACT-MEAS-PATCH-STATUS: forbidden_resident) — попытка редактирования ординатором (RESIDENT); измерение не изменено (FACT-ROLE-MATRIX: RESIDENT = GET, POST)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-14",
+            "spec:REQ-CLINIC-01#negative#63898763",
+            "req:REQ-CLINIC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Данные не изменены, доступ не предоставлен."
+        },
+        {
+          "local_id": "TC-CLINIC-15",
+          "qase_case_id": null,
+          "title": "RESIDENT: удаление измерения (DELETE /api/v1/measurements/{id}) запрещено — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#negative#df9b3354",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "RESIDENT"
+            },
+            {
+              "fact_id": "FACT-MEAS-DELETE-STATUS",
+              "value": "forbidden_non_attending"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "DELETE /api/v1/measurements/{id}"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью RESIDENT; получен access_token (***); цель запроса существует и доступна по данным; единственное невалидное условие — операция DELETE не разрешена роли RESIDENT.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить DELETE /api/v1/measurements/meas-0001 от имени пользователя RESIDENT",
+              "input_data": "DELETE /api/v1/measurements/meas-0001; Header Authorization: Bearer ***; роль RESIDENT",
+              "expected_result": "403 Forbidden (FACT-MEAS-DELETE-STATUS: forbidden_non_attending) — удаление разрешено только лечащему врачу (ATTENDING); измерение не удалено (FACT-ROLE-MATRIX: RESIDENT = GET, POST)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-15",
+            "spec:REQ-CLINIC-01#negative#df9b3354",
+            "req:REQ-CLINIC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Данные не изменены, доступ не предоставлен."
+        },
+        {
+          "local_id": "TC-CLINIC-16",
+          "qase_case_id": null,
+          "title": "RESIDENT: экспорт отчёта (GET /api/v1/measurements/export) запрещён — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#negative#19f48b92",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "RESIDENT"
+            },
+            {
+              "fact_id": "FACT-MEAS-EXPORT-STATUS",
+              "value": "forbidden_non_chief"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "GET /api/v1/measurements/export"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью RESIDENT; получен access_token (***); цель запроса существует и доступна по данным; единственное невалидное условие — операция GET не разрешена роли RESIDENT.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/measurements/export от имени пользователя RESIDENT",
+              "input_data": "GET /api/v1/measurements/export; Header Authorization: Bearer ***; роль RESIDENT",
+              "expected_result": "403 Forbidden (FACT-MEAS-EXPORT-STATUS: forbidden_non_chief) — запрос выполнен не заведующим отделения (CHIEF); отчёт не выгружен (FACT-ROLE-MATRIX: RESIDENT)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-16",
+            "spec:REQ-CLINIC-01#negative#19f48b92",
+            "req:REQ-CLINIC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Данные не изменены, доступ не предоставлен."
+        },
+        {
+          "local_id": "TC-CLINIC-17",
+          "qase_case_id": null,
+          "title": "ATTENDING: экспорт отчёта (GET /api/v1/measurements/export) запрещён — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#negative#4a20a7df",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "ATTENDING"
+            },
+            {
+              "fact_id": "FACT-MEAS-EXPORT-STATUS",
+              "value": "forbidden_non_chief"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "GET /api/v1/measurements/export"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью ATTENDING; получен access_token (***); цель запроса существует и доступна по данным; единственное невалидное условие — операция GET не разрешена роли ATTENDING.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/measurements/export от имени пользователя ATTENDING",
+              "input_data": "GET /api/v1/measurements/export; Header Authorization: Bearer ***; роль ATTENDING",
+              "expected_result": "403 Forbidden (FACT-MEAS-EXPORT-STATUS: forbidden_non_chief) — запрос выполнен не заведующим отделения (CHIEF); отчёт не выгружен (FACT-ROLE-MATRIX: ATTENDING — полный CRUD, экспорт не входит)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-17",
+            "spec:REQ-CLINIC-01#negative#4a20a7df",
+            "req:REQ-CLINIC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Данные не изменены, доступ не предоставлен."
+        },
+        {
+          "local_id": "TC-CLINIC-18",
+          "qase_case_id": null,
+          "title": "CHIEF: создание измерения (POST /api/v1/measurements) запрещено — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#negative#2a690510",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "CHIEF"
+            },
+            {
+              "fact_id": "FACT-MEAS-POST-STATUS",
+              "value": "forbidden"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "POST /api/v1/measurements"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью CHIEF; получен access_token (***); цель запроса существует и доступна по данным; единственное невалидное условие — операция POST не разрешена роли CHIEF.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/measurements от имени пользователя CHIEF",
+              "input_data": "POST /api/v1/measurements; patientId: p-1002; systolic: 120; diastolic: 80; bpm: 72; Header Authorization: Bearer ***; роль CHIEF",
+              "expected_result": "403 Forbidden (FACT-MEAS-POST-STATUS: forbidden) — создание измерения не разрешено роли CHIEF; измерение не создано (FACT-ROLE-MATRIX: CHIEF = GET, GET /export)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-18",
+            "spec:REQ-CLINIC-01#negative#2a690510",
+            "req:REQ-CLINIC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Данные не изменены, доступ не предоставлен."
+        },
+        {
+          "local_id": "TC-CLINIC-19",
+          "qase_case_id": null,
+          "title": "CHIEF: обновление измерения (PATCH /api/v1/measurements/{id}) запрещено — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#negative#3fe83f93",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "CHIEF"
+            },
+            {
+              "fact_id": "FACT-MEAS-PATCH-STATUS",
+              "value": "403 Forbidden"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "PATCH /api/v1/measurements/{id}"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью CHIEF; получен access_token (***); цель запроса существует и доступна по данным; единственное невалидное условие — операция PATCH не разрешена роли CHIEF.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить PATCH /api/v1/measurements/meas-0001 от имени пользователя CHIEF",
+              "input_data": "PATCH /api/v1/measurements/meas-0001; patientId: p-1002; systolic: 125; diastolic: 82; bpm: 74; Header Authorization: Bearer ***; роль CHIEF",
+              "expected_result": "403 Forbidden (FACT-MEAS-PATCH-STATUS: 403 Forbidden) — недостаточно прав роли; измерение не изменено (FACT-ROLE-MATRIX: CHIEF = GET, GET /export)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-19",
+            "spec:REQ-CLINIC-01#negative#3fe83f93",
+            "req:REQ-CLINIC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Данные не изменены, доступ не предоставлен."
+        },
+        {
+          "local_id": "TC-CLINIC-20",
+          "qase_case_id": null,
+          "title": "CHIEF: удаление измерения (DELETE /api/v1/measurements/{id}) запрещено — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#negative#3bbcaf67",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "CHIEF"
+            },
+            {
+              "fact_id": "FACT-MEAS-DELETE-STATUS",
+              "value": "forbidden_non_attending"
+            },
+            {
+              "fact_id": "FACT-OAUTH-SCOPES",
+              "value": "DELETE /api/v1/measurements/{id}"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью CHIEF; получен access_token (***); цель запроса существует и доступна по данным; единственное невалидное условие — операция DELETE не разрешена роли CHIEF.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить DELETE /api/v1/measurements/meas-0001 от имени пользователя CHIEF",
+              "input_data": "DELETE /api/v1/measurements/meas-0001; Header Authorization: Bearer ***; роль CHIEF",
+              "expected_result": "403 Forbidden (FACT-MEAS-DELETE-STATUS: forbidden_non_attending) — удаление разрешено только лечащему врачу (ATTENDING); измерение не удалено (FACT-ROLE-MATRIX: CHIEF = GET, GET /export)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-20",
+            "spec:REQ-CLINIC-01#negative#3bbcaf67",
+            "req:REQ-CLINIC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Данные не изменены, доступ не предоставлен."
+        },
+        {
+          "local_id": "TC-CLINIC-21",
+          "qase_case_id": null,
+          "title": "ADMIN: прямой доступ к измерениям (GET /api/v1/measurements) запрещён — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-01"
+          ],
+          "risk_ids": [],
+          "severity": "critical",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-01#negative#7d43a122",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ADMIN-PHI-DENY",
+              "value": "status"
+            },
+            {
+              "fact_id": "FACT-MEAS-GET-STATUS",
+              "value": "forbidden"
+            },
+            {
+              "fact_id": "FACT-ROLE-MATRIX",
+              "value": "ADMIN"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован пользователь с ролью ADMIN; получен access_token (***); цель запроса существует и доступна по данным; единственное невалидное условие — операция GET не разрешена роли ADMIN.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/measurements от имени пользователя ADMIN",
+              "input_data": "GET /api/v1/measurements; Header Authorization: Bearer ***; роль ADMIN",
+              "expected_result": "403 Forbidden (FACT-ADMIN-PHI-DENY: 403 Forbidden; FACT-MEAS-GET-STATUS: forbidden) — прямой доступ ADMIN к медицинским данным (PHI) запрещён; массив измерений не возвращается (FACT-ROLE-MATRIX: ADMIN = deny PHI (403 Forbidden))."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-21",
+            "spec:REQ-CLINIC-01#negative#7d43a122",
+            "req:REQ-CLINIC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Данные не изменены, доступ не предоставлен."
+        },
+        {
+          "local_id": "TC-CLINIC-22",
+          "qase_case_id": null,
+          "title": "ATTENDING видит измерения пациента, закреплённого за ним — 200 OK",
+          "req_ids": [
+            "REQ-CLINIC-02"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-02#positive#0601db48",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ABAC-SCOPE",
+              "value": "doctors_rule"
+            },
+            {
+              "fact_id": "FACT-MEAS-GET-STATUS",
+              "value": "success"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован ATTENDING с doctorId = doc-01 (из JWT); пациент p-1002 закреплён за врачом doc-01 (assignedDoctorId = doctorId).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/measurements от имени ATTENDING (doc-01)",
+              "input_data": "GET /api/v1/measurements; Header Authorization: Bearer ***; роль ATTENDING (doctorId doc-01)",
+              "expected_result": "200 OK (FACT-MEAS-GET-STATUS: success) — возвращён массив измерений пациента p-1002; доступ разрешён по правилу assignedDoctorId = doctorId (FACT-ABAC-SCOPE: doctors_rule)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-22",
+            "spec:REQ-CLINIC-02#positive#0601db48",
+            "req:REQ-CLINIC-02",
+            "kind:positive"
+          ],
+          "postconditions": "Данные не изменены."
+        },
+        {
+          "local_id": "TC-CLINIC-23",
+          "qase_case_id": null,
+          "title": "CHIEF видит измерения пациентов своего отделения — 200 OK",
+          "req_ids": [
+            "REQ-CLINIC-02"
+          ],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-02#positive#aebc0d3e",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ABAC-SCOPE",
+              "value": "chief_rule"
+            },
+            {
+              "fact_id": "FACT-MEAS-GET-STATUS",
+              "value": "success"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован CHIEF; departmentId из JWT = dep-01; пациент p-1002 относится к отделению dep-01.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/measurements от имени CHIEF (отделение dep-01)",
+              "input_data": "GET /api/v1/measurements; Header Authorization: Bearer ***; роль CHIEF (departmentId dep-01)",
+              "expected_result": "200 OK (FACT-MEAS-GET-STATUS: success) — возвращены измерения пациентов отделения dep-01; доступ разрешён по правилу departmentId = отделение CHIEF (FACT-ABAC-SCOPE: chief_rule)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-23",
+            "spec:REQ-CLINIC-02#positive#aebc0d3e",
+            "req:REQ-CLINIC-02",
+            "kind:positive"
+          ],
+          "postconditions": "Данные не изменены."
+        },
+        {
+          "local_id": "TC-CLINIC-24",
+          "qase_case_id": null,
+          "title": "ATTENDING не получает доступ к измерениям пациента, не закреплённого за ним — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-02"
+          ],
+          "risk_ids": [
+            "RISK-ABAC-01"
+          ],
+          "severity": "critical",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-02#negative#54b0e901",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ABAC-SCOPE",
+              "value": "doctors_rule"
+            },
+            {
+              "fact_id": "FACT-MEAS-GET-STATUS",
+              "value": "forbidden"
+            }
+          ],
+          "blocked_by": "Q-17",
+          "preconditions": "Аутентифицирован ATTENDING с doctorId = doc-01 (из JWT); пациент p-2001 закреплён за другим врачом (doc-02). Единственное условие проверки — обращение к пациенту вне области видимости.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Запросить список измерений (GET /api/v1/measurements), содержащий измерения пациента p-2001, от имени ATTENDING (doc-01)",
+              "input_data": "GET /api/v1/measurements; Header Authorization: Bearer ***; роль ATTENDING (doctorId doc-01); целевой пациент p-2001 (закреплён за doc-02)",
+              "expected_result": "Доступ к измерениям пациента p-2001 не предоставляется: 403 Forbidden (FACT-MEAS-GET-STATUS: forbidden — «доступ к чужому пациенту») либо список отфильтрован по doctorId из JWT (FACT-ABAC-SCOPE: doctors_rule). Поведение коллекционного запроса при ABAC спецификацией не определено (DEF-23, Q-17); измерения пациента p-2001 в ответе отсутствуют в любом случае."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-24",
+            "spec:REQ-CLINIC-02#negative#54b0e901",
+            "req:REQ-CLINIC-02",
+            "risk:RISK-ABAC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Измерения пациента p-2001 не раскрыты."
+        },
+        {
+          "local_id": "TC-CLINIC-25",
+          "qase_case_id": null,
+          "title": "ATTENDING не может изменить измерение пациента, не закреплённого за ним — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-02"
+          ],
+          "risk_ids": [
+            "RISK-ABAC-01"
+          ],
+          "severity": "critical",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-02#negative#123dae2f",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ABAC-SCOPE",
+              "value": "doctors_rule"
+            },
+            {
+              "fact_id": "FACT-MEAS-PATCH-STATUS",
+              "value": "403 Forbidden"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован ATTENDING с doctorId = doc-01 (из JWT); измерение meas-2001 принадлежит пациенту p-2001, закреплённому за врачом doc-02; тело запроса валидно. Единственное невалидное условие — доступ к чужому пациенту.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить PATCH /api/v1/measurements/meas-2001 от имени ATTENDING (doc-01)",
+              "input_data": "PATCH /api/v1/measurements/meas-2001; patientId: p-2001; systolic: 125; diastolic: 82; bpm: 74; Header Authorization: Bearer ***; роль ATTENDING (doctorId doc-01)",
+              "expected_result": "403 Forbidden (FACT-MEAS-PATCH-STATUS: 403 Forbidden — «доступ к чужому пациенту»); измерение чужого пациента не изменено (FACT-ABAC-SCOPE: doctors_rule)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-25",
+            "spec:REQ-CLINIC-02#negative#123dae2f",
+            "req:REQ-CLINIC-02",
+            "risk:RISK-ABAC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Измерение meas-2001 не изменено."
+        },
+        {
+          "local_id": "TC-CLINIC-26",
+          "qase_case_id": null,
+          "title": "CHIEF не получает доступ к измерениям пациента другого отделения — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-02"
+          ],
+          "risk_ids": [
+            "RISK-ABAC-01"
+          ],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-02#negative#97ce8523",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-ABAC-SCOPE",
+              "value": "chief_rule"
+            },
+            {
+              "fact_id": "FACT-MEAS-GET-STATUS",
+              "value": "forbidden"
+            }
+          ],
+          "blocked_by": "Q-17",
+          "preconditions": "Аутентифицирован CHIEF; departmentId из JWT = dep-01; пациент p-2001 относится к отделению dep-02.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Запросить список измерений (GET /api/v1/measurements), содержащий измерения пациента p-2001, от имени CHIEF (отделение dep-01)",
+              "input_data": "GET /api/v1/measurements; Header Authorization: Bearer ***; роль CHIEF (departmentId dep-01); целевой пациент p-2001 (отделение dep-02)",
+              "expected_result": "Доступ к измерениям пациента p-2001 (отделение dep-02) не предоставляется: 403 Forbidden (FACT-MEAS-GET-STATUS: forbidden) либо список отфильтрован по отделению CHIEF (FACT-ABAC-SCOPE: chief_rule). Поведение коллекционного запроса при ABAC спецификацией не определено (DEF-23, Q-17); измерения пациента p-2001 в ответе отсутствуют в любом случае."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-26",
+            "spec:REQ-CLINIC-02#negative#97ce8523",
+            "req:REQ-CLINIC-02",
+            "risk:RISK-ABAC-01",
+            "kind:negative"
+          ],
+          "postconditions": "Измерения пациента p-2001 не раскрыты."
+        },
+        {
+          "local_id": "TC-CLINIC-27",
+          "qase_case_id": null,
+          "title": "IDOR через тело запроса: doctorId другого врача в теле PATCH игнорируется, измерение чужого пациента недоступно — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-03"
+          ],
+          "risk_ids": [
+            "RISK-SEC-02"
+          ],
+          "severity": "critical",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-03#negative#c44217e7",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-IDOR-ID-SOURCE",
+              "value": "source"
+            },
+            {
+              "fact_id": "FACT-IDOR-ID-SOURCE",
+              "value": "body_and_uri_ignored"
+            },
+            {
+              "fact_id": "FACT-ABAC-SCOPE",
+              "value": "doctors_rule"
+            },
+            {
+              "fact_id": "FACT-MEAS-PATCH-STATUS",
+              "value": "403 Forbidden"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован ATTENDING с doctorId = doc-01 в JWT; измерение meas-2001 принадлежит пациенту p-2001 врача doc-02. Единственное изменённое условие — попытка подменить doctorId в теле запроса (doc-02).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить PATCH /api/v1/measurements/meas-2001 с валидными полями измерения и полем doctorId = doc-02 в теле запроса от имени ATTENDING (doc-01)",
+              "input_data": "PATCH /api/v1/measurements/meas-2001; тело: {\"doctorId\":\"doc-02\",\"systolic\":125,\"diastolic\":82,\"bpm\":74}; Header Authorization: Bearer ***; роль ATTENDING (JWT doctorId doc-01)",
+              "expected_result": "403 Forbidden (FACT-MEAS-PATCH-STATUS: 403 Forbidden — «доступ к чужому пациенту»): значение doctorId из тела запроса игнорируется (FACT-IDOR-ID-SOURCE: source = JWT-токен, body_and_uri_ignored = true), применяется doctorId = doc-01 из JWT, для которого пациент p-2001 не закреплён (FACT-ABAC-SCOPE: doctors_rule); измерение чужого пациента не изменено. Не определено, отклоняется ли запрос из-за лишнего поля отдельно (DEF-35)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-27",
+            "spec:REQ-CLINIC-03#negative#c44217e7",
+            "req:REQ-CLINIC-03",
+            "risk:RISK-SEC-02",
+            "kind:negative"
+          ],
+          "postconditions": "Измерение meas-2001 не изменено."
+        },
+        {
+          "local_id": "TC-CLINIC-28",
+          "qase_case_id": null,
+          "title": "IDOR через URI: doctorId другого врача в query-параметре PATCH игнорируется, измерение чужого пациента недоступно — 403 Forbidden",
+          "req_ids": [
+            "REQ-CLINIC-03"
+          ],
+          "risk_ids": [
+            "RISK-SEC-02"
+          ],
+          "severity": "critical",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-03#negative#2ca5088d",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-IDOR-ID-SOURCE",
+              "value": "source"
+            },
+            {
+              "fact_id": "FACT-IDOR-ID-SOURCE",
+              "value": "body_and_uri_ignored"
+            },
+            {
+              "fact_id": "FACT-ABAC-SCOPE",
+              "value": "doctors_rule"
+            },
+            {
+              "fact_id": "FACT-MEAS-PATCH-STATUS",
+              "value": "403 Forbidden"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Аутентифицирован ATTENDING с doctorId = doc-01 в JWT; измерение meas-2001 принадлежит пациенту p-2001 врача doc-02. Единственное изменённое условие — попытка подменить doctorId в URI (query-параметр doc-02).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить PATCH /api/v1/measurements/meas-2001?doctorId=doc-02 с валидными полями измерения от имени ATTENDING (doc-01)",
+              "input_data": "PATCH /api/v1/measurements/meas-2001?doctorId=doc-02; тело: systolic: 125; diastolic: 82; bpm: 74; Header Authorization: Bearer ***; роль ATTENDING (JWT doctorId doc-01)",
+              "expected_result": "403 Forbidden (FACT-MEAS-PATCH-STATUS: 403 Forbidden — «доступ к чужому пациенту»): значение doctorId из URI игнорируется (FACT-IDOR-ID-SOURCE: source = JWT-токен, body_and_uri_ignored = true), применяется doctorId = doc-01 из JWT, для которого пациент p-2001 не закреплён (FACT-ABAC-SCOPE: doctors_rule); измерение чужого пациента не изменено. Не определено, отклоняется ли запрос из-за лишнего параметра отдельно (DEF-35)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-28",
+            "spec:REQ-CLINIC-03#negative#2ca5088d",
+            "req:REQ-CLINIC-03",
+            "risk:RISK-SEC-02",
+            "kind:negative"
+          ],
+          "postconditions": "Измерение meas-2001 не изменено."
+        },
+        {
+          "local_id": "TC-CLINIC-29",
+          "qase_case_id": null,
+          "title": "CHIEF передаёт в URI departmentId чужого отделения при экспорте: контракт §3.3.5 противоречит REQ-CLINIC-03",
+          "req_ids": [
+            "REQ-CLINIC-03"
+          ],
+          "risk_ids": [
+            "RISK-SEC-02"
+          ],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-CLINIC-03#negative#c281ccfb",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-IDOR-ID-SOURCE",
+              "value": "source"
+            },
+            {
+              "fact_id": "FACT-IDOR-ID-SOURCE",
+              "value": "body_and_uri_ignored"
+            },
+            {
+              "fact_id": "FACT-ABAC-SCOPE",
+              "value": "chief_rule"
+            }
+          ],
+          "blocked_by": "Q-20",
+          "preconditions": "Аутентифицирован CHIEF; departmentId в JWT = dep-01; в query-параметре передан departmentId = dep-02 (другое отделение). Единственное изменённое условие — departmentId чужого отделения в URI.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/measurements/export?departmentId=dep-02 от имени CHIEF (JWT departmentId dep-01)",
+              "input_data": "GET /api/v1/measurements/export?departmentId=dep-02; Header Authorization: Bearer ***; роль CHIEF (JWT departmentId dep-01)",
+              "expected_result": "Трактовка противоречива: по REQ-CLINIC-03 departmentId из URI игнорируется (FACT-IDOR-ID-SOURCE: body_and_uri_ignored = true) и выгрузка ограничена отделением CHIEF из JWT (FACT-ABAC-SCOPE: chief_rule); по контракту §3.3.5 запрос принимает query-параметр departmentId. Противоречие DEF-40 / Q-20: выгрузка данных отделения dep-02 не должна выполняться ни при одной трактовке; ожидаемый код (200 OK только по своему отделению, 400 или 403) не определён."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-CLINIC-29",
+            "spec:REQ-CLINIC-03#negative#c281ccfb",
+            "req:REQ-CLINIC-03",
+            "risk:RISK-SEC-02",
+            "kind:negative"
+          ],
+          "postconditions": "Выгрузка данных чужого отделения не выполнена."
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-AUDIT",
+      "qase_suite_id": null,
+      "title": "Аудит и HIPAA-маскирование (REQ-AUDIT-01…REQ-AUDIT-02)",
+      "description": "Запрет открытых Bearer-токенов, паролей и PHI/PII в логах, маскирование *** (FACT-AUDIT-MASKING). REQ-AUDIT-01 (DEF-12) локально заблокировано — перечень событий и хранение не заданы.",
+      "cases": [
+        {
+          "local_id": "TC-AUDIT-01",
+          "qase_case_id": null,
+          "title": "Логи операций не содержат открытых Bearer-токенов и паролей — чувствительные значения маскируются ***",
+          "req_ids": [
+            "REQ-AUDIT-02"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "manual",
+          "spec_key": "REQ-AUDIT-02#positive#c3ea1ab9",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-AUDIT-MASKING",
+              "value": "forbidden"
+            },
+            {
+              "fact_id": "FACT-AUDIT-MASKING",
+              "value": "replacement"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Доступен журнал логов стенда; выполнены операции: успешный вход user@example.com с паролем (***) и GET /api/v1/measurements с Bearer-токеном (***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Проанализировать записи логов по выполненным операциям на наличие открытых Bearer-токенов, паролей и PHI/PII",
+              "input_data": "логи операций входа и чтения измерений (значения токенов и паролей замаскированы ***)",
+              "expected_result": "В логах отсутствуют открытые Bearer-токены, пароли и PHI/PII; чувствительные значения заменены на *** (FACT-AUDIT-MASKING: forbidden = Bearer-токены, пароли, PHI/PII; replacement = ***)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-AUDIT-01",
+            "spec:REQ-AUDIT-02#positive#c3ea1ab9",
+            "req:REQ-AUDIT-02",
+            "kind:positive"
+          ],
+          "postconditions": "Логи не содержат открытых секретов."
+        },
+        {
+          "local_id": "TC-AUDIT-02",
+          "qase_case_id": null,
+          "title": "Запрос с невалидным Bearer-токеном (401) не приводит к записи открытого токена в лог",
+          "req_ids": [
+            "REQ-AUDIT-02"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-AUDIT-02#negative#0cc1dd29",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-MEAS-GET-STATUS",
+              "value": "unauthorized"
+            },
+            {
+              "fact_id": "FACT-AUDIT-MASKING",
+              "value": "forbidden"
+            },
+            {
+              "fact_id": "FACT-AUDIT-MASKING",
+              "value": "replacement"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Доступен журнал логов стенда; запрос выполняется с заведомо невалидным Bearer-токеном (значение ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/measurements с невалидным токеном в заголовке Authorization и проверить запись лога",
+              "input_data": "GET /api/v1/measurements; Header Authorization: Bearer *** (невалидный токен); проверяемое значение в логе: ***",
+              "expected_result": "401 Unauthorized (FACT-MEAS-GET-STATUS: unauthorized); запись лога о запросе не содержит открытый Bearer-токен — значение замаскировано *** (FACT-AUDIT-MASKING: forbidden = Bearer-токены; replacement = ***)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-AUDIT-02",
+            "spec:REQ-AUDIT-02#negative#0cc1dd29",
+            "req:REQ-AUDIT-02",
+            "kind:negative"
+          ],
+          "postconditions": "Открытый токен в логе отсутствует."
+        },
+        {
+          "local_id": "TC-AUDIT-03",
+          "qase_case_id": null,
+          "title": "Пароль из тела запроса регистрации не записывается в лог в открытом виде",
+          "req_ids": [
+            "REQ-AUDIT-02"
+          ],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-AUDIT-02#negative#68a17079",
+          "spec_refs": [
+            {
+              "fact_id": "FACT-REGISTER-STATUS",
+              "value": "created"
+            },
+            {
+              "fact_id": "FACT-AUDIT-MASKING",
+              "value": "forbidden"
+            },
+            {
+              "fact_id": "FACT-AUDIT-MASKING",
+              "value": "replacement"
+            }
+          ],
+          "blocked_by": null,
+          "preconditions": "Доступен журнал логов стенда; Email log.audit@example.com и телефон +*** не заняты.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/auth/register с валидными данными (пароль ***) и проверить запись лога",
+              "input_data": "POST /api/v1/auth/register; email: log.audit@example.com; phone: +***; fullName: Тестовый Пользователь; пароль: *** (валидный)",
+              "expected_result": "201 Created (FACT-REGISTER-STATUS: created); в логе запроса отсутствует открытое значение пароля — оно замаскировано *** (FACT-AUDIT-MASKING: forbidden = пароли; replacement = ***)."
+            }
+          ],
+          "tags": [
+            "run:20261225T112242Z-medtech-access-control",
+            "local:TC-AUDIT-03",
+            "spec:REQ-AUDIT-02#negative#68a17079",
+            "req:REQ-AUDIT-02",
+            "kind:negative"
+          ],
+          "postconditions": "Открытый пароль в логе отсутствует."
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "requirements_total": 16,
+    "covered": 15,
+    "positive_coverage": 11,
+    "locally_blocked": true,
+    "uncovered": [
+      {
+        "req_id": "REQ-AUTH-03",
+        "def_id": "DEF-05",
+        "locally_blocked": true,
+        "reason": "High-дефект DEF-05: лимит неудачных попыток, окно подсчёта и длительность блокировки не заданы (FACT-ATTEMPT-LIMIT/FACT-LOGIN-LOCK-POLICY = NOT_SPECIFIED, Q-01). Проверяемый позитивный контракт отсутствует: детерминированно достичь 423 Locked невозможно без выдумывания порога. Негативные кейсы добавлены: TC-AUTH-03, TC-AUTH-08."
+      },
+      {
+        "req_id": "REQ-2FA-01",
+        "def_id": "DEF-09",
+        "locally_blocked": true,
+        "reason": "High-дефект DEF-09: контракт 2FA отсутствует (нет эндпоинтов и шагов challenge/проверки OTP, кодов ответа в §3); позитивный приёмочный сценарий обязательности 2FA для ADMIN и SUPPORT_LEAD не формулируется без додумывания. Негативный кейс противоречия (§3.2 против REQ-2FA-01) добавлен: TC-2FA-01."
+      },
+      {
+        "req_id": "REQ-2FA-02",
+        "def_id": "DEF-01",
+        "locally_blocked": true,
+        "reason": "High-дефект DEF-01: параметры OTP (длина, срок жизни, лимит попыток ввода, повторная отправка) не заданы (FACT-OTP-POLICY = NOT_SPECIFIED, Q-02), контракт отправки и проверки OTP в спецификации отсутствует; позитивный сценарий доставки OTP не проверяем без додумывания. Негативный кейс перебора OTP добавлен: TC-2FA-07."
+      },
+      {
+        "req_id": "REQ-CLINIC-03",
+        "def_id": "DEF-24",
+        "locally_blocked": true,
+        "reason": "High-дефект DEF-24: состав claims JWT (имена, типы, обязательность, кто и когда заполняет doctorId/departmentId) не определён; позитивный приёмочный сценарий извлечения идентификаторов строго из JWT не формулируется без додумывания (усугубляется DEF-23 — не определено поведение списка, и DEF-40 — противоречие по departmentId в URI). Негативные IDOR-кейсы добавлены: TC-CLINIC-27, TC-CLINIC-28, TC-CLINIC-29."
+      },
+      {
+        "req_id": "REQ-AUDIT-01",
+        "def_id": "DEF-12",
+        "locally_blocked": true,
+        "reason": "High-дефект DEF-12: перечень аудируемых событий, состав записи, формат и место хранения не определены (FACT-AUDIT-EVENTS/FACT-AUDIT-RETENTION = NOT_SPECIFIED, Q-07); проверяемый позитивный контракт сервиса аудита отсутствует, критерий «все операции» не операционализируем."
+      }
+    ],
+    "high_risks_covered": [
+      "RISK-SEC-01",
+      "RISK-SEC-02"
+    ]
+  },
+  "self_verification": {
+    "duplicates_checked": true,
+    "masking_checked": true,
+    "schema_checked": true,
+    "atomic_negative_checked": true,
+    "spec_facts_checked": true,
+    "notes": "Значения границ (FACT-PWD-LEN: min 8, max 64, boundary_candidates 7/8/64/65), TTL (FACT-ACCESS-TTL 15 мин, FACT-REFRESH-TTL 7 дней) и HTTP-коды взяты из spec_facts.json (state=FOUND); NOT_SPECIFIED факты в spec_refs не используются. Локально заблокированы 5 требований по AGENTS.md §8.1: REQ-AUTH-03 (DEF-05), REQ-2FA-01 (DEF-09), REQ-2FA-02 (DEF-01), REQ-CLINIC-03 (DEF-24), REQ-AUDIT-01 (DEF-12); REQ-AUTH-02 (DEF-16) и REQ-CLINIC-01 (DEF-06) не заблокированы — позитивный контракт (пара токенов с TTL; матрица ролей и коды §3.3) описан и проверяем. Кейсы, документирующие противоречия и пробелы (DEF-38, DEF-10, DEF-35, DEF-40, Q-01, Q-02, Q-17, Q-20), помечены blocked_by. Негативные кейсы атомарны: изменено ровно одно невалидное условие."
+  }
+}

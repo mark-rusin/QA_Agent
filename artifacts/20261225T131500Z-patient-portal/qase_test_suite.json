@@ -1,0 +1,336 @@
+{
+  "run_id": "20261225T131500Z-patient-portal",
+  "artifact": "ART-QASE",
+  "version": 1,
+  "generated_at": "2026-12-25T13:50:00Z",
+  "project_code": "MT",
+  "suite_target_id": null,
+  "totals": {
+    "suites": 2,
+    "cases": 8,
+    "by_type": { "positive": 2, "negative": 6, "boundary": 0 },
+    "by_severity": { "critical": 4, "high": 4, "medium": 0, "low": 0 }
+  },
+  "suites": [
+    {
+      "local_id": "SUITE-PORTAL-AUTH",
+      "qase_suite_id": null,
+      "title": "Аутентификация эндпоинтов портала (OAuth 2.0 Bearer JWT)",
+      "description": "Проверки аутентификации GET /api/v1/portal/profile (§2.1) и GET /api/v1/portal/documents (§2.2) по REQ-PORTAL-01, REQ-PORTAL-02. Кейсы документируют противоречие DEF-09/DEF-10 (Q-01) и риски RISK-SEC-01, RISK-SEC-02, RISK-SEC-03. Позитивные кейсы не созданы: оба требования локально заблокированы (coverage.uncovered).",
+      "cases": [
+        {
+          "local_id": "TC-AUTH-01",
+          "qase_case_id": null,
+          "title": "Запрос к GET /api/v1/portal/profile без заголовка Authorization (доступ без аутентификации)",
+          "req_ids": ["REQ-PORTAL-01", "REQ-PORTAL-02"],
+          "risk_ids": ["RISK-SEC-01"],
+          "severity": "critical",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-PORTAL-01#negative#80c0ca7c",
+          "spec_refs": [],
+          "blocked_by": null,
+          "preconditions": "Стенд портала доступен; эндпоинт GET /api/v1/portal/profile развёрнут по §2.1; тестировщик не аутентифицирован, заголовок Authorization не передаётся.",
+          "postconditions": "Обращение к профилю подлежит фиксации в журнале аудита (REQ-PORTAL-03).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET-запрос к /api/v1/portal/profile без заголовка Authorization",
+              "input_data": "GET /api/v1/portal/profile; Header Authorization: отсутствует",
+              "expected_result": "Спецификация противоречива (DEF-09, Q-01): REQ-PORTAL-01 и §2.1 требуют 401 Unauthorized при отсутствии валидного access_token; REQ-PORTAL-02 объявляет чтение профиля публичным (200 OK без аутентификации). Целевой контракт не определён до ответа на Q-01; выдача данных профиля без аутентификации недопустима (RISK-SEC-01)."
+            }
+          ],
+          "tags": [
+            "run:20261225T131500Z-patient-portal",
+            "local:TC-AUTH-01",
+            "spec:REQ-PORTAL-01#negative#80c0ca7c",
+            "req:REQ-PORTAL-01",
+            "req:REQ-PORTAL-02",
+            "risk:RISK-SEC-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-AUTH-02",
+          "qase_case_id": null,
+          "title": "Запрос к GET /api/v1/portal/documents без заголовка Authorization (доступ без аутентификации)",
+          "req_ids": ["REQ-PORTAL-01", "REQ-PORTAL-02"],
+          "risk_ids": ["RISK-SEC-01"],
+          "severity": "critical",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-PORTAL-01#negative#7e02ede4",
+          "spec_refs": [],
+          "blocked_by": null,
+          "preconditions": "Стенд портала доступен; эндпоинт GET /api/v1/portal/documents развёрнут по §2.2; тестировщик не аутентифицирован, заголовок Authorization не передаётся.",
+          "postconditions": "Обращение к медицинским документам подлежит фиксации в журнале аудита (REQ-PORTAL-03).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET-запрос к /api/v1/portal/documents без заголовка Authorization",
+              "input_data": "GET /api/v1/portal/documents; Header Authorization: отсутствует",
+              "expected_result": "Спецификация противоречива (DEF-10, Q-01): по REQ-PORTAL-01 запрос без валидного access_token возвращает 401 Unauthorized; §2.2 и REQ-PORTAL-02 объявляют эндпоинт публичным и перечисляют только 200 OK. Выдача медицинских документов без аутентификации недопустима (RISK-SEC-01)."
+            }
+          ],
+          "tags": [
+            "run:20261225T131500Z-patient-portal",
+            "local:TC-AUTH-02",
+            "spec:REQ-PORTAL-01#negative#7e02ede4",
+            "req:REQ-PORTAL-01",
+            "req:REQ-PORTAL-02",
+            "risk:RISK-SEC-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-AUTH-03",
+          "qase_case_id": null,
+          "title": "Запрос к GET /api/v1/portal/profile с невалидным Bearer-токеном",
+          "req_ids": ["REQ-PORTAL-01"],
+          "risk_ids": ["RISK-SEC-03"],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-PORTAL-01#negative#91c04a8e",
+          "spec_refs": [],
+          "blocked_by": "Q-05",
+          "preconditions": "Стенд портала доступен; эндпоинт GET /api/v1/portal/profile развёрнут по §2.1; подготовлен заведомо невалидный Bearer-токен (строка, не являющаяся JWT); правила валидности access_token спецификацией не заданы (FACT-PORTAL-TOKEN-VALIDATION = NOT_SPECIFIED).",
+          "postconditions": "Обращение к профилю подлежит фиксации в журнале аудита (REQ-PORTAL-03).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET-запрос к /api/v1/portal/profile с заголовком Authorization, содержащим невалидный Bearer-токен",
+              "input_data": "GET /api/v1/portal/profile; Header Authorization: Bearer *** (заведомо невалидный токен)",
+              "expected_result": "401 Unauthorized (REQ-PORTAL-01, §2.1): запрос без валидного access_token отклоняется. Правила валидности access_token (подпись, issuer, audience, срок действия) спецификацией не заданы (FACT-PORTAL-TOKEN-VALIDATION = NOT_SPECIFIED, Q-05)."
+            }
+          ],
+          "tags": [
+            "run:20261225T131500Z-patient-portal",
+            "local:TC-AUTH-03",
+            "spec:REQ-PORTAL-01#negative#91c04a8e",
+            "req:REQ-PORTAL-01",
+            "risk:RISK-SEC-03",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-AUTH-04",
+          "qase_case_id": null,
+          "title": "Запрос к GET /api/v1/portal/documents с невалидным Bearer-токеном",
+          "req_ids": ["REQ-PORTAL-01", "REQ-PORTAL-02"],
+          "risk_ids": ["RISK-SEC-03"],
+          "severity": "high",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-PORTAL-01#negative#7988c1b2",
+          "spec_refs": [],
+          "blocked_by": "Q-01",
+          "preconditions": "Стенд портала доступен; эндпоинт GET /api/v1/portal/documents развёрнут по §2.2; подготовлен заведомо невалидный Bearer-токен (строка, не являющаяся JWT); правила валидности access_token спецификацией не заданы (FACT-PORTAL-TOKEN-VALIDATION = NOT_SPECIFIED).",
+          "postconditions": "Обращение к медицинским документам подлежит фиксации в журнале аудита (REQ-PORTAL-03).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET-запрос к /api/v1/portal/documents с заголовком Authorization, содержащим невалидный Bearer-токен",
+              "input_data": "GET /api/v1/portal/documents; Header Authorization: Bearer *** (заведомо невалидный токен)",
+              "expected_result": "Спецификация противоречива (DEF-10, Q-01): по REQ-PORTAL-01 — 401 Unauthorized при отсутствии валидного access_token; по §2.2 (REQ-PORTAL-02) — авторизация не требуется и заявлен только 200 OK. Правила валидности access_token не заданы (FACT-PORTAL-TOKEN-VALIDATION = NOT_SPECIFIED, Q-05)."
+            }
+          ],
+          "tags": [
+            "run:20261225T131500Z-patient-portal",
+            "local:TC-AUTH-04",
+            "spec:REQ-PORTAL-01#negative#7988c1b2",
+            "req:REQ-PORTAL-01",
+            "req:REQ-PORTAL-02",
+            "risk:RISK-SEC-03",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-AUTH-05",
+          "qase_case_id": null,
+          "title": "Запрос к GET /api/v1/portal/profile с валидным Bearer JWT: доступ к данным другого пациента (IDOR)",
+          "req_ids": ["REQ-PORTAL-01"],
+          "risk_ids": ["RISK-SEC-02"],
+          "severity": "critical",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-PORTAL-01#negative#950e52e6",
+          "spec_refs": [],
+          "blocked_by": "Q-07",
+          "preconditions": "Существуют два синтетических пациента (A и B) с данными профиля; получен валидный access_token (Bearer ***) субъекта A (выпуск токена вне скоупа спецификации).",
+          "postconditions": "Обращение к профилю подлежит фиксации в журнале аудита (REQ-PORTAL-03).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET-запрос к /api/v1/portal/profile с валидным Bearer-токеном субъекта A и проверить состав возвращаемых данных",
+              "input_data": "GET /api/v1/portal/profile; Header Authorization: Bearer *** (субъект A)",
+              "expected_result": "Спецификация не определяет правило привязки ответа к субъекту токена (sub) и код отказа при доступе к данным другого пациента: §2.1 перечисляет только 200 OK и 401 Unauthorized, 403 не заявлен (Q-07, RISK-SEC-02). Проверяемое состояние: ответ не должен содержать данные пациента B; доступ ограничивается данными субъекта токена."
+            }
+          ],
+          "tags": [
+            "run:20261225T131500Z-patient-portal",
+            "local:TC-AUTH-05",
+            "spec:REQ-PORTAL-01#negative#950e52e6",
+            "req:REQ-PORTAL-01",
+            "risk:RISK-SEC-02",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-AUTH-06",
+          "qase_case_id": null,
+          "title": "Запрос к GET /api/v1/portal/documents с валидным Bearer JWT: доступ к документам другого пациента (IDOR)",
+          "req_ids": ["REQ-PORTAL-01"],
+          "risk_ids": ["RISK-SEC-02"],
+          "severity": "critical",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-PORTAL-01#negative#c5313768",
+          "spec_refs": [],
+          "blocked_by": "Q-07",
+          "preconditions": "Существуют два синтетических пациента (A и B), у каждого есть медицинские документы; получен валидный access_token (Bearer ***) субъекта A (выпуск токена вне скоупа спецификации).",
+          "postconditions": "Обращение к документам подлежит фиксации в журнале аудита (REQ-PORTAL-03).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET-запрос к /api/v1/portal/documents с валидным Bearer-токеном субъекта A и проверить состав возвращаемых документов",
+              "input_data": "GET /api/v1/portal/documents; Header Authorization: Bearer *** (субъект A)",
+              "expected_result": "Спецификация не определяет правило привязки ответа к субъекту токена (sub) и код отказа при доступе к документам другого пациента: §2.2 перечисляет только 200 OK, 403 не заявлен (Q-07, RISK-SEC-02). Проверяемое состояние: ответ не должен содержать медицинские документы пациента B; доступ ограничивается документами субъекта токена."
+            }
+          ],
+          "tags": [
+            "run:20261225T131500Z-patient-portal",
+            "local:TC-AUTH-06",
+            "spec:REQ-PORTAL-01#negative#c5313768",
+            "req:REQ-PORTAL-01",
+            "risk:RISK-SEC-02",
+            "kind:negative"
+          ]
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-PORTAL-AUDIT",
+      "qase_suite_id": null,
+      "title": "Журнал аудита обращений к порталу",
+      "description": "Проверки фиксации обращений к профилю и медицинским документам в журнале аудита (REQ-PORTAL-03, FACT-PORTAL-AUDIT-LOG). Состав записи и место хранения журнала спецификацией не определены (DEF-07, DEF-08, Q-03, Q-04).",
+      "cases": [
+        {
+          "local_id": "TC-AUDIT-01",
+          "qase_case_id": null,
+          "title": "Обращение к GET /api/v1/portal/profile фиксируется в журнале аудита",
+          "req_ids": ["REQ-PORTAL-03"],
+          "risk_ids": ["RISK-AUDIT-01"],
+          "severity": "high",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "manual",
+          "spec_key": "REQ-PORTAL-03#positive#2c248036",
+          "spec_refs": [
+            { "fact_id": "FACT-PORTAL-AUDIT-LOG", "value": "action" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд портала доступен; эндпоинт GET /api/v1/portal/profile развёрнут по §2.1; получен валидный Bearer JWT (Bearer ***); журнал аудита доступен для проверки (место хранения и состав записи спецификацией не определены — DEF-07, Q-03, Q-04).",
+          "postconditions": "Запись журнала аудита не изменяется и не удаляется в ходе теста.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET-запрос к /api/v1/portal/profile с валидным Bearer JWT",
+              "input_data": "GET /api/v1/portal/profile; Header Authorization: Bearer ***",
+              "expected_result": "Запрос выполнен; обращение к профилю является объектом аудита согласно FACT-PORTAL-AUDIT-LOG (все обращения к профилю и документам фиксируются в журнале аудита)."
+            },
+            {
+              "position": 2,
+              "action": "Проверить журнал аудита на наличие записи об обращении к профилю",
+              "input_data": "Журнал аудита стенда портала",
+              "expected_result": "В журнале аудита присутствует запись об обращении к GET /api/v1/portal/profile (FACT-PORTAL-AUDIT-LOG). Состав полей, формат и место хранения записи спецификацией не заданы (FACT-PORTAL-AUDIT-CONTENT = NOT_SPECIFIED, DEF-07, Q-03, Q-04)."
+            }
+          ],
+          "tags": [
+            "run:20261225T131500Z-patient-portal",
+            "local:TC-AUDIT-01",
+            "spec:REQ-PORTAL-03#positive#2c248036",
+            "req:REQ-PORTAL-03",
+            "risk:RISK-AUDIT-01",
+            "kind:positive"
+          ]
+        },
+        {
+          "local_id": "TC-AUDIT-02",
+          "qase_case_id": null,
+          "title": "Обращение к GET /api/v1/portal/documents фиксируется в журнале аудита",
+          "req_ids": ["REQ-PORTAL-03"],
+          "risk_ids": ["RISK-AUDIT-01"],
+          "severity": "high",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "manual",
+          "spec_key": "REQ-PORTAL-03#positive#c3fe5fbf",
+          "spec_refs": [
+            { "fact_id": "FACT-PORTAL-AUDIT-LOG", "value": "action" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд портала доступен; эндпоинт GET /api/v1/portal/documents развёрнут по §2.2; выполнен доступ к эндпоинту в соответствии с выбранной трактовкой Q-01; журнал аудита доступен для проверки (место хранения и состав записи спецификацией не определены — DEF-07, Q-03, Q-04).",
+          "postconditions": "Запись журнала аудита не изменяется и не удаляется в ходе теста.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET-запрос к /api/v1/portal/documents (с валидным Bearer JWT либо без заголовка Authorization — по выбранной трактовке Q-01)",
+              "input_data": "GET /api/v1/portal/documents; Header Authorization: Bearer *** либо отсутствует (Q-01)",
+              "expected_result": "Запрос выполнен; обращение к документам является объектом аудита согласно FACT-PORTAL-AUDIT-LOG (все обращения к профилю и документам фиксируются в журнале аудита)."
+            },
+            {
+              "position": 2,
+              "action": "Проверить журнал аудита на наличие записи об обращении к документам",
+              "input_data": "Журнал аудита стенда портала",
+              "expected_result": "В журнале аудита присутствует запись об обращении к GET /api/v1/portal/documents (FACT-PORTAL-AUDIT-LOG). Состав полей, формат и место хранения записи спецификацией не заданы (FACT-PORTAL-AUDIT-CONTENT = NOT_SPECIFIED, DEF-07, Q-03, Q-04)."
+            }
+          ],
+          "tags": [
+            "run:20261225T131500Z-patient-portal",
+            "local:TC-AUDIT-02",
+            "spec:REQ-PORTAL-03#positive#c3fe5fbf",
+            "req:REQ-PORTAL-03",
+            "risk:RISK-AUDIT-01",
+            "kind:positive"
+          ]
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "requirements_total": 3,
+    "covered": 3,
+    "positive_coverage": 1,
+    "locally_blocked": true,
+    "uncovered": [
+      {
+        "req_id": "REQ-PORTAL-01",
+        "def_id": "DEF-02",
+        "locally_blocked": true,
+        "reason": "DEF-02 (High): не определена модель авторизации и доступа к данным — не заданы привязка к субъекту токена (sub), scopes/роли и код отказа при доступе к чужим данным (403 не заявлен); дополнительно DEF-09 и DEF-10 (High) — противоречие модели аутентификации REQ-PORTAL-01 (Bearer JWT, 401) ↔ REQ-PORTAL-02/§2.2 (публичный доступ, 200). Проверяемый позитивный контракт в спецификации отсутствует; в тест-модели — негативные проверки аутентификации и доступа (TC-AUTH-01…TC-AUTH-06)."
+      },
+      {
+        "req_id": "REQ-PORTAL-02",
+        "def_id": "DEF-01",
+        "locally_blocked": true,
+        "reason": "DEF-01 (High): требование закрепляет публичный доступ к профилю и медицинским документам без аутентификации; DEF-09 и DEF-10 (High) — противоречие с REQ-PORTAL-01 и §2.1. Проверяемый позитивный контракт публичного доступа не определён (не задано, какие данные и кому доступны, состав ответа не описан); в тест-модели — негативные проверки отсутствия аутентификации (TC-AUTH-01, TC-AUTH-02, TC-AUTH-04)."
+      }
+    ],
+    "high_risks_covered": ["RISK-SEC-01", "RISK-SEC-02"]
+  },
+  "self_verification": {
+    "duplicates_checked": true,
+    "masking_checked": true,
+    "schema_checked": true,
+    "atomic_negative_checked": true,
+    "spec_facts_checked": true,
+    "notes": "Граничные кейсы (boundary) не создавались: среди фактов spec_facts.json нет state=FOUND с boundary_candidates. HTTP-коды 200/401 в кейсах аутентификации описаны противоречивыми фактами (FACT-PORTAL-AUTH-MODEL, FACT-PORTAL-PROFILE-STATUS, FACT-PORTAL-DOCS-STATUS: CONTRADICTION) — в expected_result приведены оба кандидата с Q-01, в spec_refs не включены, т.к. допустимы только FOUND-факты. NOT_SPECIFIED факты (FACT-PORTAL-TOKEN-VALIDATION, FACT-PORTAL-AUDIT-CONTENT) числами не додумывались, кейсы помечены blocked_by Q-05/Q-07/Q-01. spec_refs содержит только FOUND-факт FACT-PORTAL-AUDIT-LOG. REQ-PORTAL-01 и REQ-PORTAL-02 локально заблокированы (DEF-02, DEF-01) и вынесены в coverage.uncovered; REQ-PORTAL-03 High-дефектов не имеет и покрыт позитивными кейсами TC-AUDIT-01/02. Токены замаскированы как Bearer ***; синтетические пациенты A/B без PII/PHI. Все негативные кейсы атомарны (меняется одно условие)."
+  }
+}

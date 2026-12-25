@@ -1,0 +1,52 @@
+{
+  "run_id": "20261225T105725Z-clinic-scheduling",
+  "current_step": "STEP_4_PUBLICATION",
+  "status": "WAITING_FOR_HUMAN",
+  "outcome": "REQUIRES_HUMAN_DECISION",
+  "quality_gate_1": "PASSED",
+  "quality_gate_2": "PASSED",
+  "publication_gate_jira": "NOT_STARTED",
+  "publication_gate_qase": "NOT_STARTED",
+  "final_gate": "BLOCKED",
+  "self_refine_attempts": {
+    "jira_tasks": 0,
+    "qase_test_suite": 0,
+    "requirements_review": 0
+  },
+  "open_questions": 21,
+  "artifacts_created": [
+    "requirements_masked.md",
+    "spec_facts.json",
+    "requirements_review.json",
+    "jira_tasks.json",
+    "qase_test_suite.json",
+    "traceability.json"
+  ],
+  "delegations": [
+    {
+      "agent": "requirement-reviewer",
+      "step": "STEP_1_REQUIREMENT_REVIEW",
+      "status": "DONE",
+      "session_id": "ses_d53261c9bffeAg6giBpDKURu5K",
+      "started_at": "2026-12-25T10:59:00Z",
+      "finished_at": "2026-12-25T14:01:00Z"
+    },
+    {
+      "agent": "task-designer",
+      "step": "STEP_2A_TASK_DESIGN",
+      "status": "DONE",
+      "session_id": "ses_d53236e54ffeAS6ViLI1Xi00Fz",
+      "started_at": "2026-12-25T14:02:00Z",
+      "finished_at": "2026-12-25T14:40:00Z"
+    },
+    {
+      "agent": "test-designer",
+      "step": "STEP_2B_TEST_DESIGN",
+      "status": "DONE",
+      "session_id": "ses_d53236e52ffeaeNf3elBkyoCO6",
+      "started_at": "2026-12-25T14:02:00Z",
+      "finished_at": "2026-12-25T14:40:00Z"
+    }
+  ],
+  "last_updated": "2026-12-25T14:50:00Z"
+}

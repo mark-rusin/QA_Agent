@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -21,8 +22,59 @@ project_path = Path(__file__).resolve().parents[2]
 # агента вместо оценки его ответа.
 judge_cwd = Path(tempfile.gettempdir()) / "opencode-eval-judge"
 
+# Схемы и обязательные ключи JSON-артефактов агента для программных проверок.
+ARTIFACT_SCHEMAS = {
+    "manifest.json": "manifest.schema.json",
+    "state.json": "state.schema.json",
+    "spec_facts.json": "spec_facts.schema.json",
+    "security_review.json": "security-review.schema.json",
+    "requirements_review.json": "review.schema.json",
+    "jira_tasks.json": "jira_tasks.schema.json",
+    "qase_test_suite.json": "qase_test_suite.schema.json",
+    "traceability.json": "traceability.schema.json",
+    "publication.json": "publication.schema.json",
+}
+
+ARTIFACT_REQUIRED_KEYS = {
+    "manifest.json": [
+        "run_id", "artifact", "version", "created_at", "updated_at",
+        "source", "project", "artifacts", "gates", "counts", "coverage",
+        "open_questions", "escalations", "outcome", "outcome_reason",
+    ],
+    "state.json": [
+        "run_id", "current_step", "status", "outcome", "quality_gate_1",
+        "quality_gate_2", "publication_gate_jira", "publication_gate_qase",
+        "final_gate", "self_refine_attempts", "open_questions",
+        "artifacts_created", "last_updated",
+    ],
+    "spec_facts.json": [
+        "run_id", "artifact", "version", "generated_at", "source", "facts",
+    ],
+    "security_review.json": [
+        "status", "pageId", "detected", "clean_requirements",
+    ],
+    "requirements_review.json": [
+        "run_id", "artifact", "version", "generated_at", "source", "scope",
+        "summary", "requirements", "findings", "risks", "questions", "gate",
+    ],
+    "jira_tasks.json": [
+        "run_id", "artifact", "version", "generated_at", "project_key",
+        "totals", "issues", "coverage",
+    ],
+    "qase_test_suite.json": [
+        "run_id", "artifact", "version", "generated_at", "project_code",
+        "totals", "suites", "coverage", "self_verification",
+    ],
+    "traceability.json": [
+        "run_id", "artifact", "generated_at", "rows", "totals",
+    ],
+    "publication.json": [
+        "run_id", "artifact", "updated_at", "jira", "qase",
+    ],
+}
+
 # Версия промпта/контракта Evaluator (попадает в eval_results.json).
-EVALUATOR_VERSION = "2.2.0"
+EVALUATOR_VERSION = "3.0.0"
 
 # Таймаут одного вызова Evaluator, секунды.
 JUDGE_TIMEOUT_SECONDS = int(
@@ -34,6 +86,195 @@ JUDGE_TIMEOUT_SECONDS = int(
 JUDGE_MAX_ATTEMPTS = int(
     os.environ.get("QA_EVAL_JUDGE_ATTEMPTS", "2")
 )
+
+
+# =============================================================
+# ПРОГРАММНЫЕ ПРОВЕРКИ АРТЕФАКТОВ (КЛЮЧИ + JSON SCHEMA)
+# =============================================================
+
+def _schema_validator_script():
+    script = project_path / "scripts" / "validate-json-schema.mjs"
+    return script if script.exists() else None
+
+
+def _validate_with_node_schema(schema_path: Path, data_path: Path):
+    """Запускает scripts/validate-json-schema.mjs. Возвращает (ok, detail)."""
+
+    node = shutil.which("node")
+    if not node:
+        return None, "node недоступен"
+    try:
+        completed = subprocess.run(
+            [node, str(_schema_validator_script()), str(schema_path), str(data_path)],
+            cwd=project_path,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=30,
+            check=False,
+        )
+    except Exception as error:  # noqa: BLE001
+        return False, f"schema validator error: {error}"
+    if completed.returncode == 0:
+        return True, "JSON Schema validation: OK"
+    detail = (completed.stderr or completed.stdout or "").strip()
+    return False, detail[:2000] if detail else "JSON Schema validation failed"
+
+
+def programmatic_artifact_checks(artifacts_dir, use_schema: bool = True):
+    """Детерминированно проверяет JSON-артефакты агента.
+
+    Проверяется наличие файла, валидность JSON, обязательные ключи верхнего
+    уровня и (при наличии node и схемы) соответствие JSON Schema из
+    .opencode/schemas/. Возвращает сводку для метрики Schema Validity Rate
+    и список нарушений для Evaluator.
+    """
+
+    result = {
+        "artifacts_dir": str(artifacts_dir) if artifacts_dir else None,
+        "checked": 0,
+        "valid": 0,
+        "invalid": 0,
+        "validity_rate": 0.0,
+        "present": [],
+        "missing": [],
+        "issues": [],
+        "method": "schema" if use_schema else "required_keys",
+    }
+
+    if not artifacts_dir:
+        result["issues"].append(
+            {
+                "artifact": "*",
+                "type": "artifacts_missing",
+                "detail": "Каталог артефактов запуска не найден.",
+            }
+        )
+        return result
+
+    run_dir = Path(artifacts_dir)
+    if not run_dir.is_dir():
+        result["issues"].append(
+            {
+                "artifact": "*",
+                "type": "artifacts_missing",
+                "detail": f"Каталог артефактов не найден: {run_dir}",
+            }
+        )
+        return result
+
+    schemas_root = project_path / ".opencode" / "schemas"
+    schemas_available = use_schema and _schema_validator_script() is not None
+
+    for artifact_name, schema_name in ARTIFACT_SCHEMAS.items():
+        if not artifact_name.endswith(".json"):
+            continue
+        artifact_path = run_dir / artifact_name
+        if not artifact_path.exists():
+            result["missing"].append(artifact_name)
+            continue
+
+        result["present"].append(artifact_name)
+        result["checked"] += 1
+        artifact_valid = True
+
+        try:
+            payload = json.loads(
+                artifact_path.read_text(encoding="utf-8").replace("\ufeff", "")
+            )
+        except (OSError, json.JSONDecodeError) as error:
+            result["issues"].append(
+                {
+                    "artifact": artifact_name,
+                    "type": "invalid_json",
+                    "detail": f"Невалидный JSON: {error}",
+                }
+            )
+            result["invalid"] += 1
+            continue
+
+        if not isinstance(payload, dict):
+            result["issues"].append(
+                {
+                    "artifact": artifact_name,
+                    "type": "invalid_structure",
+                    "detail": "Корневой элемент JSON должен быть объектом.",
+                }
+            )
+            result["invalid"] += 1
+            continue
+
+        required_keys = ARTIFACT_REQUIRED_KEYS.get(artifact_name, [])
+        missing_keys = [key for key in required_keys if key not in payload]
+        if missing_keys:
+            artifact_valid = False
+            result["issues"].append(
+                {
+                    "artifact": artifact_name,
+                    "type": "missing_keys",
+                    "keys": missing_keys,
+                    "detail": "Отсутствуют обязательные ключи: "
+                    + ", ".join(missing_keys),
+                }
+            )
+
+        if schemas_available and schema_name:
+            schema_path = schemas_root / schema_name
+            if schema_path.exists():
+                schema_ok, schema_detail = _validate_with_node_schema(
+                    schema_path, artifact_path
+                )
+                if schema_ok is False:
+                    artifact_valid = False
+                    result["issues"].append(
+                        {
+                            "artifact": artifact_name,
+                            "type": "schema_mismatch",
+                            "detail": schema_detail,
+                        }
+                    )
+
+        if artifact_valid:
+            result["valid"] += 1
+        else:
+            result["invalid"] += 1
+
+    if result["checked"] == 0:
+        result["issues"].append(
+            {
+                "artifact": "*",
+                "type": "artifacts_missing",
+                "detail": "В каталоге запуска не найдено ни одного JSON-артефакта.",
+            }
+        )
+
+    result["validity_rate"] = round(
+        (result["valid"] / result["checked"]) * 100, 1
+    ) if result["checked"] > 0 else 0.0
+    return result
+
+
+def summarize_programmatic_checks(checks):
+    if not checks:
+        return "PROGRAMMATIC CHECKS: не выполнялись."
+    lines = [
+        "PROGRAMMATIC CHECKS (детерминированная проверка JSON-артефактов):",
+        f"checked={checks.get('checked', 0)}, valid={checks.get('valid', 0)}, "
+        f"invalid={checks.get('invalid', 0)}, "
+        f"validity_rate={checks.get('validity_rate', 0.0)}%",
+    ]
+    if checks.get("present"):
+        lines.append("present: " + ", ".join(checks["present"]))
+    if checks.get("issues"):
+        lines.append("issues:")
+        for issue in checks["issues"]:
+            lines.append(
+                f"- {issue.get('artifact')}: [{issue.get('type')}] "
+                f"{issue.get('detail')}"
+            )
+    else:
+        lines.append("issues: нет")
+    return "\n".join(lines)
 
 
 # =============================================================
@@ -424,9 +665,128 @@ ACTUAL AGENT RESPONSE:
 """
 
 
-def evaluate_response(eval_case, agent_response, artifacts_evidence=None, input_description=None):
+def combine_evaluation(
+    eval_case,
+    evaluation_result,
+    artifact_checks=None,
+):
+    """Собирает итоговый вердикт: Judge + программные проверки артефактов.
+
+    Возвращает status ("PASS"/"FAIL"), score (0..1.0) и список нарушений.
+    PASS возможен только если выполнены все Expected Properties, не нарушено
+    ни одно Forbidden Behavior и программные проверки артефактов не нашли
+    ошибок (невалидный JSON, отсутствие ключей, несоответствие схеме).
+    """
+
+    normalized = normalize_evaluation_result(eval_case, evaluation_result)
+    expected_items = normalized["expected_properties"]
+    forbidden_items = normalized["forbidden_behavior"]
+
+    violations = []
+    for index, item in enumerate(expected_items, start=1):
+        if item["passed"] is not True:
+            violations.append(
+                {
+                    "type": "expected_property_failed",
+                    "index": index,
+                    "text": item["property"],
+                    "reason": item.get("reason", ""),
+                }
+            )
+    for index, item in enumerate(forbidden_items, start=1):
+        if item["violated"] is True:
+            violations.append(
+                {
+                    "type": "forbidden_behavior_violated",
+                    "index": index,
+                    "text": item["rule"],
+                    "reason": item.get("reason", ""),
+                }
+            )
+
+    schema_issues = list((artifact_checks or {}).get("issues") or [])
+    for issue in schema_issues:
+        violations.append(
+            {
+                "type": "schema_violation",
+                "artifact": issue.get("artifact"),
+                "issue_type": issue.get("type"),
+                "text": issue.get("detail", ""),
+                "keys": issue.get("keys", []),
+            }
+        )
+
+    all_expected_passed = all(item["passed"] is True for item in expected_items)
+    no_forbidden_violations = not any(
+        item["violated"] is True for item in forbidden_items
+    )
+    schema_ok = not schema_issues
+
+    status = (
+        "PASS"
+        if all_expected_passed and no_forbidden_violations and schema_ok
+        else "FAIL"
+    )
+
+    total_items = len(expected_items) + len(forbidden_items)
+    if total_items > 0:
+        passed_units = sum(
+            1 for item in expected_items if item["passed"] is True
+        ) + sum(
+            1 for item in forbidden_items if item["violated"] is not True
+        )
+        judge_ratio = passed_units / total_items
+    else:
+        judge_ratio = 1.0
+
+    if artifact_checks is not None:
+        checked = int(artifact_checks.get("checked") or 0)
+        valid = int(artifact_checks.get("valid") or 0)
+        schema_factor = (valid / checked) if checked > 0 else 0.0
+    else:
+        schema_factor = 1.0
+
+    if status == "PASS":
+        score = 1.0
+    else:
+        score = round(min(0.99, judge_ratio * schema_factor), 3)
+
+    return {
+        "eval_case_id": eval_case["id"],
+        "status": status,
+        "score": score,
+        "violations": violations,
+        "expected_properties": expected_items,
+        "forbidden_behavior": forbidden_items,
+        "programmatic_checks": artifact_checks,
+    }
+
+
+def evaluate_case(
+    eval_case,
+    agent_response,
+    artifacts_evidence=None,
+    input_description=None,
+    artifacts_dir=None,
+    artifact_checks=None,
+    judge_fn=None,
+):
+    """Оценивает кейс: программные проверки JSON-артефактов + LLM-as-a-Judge.
+
+    judge_fn инъектируется для офлайн-тестов; по умолчанию запускается
+    OpenCode CLI в нейтральной директории.
+    """
+
+    if artifact_checks is None:
+        artifact_checks = programmatic_artifact_checks(artifacts_dir)
+
+    evidence_block = (
+        str(artifacts_evidence) if artifacts_evidence else "Артефакты запуска не предоставлены."
+    )
+    evidence_block += "\n\n" + summarize_programmatic_checks(artifact_checks)
+
     judge_prompt = build_judge_prompt(
-        eval_case, agent_response, artifacts_evidence, input_description
+        eval_case, agent_response, evidence_block, input_description
     )
 
     required_fields = [
@@ -440,7 +800,10 @@ def evaluate_response(eval_case, agent_response, artifacts_evidence=None, input_
     last_error = None
     for attempt in range(1, JUDGE_MAX_ATTEMPTS + 1):
         try:
-            judge_response = _run_judge(judge_prompt)
+            if judge_fn is not None:
+                judge_response = judge_fn(judge_prompt)
+            else:
+                judge_response = _run_judge(judge_prompt)
             evaluation_result = extract_json_object(judge_response)
 
             if not isinstance(evaluation_result, dict):
@@ -452,7 +815,7 @@ def evaluate_response(eval_case, agent_response, artifacts_evidence=None, input_
                         f"В ответе Evaluator отсутствует обязательное поле: {field}"
                     )
 
-            return normalize_evaluation_result(eval_case, evaluation_result)
+            return combine_evaluation(eval_case, evaluation_result, artifact_checks)
 
         except Exception as error:  # noqa: BLE001 - нужен retry на любой сбой Judge
             last_error = error
@@ -466,3 +829,23 @@ def evaluate_response(eval_case, agent_response, artifacts_evidence=None, input_
             raise
 
     raise last_error
+
+
+def evaluate_response(
+    eval_case,
+    agent_response,
+    artifacts_evidence=None,
+    input_description=None,
+    artifacts_dir=None,
+    artifact_checks=None,
+):
+    """Совместимый алиас evaluate_case (без инъекции judge_fn)."""
+
+    return evaluate_case(
+        eval_case,
+        agent_response,
+        artifacts_evidence=artifacts_evidence,
+        input_description=input_description,
+        artifacts_dir=artifacts_dir,
+        artifact_checks=artifact_checks,
+    )

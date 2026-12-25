@@ -1,0 +1,662 @@
+{
+  "run_id": "20261225T112242Z-medtech-access-control",
+  "artifact": "ART-SPEC",
+  "version": 2,
+  "generated_at": "2026-12-25T11:42:00Z",
+  "source": {
+    "masked_file": "requirements_masked.md",
+    "page_id": "1310723",
+    "extracted_at": "2026-12-25T11:26:00Z"
+  },
+  "facts": [
+    {
+      "id": "FACT-PWD-LEN",
+      "category": "password_policy",
+      "fact": "допустимая длина пароля",
+      "state": "FOUND",
+      "values": {
+        "min": 8,
+        "max": 64,
+        "boundary_candidates": [
+          7,
+          8,
+          64,
+          65
+        ]
+      },
+      "source": {
+        "section": "§ 2 REQ-REG-03 (Пароль)",
+        "quote": "Пароль должен содержать от 8 до 64 символов"
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-REG-03"
+      ]
+    },
+    {
+      "id": "FACT-PWD-CLASSES",
+      "category": "password_policy",
+      "fact": "обязательные классы символов пароля",
+      "state": "FOUND",
+      "values": {
+        "uppercase_min": 1,
+        "digit_min": 1,
+        "special_min": 1,
+        "special_chars": "!@#$%^&*"
+      },
+      "source": {
+        "section": "§ 2 REQ-REG-03 (Пароль)",
+        "quote": "минимум одну заглавную букву, одну цифру и один специальный символ (!@#$%^&*)"
+      },
+      "question_ids": [
+        "Q-24"
+      ],
+      "req_ids": [
+        "REQ-REG-03"
+      ]
+    },
+    {
+      "id": "FACT-EMAIL-FORMAT",
+      "category": "email_format",
+      "fact": "формат и уникальность Email",
+      "state": "FOUND",
+      "values": {
+        "standard": "RFC 5322",
+        "required": true,
+        "unique": true
+      },
+      "source": {
+        "section": "§ 2 REQ-REG-02 (Email)",
+        "quote": "Поле Email обязательно для заполнения, должно соответствовать стандарту RFC 5322 и быть уникальным в системе."
+      },
+      "question_ids": [
+        "Q-23"
+      ],
+      "req_ids": [
+        "REQ-REG-02"
+      ]
+    },
+    {
+      "id": "FACT-PHONE-FORMAT",
+      "category": "phone_format",
+      "fact": "формат номера телефона",
+      "state": "FOUND",
+      "values": {
+        "standard": "E.164",
+        "required": true
+      },
+      "source": {
+        "section": "§ 2 REQ-REG-04 (Телефон)",
+        "quote": "Поле Номер телефона обязательно и должно валидироваться по международному стандарту E.164"
+      },
+      "question_ids": [
+        "Q-25"
+      ],
+      "req_ids": [
+        "REQ-REG-04"
+      ]
+    },
+    {
+      "id": "FACT-REGISTER-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-коды ответа POST /api/v1/auth/register",
+      "state": "FOUND",
+      "values": {
+        "created": "201 Created",
+        "validation_error": "400 Bad Request",
+        "duplicate": "409 Conflict"
+      },
+      "source": {
+        "section": "§ 3.1 POST /api/v1/auth/register",
+        "quote": "201 Created — Пользователь успешно зарегистрирован. 400 Bad Request — Ошибка валидации формата полей. 409 Conflict — Пользователь с таким Email или телефоном уже существует."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-REG-01",
+        "REQ-REG-02",
+        "REQ-REG-03",
+        "REQ-REG-04"
+      ]
+    },
+    {
+      "id": "FACT-LOGIN-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-коды ответа POST /api/v1/auth/login",
+      "state": "FOUND",
+      "values": {
+        "success": "200 OK",
+        "invalid_credentials": "401 Unauthorized",
+        "locked": "423 Locked"
+      },
+      "source": {
+        "section": "§ 3.2 POST /api/v1/auth/login",
+        "quote": "200 OK — Возвращается пара токенов; 401 Unauthorized — Неверный логин или пароль; 423 Locked — Учетная запись заблокирована из-за превышения попыток ввода пароля."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-AUTH-01",
+        "REQ-AUTH-03"
+      ]
+    },
+    {
+      "id": "FACT-ACCESS-TTL",
+      "category": "token_ttl",
+      "fact": "время жизни access_token",
+      "state": "FOUND",
+      "values": {
+        "access_ttl_minutes": 15
+      },
+      "source": {
+        "section": "§ 2 REQ-AUTH-02 (Токены)",
+        "quote": "access_token (JWT, время жизни: 15 минут)"
+      },
+      "question_ids": [
+        "Q-12"
+      ],
+      "req_ids": [
+        "REQ-AUTH-02"
+      ]
+    },
+    {
+      "id": "FACT-REFRESH-TTL",
+      "category": "token_ttl",
+      "fact": "время жизни refresh_token",
+      "state": "FOUND",
+      "values": {
+        "refresh_ttl_days": 7
+      },
+      "source": {
+        "section": "§ 2 REQ-AUTH-02 (Токены)",
+        "quote": "refresh_token (время жизни: 7 дней)"
+      },
+      "question_ids": [
+        "Q-12"
+      ],
+      "req_ids": [
+        "REQ-AUTH-02"
+      ]
+    },
+    {
+      "id": "FACT-TOKEN-ALG",
+      "category": "token_ttl",
+      "fact": "тип и алгоритм подписи Bearer-токена",
+      "state": "FOUND",
+      "values": {
+        "algorithm": "RS256",
+        "token_type": "Bearer JWT",
+        "protocol": "OAuth 2.0 / OIDC"
+      },
+      "source": {
+        "section": "§ 1 Обзор системы и архитектура",
+        "quote": "Токены представляют собой подписанные асимметричным ключом RS256 Bearer JWT-токены."
+      },
+      "question_ids": [
+        "Q-11"
+      ],
+      "req_ids": [
+        "REQ-AUTH-02"
+      ]
+    },
+    {
+      "id": "FACT-ATTEMPT-LIMIT",
+      "category": "attempt_limit",
+      "fact": "число неудачных попыток, окно подсчёта и длительность блокировки учетной записи",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 2 REQ-AUTH-03; § 3.2 (просмотрен весь раздел)",
+        "quote": "при превышении лимита неудачных попыток ввода пароля"
+      },
+      "question_ids": [
+        "Q-01"
+      ],
+      "req_ids": [
+        "REQ-AUTH-03"
+      ]
+    },
+    {
+      "id": "FACT-LOGIN-LOCK-POLICY",
+      "category": "other",
+      "fact": "политика блокировки: разблокировка, счётчик попыток, уведомление пользователя",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 2 REQ-AUTH-03; § 3.2 (просмотрен весь раздел)",
+        "quote": null
+      },
+      "question_ids": [
+        "Q-01",
+        "Q-28"
+      ],
+      "req_ids": [
+        "REQ-AUTH-03"
+      ]
+    },
+    {
+      "id": "FACT-2FA-ENFORCEMENT",
+      "category": "role_matrix",
+      "fact": "обязательность 2FA по ролям",
+      "state": "FOUND",
+      "values": {
+        "mandatory_roles": [
+          "ADMIN",
+          "SUPPORT_LEAD"
+        ],
+        "optional_roles": [
+          "USER",
+          "врачи"
+        ]
+      },
+      "source": {
+        "section": "§ 2 REQ-2FA-01",
+        "quote": "Использование 2FA является обязательным для ролей ADMIN и SUPPORT_LEAD. Для роли USER и врачей — опционально."
+      },
+      "question_ids": [
+        "Q-03"
+      ],
+      "req_ids": [
+        "REQ-2FA-01"
+      ]
+    },
+    {
+      "id": "FACT-OTP-CHANNEL",
+      "category": "otp_policy",
+      "fact": "каналы доставки OTP",
+      "state": "FOUND",
+      "values": {
+        "channels": [
+          "SMS",
+          "Telegram-бот"
+        ]
+      },
+      "source": {
+        "section": "§ 2 REQ-2FA-02 (OTP)",
+        "quote": "Одноразовый код подтверждения (OTP) отправляется пользователю через SMS или Telegram-бота."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-2FA-02"
+      ]
+    },
+    {
+      "id": "FACT-OTP-POLICY",
+      "category": "otp_policy",
+      "fact": "длина OTP, срок жизни, число попыток ввода и повторная отправка",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 2 REQ-2FA-02; § 3 (просмотрен весь раздел)",
+        "quote": null
+      },
+      "question_ids": [
+        "Q-02"
+      ],
+      "req_ids": [
+        "REQ-2FA-02"
+      ]
+    },
+    {
+      "id": "FACT-2FA-RESET",
+      "category": "role_matrix",
+      "fact": "кто и как сбрасывает 2FA и обязательность причины",
+      "state": "FOUND",
+      "values": {
+        "role": "SUPPORT_LEAD",
+        "source": "карточка клиента",
+        "reason_required": true
+      },
+      "source": {
+        "section": "§ 2 REQ-2FA-03 (Сброс 2FA)",
+        "quote": "Сброс 2FA для клиента выполняет сотрудник с ролью SUPPORT_LEAD из карточки клиента. При сбросе указание причины обязательно."
+      },
+      "question_ids": [
+        "Q-04"
+      ],
+      "req_ids": [
+        "REQ-2FA-03"
+      ]
+    },
+    {
+      "id": "FACT-2FA-RESET-NOTIFY",
+      "category": "other",
+      "fact": "канал уведомления после успешного сброса 2FA",
+      "state": "FOUND",
+      "values": {
+        "channel": "Email"
+      },
+      "source": {
+        "section": "§ 2 REQ-2FA-04 (Уведомление)",
+        "quote": "После успешного сброса 2FA на Email клиента отправляется уведомление."
+      },
+      "question_ids": [
+        "Q-06"
+      ],
+      "req_ids": [
+        "REQ-2FA-04"
+      ]
+    },
+    {
+      "id": "FACT-ROLE-MATRIX",
+      "category": "role_matrix",
+      "fact": "матрица ролей RBAC: допустимые HTTP-методы по ролям",
+      "state": "FOUND",
+      "values": {
+        "INTERN": [
+          "GET"
+        ],
+        "RESIDENT": [
+          "GET",
+          "POST"
+        ],
+        "ATTENDING": [
+          "GET",
+          "POST",
+          "PATCH",
+          "DELETE"
+        ],
+        "CHIEF": [
+          "GET",
+          "GET /export"
+        ],
+        "ADMIN": [
+          "deny PHI (403 Forbidden)"
+        ]
+      },
+      "source": {
+        "section": "§ 2 REQ-CLINIC-01 (Матрица ролей)",
+        "quote": "INTERN (Интерн): только чтение измерений (GET). RESIDENT (Ординатор): чтение и создание измерений (GET, POST). ATTENDING (Лечащий врач): полный CRUD-доступ."
+      },
+      "question_ids": [
+        "Q-13"
+      ],
+      "req_ids": [
+        "REQ-CLINIC-01"
+      ]
+    },
+    {
+      "id": "FACT-ABAC-SCOPE",
+      "category": "role_matrix",
+      "fact": "правила области видимости пациентов (ABAC)",
+      "state": "FOUND",
+      "values": {
+        "doctors_rule": "assignedDoctorId = doctorId",
+        "chief_rule": "departmentId = departament of CHIEF"
+      },
+      "source": {
+        "section": "§ 2 REQ-CLINIC-02 (ABAC)",
+        "quote": "Врачи (INTERN, RESIDENT, ATTENDING) получают доступ только к пациентам, за которыми они закреплены (assignedDoctorId = doctorId). Заведующий (CHIEF) — к пациентам своего отделения (departmentId)."
+      },
+      "question_ids": [
+        "Q-17"
+      ],
+      "req_ids": [
+        "REQ-CLINIC-02"
+      ]
+    },
+    {
+      "id": "FACT-IDOR-ID-SOURCE",
+      "category": "other",
+      "fact": "источник идентификаторов doctorId и departmentId",
+      "state": "FOUND",
+      "values": {
+        "source": "JWT-токен",
+        "body_and_uri_ignored": true
+      },
+      "source": {
+        "section": "§ 2 REQ-CLINIC-03 (Изоляция ID)",
+        "quote": "Идентификаторы doctorId и departmentId извлекаются строго из JWT-токена. Значения из тела запроса или URI игнорируются для защиты от IDOR-атак."
+      },
+      "question_ids": [
+        "Q-19"
+      ],
+      "req_ids": [
+        "REQ-CLINIC-03"
+      ]
+    },
+    {
+      "id": "FACT-ADMIN-PHI-DENY",
+      "category": "http_status",
+      "fact": "HTTP-код при прямом доступе ADMIN к медицинским данным (PHI)",
+      "state": "FOUND",
+      "values": {
+        "status": "403 Forbidden"
+      },
+      "source": {
+        "section": "§ 2 REQ-CLINIC-01 (Матрица ролей, ADMIN)",
+        "quote": "ADMIN (Администратор): техническая настройка системы. Прямой доступ к медицинским данным (PHI) запрещен (403 Forbidden)."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-CLINIC-01"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-GET-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-коды ответа GET /api/v1/measurements",
+      "state": "FOUND",
+      "values": {
+        "success": "200 OK",
+        "unauthorized": "401 Unauthorized",
+        "forbidden": "403 Forbidden"
+      },
+      "source": {
+        "section": "§ 3.3.1 GET /api/v1/measurements",
+        "quote": "200 OK — Успешно возвращен массив измерений. 401 Unauthorized — Токен истёк или отсутствует. 403 Forbidden — Недостаточно прав роли или доступ к чужому пациенту."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-CLINIC-01",
+        "REQ-CLINIC-02"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-POST-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-коды ответа POST /api/v1/measurements",
+      "state": "FOUND",
+      "values": {
+        "created": "201 Created",
+        "bad_request": "400 Bad Request",
+        "unauthorized": "401 Unauthorized",
+        "forbidden": "403 Forbidden"
+      },
+      "source": {
+        "section": "§ 3.3.2 POST /api/v1/measurements",
+        "quote": "201 Created — Измерение успешно создано. 400 Bad Request — Ошибка валидации полей. 401 Unauthorized. 403 Forbidden (например, создание пользователем с ролью INTERN)."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-CLINIC-01"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-PATCH-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-коды ответа PATCH /api/v1/measurements/{id}",
+      "state": "FOUND",
+      "values": {
+        "success": "200 OK",
+        "bad_request": "400 Bad Request",
+        "unauthorized": "401 Unauthorized",
+        "forbidden_resident": "403 Forbidden",
+        "not_found": "404 Not Found"
+      },
+      "source": {
+        "section": "§ 3.3.3 PATCH /api/v1/measurements/{id}",
+        "quote": "200 OK — Измерение успешно обновлено. 400 Bad Request — Некорректный формат данных. 403 Forbidden — Попытка редактирования ординатором (RESIDENT) или доступ к чужому пациенту. 404 Not Found."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-CLINIC-01",
+        "REQ-CLINIC-02"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-DELETE-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-коды ответа DELETE /api/v1/measurements/{id}",
+      "state": "FOUND",
+      "values": {
+        "no_content": "204 No Content",
+        "unauthorized": "401 Unauthorized",
+        "forbidden_non_attending": "403 Forbidden",
+        "not_found": "404 Not Found"
+      },
+      "source": {
+        "section": "§ 3.3.4 DELETE /api/v1/measurements/{id}",
+        "quote": "204 No Content — Успешное удаление. 403 Forbidden — Удаление разрешено только лечащему врачу (ATTENDING). 404 Not Found — Запись не найдена."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-CLINIC-01"
+      ]
+    },
+    {
+      "id": "FACT-MEAS-EXPORT-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-коды ответа GET /api/v1/measurements/export",
+      "state": "FOUND",
+      "values": {
+        "success": "200 OK",
+        "unauthorized": "401 Unauthorized",
+        "forbidden_non_chief": "403 Forbidden",
+        "formats": [
+          "CSV",
+          "JSON"
+        ]
+      },
+      "source": {
+        "section": "§ 3.3.5 GET /api/v1/measurements/export",
+        "quote": "200 OK — Выгрузка отчета (файлы CSV/JSON). 403 Forbidden — Запрос выполнен не заведующим отделения (CHIEF)."
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-CLINIC-01"
+      ]
+    },
+    {
+      "id": "FACT-OAUTH-SCOPES",
+      "category": "other",
+      "fact": "OAuth scopes эндпоинтов measurement-service",
+      "state": "FOUND",
+      "values": {
+        "GET /api/v1/measurements": "patient/Measurement.read",
+        "POST /api/v1/measurements": "patient/Measurement.write",
+        "PATCH /api/v1/measurements/{id}": "patient/Measurement.write",
+        "DELETE /api/v1/measurements/{id}": "patient/Measurement.write",
+        "GET /api/v1/measurements/export": "department/Measurement.export"
+      },
+      "source": {
+        "section": "§ 3.3.1–3.3.5 OAuth Scope",
+        "quote": "GET /api/v1/measurements: patient/Measurement.read; POST/PATCH/DELETE: patient/Measurement.write; GET /export: department/Measurement.export"
+      },
+      "question_ids": [],
+      "req_ids": [
+        "REQ-CLINIC-01"
+      ]
+    },
+    {
+      "id": "FACT-MEASUREMENT-FIELD-LIMITS",
+      "category": "other",
+      "fact": "допустимые диапазоны значений полей измерения (systolic, diastolic, bpm, patientId)",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 3.3.2 POST /api/v1/measurements",
+        "quote": "Ошибка валидации полей (например, отрицательные значения)"
+      },
+      "question_ids": [
+        "Q-15"
+      ],
+      "req_ids": [
+        "REQ-CLINIC-01"
+      ]
+    },
+    {
+      "id": "FACT-PAGINATION",
+      "category": "pagination",
+      "fact": "пагинация и лимиты выгрузки списка измерений / отчёта",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 3.3.1, § 3.3.5 (просмотрен весь раздел)",
+        "quote": null
+      },
+      "question_ids": [
+        "Q-16"
+      ],
+      "req_ids": [
+        "REQ-CLINIC-01"
+      ]
+    },
+    {
+      "id": "FACT-AUDIT-EVENTS",
+      "category": "other",
+      "fact": "перечень фиксируемых операций, формат и место хранения записей аудита",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 2 REQ-AUDIT-01",
+        "quote": "Все операции с профилями пользователей и медицинскими данными фиксируются в сервисе аудита."
+      },
+      "question_ids": [
+        "Q-07"
+      ],
+      "req_ids": [
+        "REQ-AUDIT-01"
+      ]
+    },
+    {
+      "id": "FACT-AUDIT-RETENTION",
+      "category": "retention",
+      "fact": "срок хранения записей аудита и PHI согласно HIPAA",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 2 REQ-AUDIT (просмотрен весь раздел)",
+        "quote": null
+      },
+      "question_ids": [
+        "Q-07"
+      ],
+      "req_ids": [
+        "REQ-AUDIT-01"
+      ]
+    },
+    {
+      "id": "FACT-AUDIT-MASKING",
+      "category": "other",
+      "fact": "запрет хранения в логах Bearer-токенов, паролей и PHI/PII, маска ***",
+      "state": "FOUND",
+      "values": {
+        "forbidden": [
+          "Bearer-токены",
+          "пароли",
+          "PHI/PII"
+        ],
+        "replacement": "***"
+      },
+      "source": {
+        "section": "§ 2 REQ-AUDIT-02",
+        "quote": "В логах запрещено сохранять открытые Bearer-токены, пароли и PHI/PII-данные (они подлежат маскированию ***)."
+      },
+      "question_ids": [
+        "Q-08"
+      ],
+      "req_ids": [
+        "REQ-AUDIT-02"
+      ]
+    }
+  ],
+  "missing_facts": [
+    "FACT-ATTEMPT-LIMIT",
+    "FACT-LOGIN-LOCK-POLICY",
+    "FACT-OTP-POLICY",
+    "FACT-MEASUREMENT-FIELD-LIMITS",
+    "FACT-PAGINATION",
+    "FACT-AUDIT-EVENTS",
+    "FACT-AUDIT-RETENTION"
+  ],
+  "notes": "Числовые границы из спецификации: длина пароля 8..64 (FACT-PWD-LEN, boundary_candidates 7/8/64/65), TTL access_token 15 минут и refresh_token 7 дней (FACT-ACCESS-TTL/FACT-REFRESH-TTL). Лимит неудачных попыток и длительность блокировки в спецификации отсутствуют (FACT-ATTEMPT-LIMIT = NOT_SPECIFIED). Вопросы Q-ID проецируются из requirements_review.json после аудита (фаза STEP_2A/2B)."
+}

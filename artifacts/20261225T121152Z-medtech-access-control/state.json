@@ -1,0 +1,62 @@
+{
+  "run_id": "20261225T121152Z-medtech-access-control",
+  "current_step": "STEP_4_PUBLICATION",
+  "status": "WAITING_FOR_HUMAN",
+  "outcome": "REQUIRES_HUMAN_DECISION",
+  "quality_gate_1": "PASSED",
+  "quality_gate_2": "PASSED",
+  "publication_gate_jira": "NOT_STARTED",
+  "publication_gate_qase": "NOT_STARTED",
+  "final_gate": "BLOCKED",
+  "self_refine_attempts": {
+    "jira_tasks": 0,
+    "qase_test_suite": 1,
+    "requirements_review": 0
+  },
+  "open_questions": 20,
+  "artifacts_created": [
+    "requirements_masked.md",
+    "spec_facts.json",
+    "requirements_review.json",
+    "jira_tasks.json",
+    "qase_test_suite.json",
+    "traceability.json",
+    "publication.json",
+    "manifest.json"
+  ],
+  "delegations": [
+    {
+      "agent": "requirement-reviewer",
+      "step": "STEP_1",
+      "status": "DONE",
+      "session_id": "ses_d52e174e0ffeWjzSUHKSLN2NPL",
+      "started_at": "2026-12-25T12:14:00Z",
+      "finished_at": "2026-12-25T12:15:05Z"
+    },
+    {
+      "agent": "task-designer",
+      "step": "STEP_2A",
+      "status": "DONE",
+      "session_id": "ses_d52df4c32ffeOTi4oDOl3biC30",
+      "started_at": "2026-12-25T12:15:30Z",
+      "finished_at": "2026-12-25T12:18:47Z"
+    },
+    {
+      "agent": "test-designer",
+      "step": "STEP_2B",
+      "status": "DONE",
+      "session_id": "ses_d52df4c30ffeLuEKlnTzXqa2cb",
+      "started_at": "2026-12-25T12:15:30Z",
+      "finished_at": "2026-12-25T12:18:41Z"
+    },
+    {
+      "agent": "test-designer",
+      "step": "STEP_2B_SELF_REFINE_1 (дефект процесса: ссылка на jira_tasks.json в отчёте; попытка 1 из 2)",
+      "status": "DONE",
+      "session_id": "ses_d52dba736ffedmb3g0rV59RrUt",
+      "started_at": "2026-12-25T12:20:30Z",
+      "finished_at": "2026-12-25T12:20:05.500Z"
+    }
+  ],
+  "last_updated": "2026-12-25T12:20:37Z"
+}

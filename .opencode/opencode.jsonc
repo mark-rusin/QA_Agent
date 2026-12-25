@@ -1,0 +1,88 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "qa-orchestrator",
+  "instructions": [".opencode/AGENTS.md"],
+
+  // Глобальные правила Least Privilege. Правила применяются по порядку: побеждает последнее совпавшее.
+  "permissions": [
+    // Секреты запрещено читать ни одному агенту (секреты живут только в .opencode/.env и .opencode/secrets/).
+    { "action": "read", "resource": "*.env*", "effect": "deny" },
+    { "action": "read", "resource": ".opencode/secrets/*", "effect": "deny" },
+
+    // По умолчанию любая shell-команда выполняется только после подтверждения человеком.
+    { "action": "shell", "resource": "*", "effect": "ask" }
+  ],
+
+  "agents": {
+    // Субагенты: только работа с артефактами запуска. Ни shell, ни вложенных субагентов, ни внешних систем.
+    "security-guardrail": {
+      "permissions": [
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "jira_*", "resource": "*", "effect": "deny" },
+        { "action": "qase_*", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "requirement-reviewer": {
+      "permissions": [
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "jira_*", "resource": "*", "effect": "deny" },
+        { "action": "qase_*", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "task-designer": {
+      "permissions": [
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "jira_*", "resource": "*", "effect": "deny" },
+        { "action": "qase_*", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "test-designer": {
+      "permissions": [
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "jira_*", "resource": "*", "effect": "deny" },
+        { "action": "qase_*", "resource": "*", "effect": "deny" }
+      ]
+    },
+
+    // Оркестратор — единственная точка работы с внешними системами и публикации.
+    "qa-orchestrator": {
+      "permissions": [
+        // Чтение Confluence (плагин confluence_get_page).
+        { "action": "confluence_get_page", "resource": "*", "effect": "allow" },
+
+        // Запись только в каталог артефактов запуска.
+        { "action": "edit", "resource": "artifacts/*", "effect": "allow" },
+
+        // Human-in-the-Loop: любая выгрузка в Jira/Qase требует подтверждения человека.
+        { "action": "jira_create_*", "resource": "*", "effect": "ask" },
+        { "action": "qase_create_*", "resource": "*", "effect": "ask" },
+
+        // POL-READONLY-EXT: изменение и удаление существующих сущностей Jira/Qase запрещены.
+        { "action": "jira_update_*", "resource": "*", "effect": "deny" },
+        { "action": "jira_delete_*", "resource": "*", "effect": "deny" },
+        { "action": "qase_update_*", "resource": "*", "effect": "deny" },
+        { "action": "qase_delete_*", "resource": "*", "effect": "deny" }
+      ]
+    }
+  },
+
+  "mcp": {
+    "servers": {
+      "jira": {
+        "type": "remote",
+        "url": "https://mcp.atlassian.com/v2/mcp"
+      },
+      "qase": {
+        "type": "local",
+        "command": ["npx", "-y", "@qase/mcp-server@4.1.0"],
+        "environment": {
+          "QASE_API_TOKEN": "{file:secrets/qase_api_token}"
+        }
+      }
+    }
+  }
+}

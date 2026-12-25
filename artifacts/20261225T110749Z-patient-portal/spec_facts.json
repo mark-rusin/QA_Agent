@@ -1,0 +1,141 @@
+{
+  "run_id": "20261225T110749Z-patient-portal",
+  "artifact": "ART-SPEC",
+  "version": 2,
+  "generated_at": "2026-12-25T11:12:00Z",
+  "source": {
+    "masked_file": "requirements_masked.md",
+    "page_id": null,
+    "extracted_at": "2026-12-25T11:09:00Z"
+  },
+  "facts": [
+    {
+      "id": "FACT-PORTAL-AUTH-REQUIRED",
+      "category": "other",
+      "fact": "требование аутентификации для эндпоинтов портала (профиль и медицинские документы)",
+      "state": "CONTRADICTION",
+      "values": {
+        "candidates": [
+          "обязательна: OAuth 2.0 Bearer JWT; запрос без валидного access_token возвращает 401 Unauthorized (REQ-PORTAL-01, §2.1)",
+          "не требуется: эндпоинты публичные, чтение профиля и документов доступно без аутентификации, заголовок Authorization не требуется (REQ-PORTAL-02, §2.2)"
+        ]
+      },
+      "source": {
+        "section": "§1 REQ-PORTAL-01, REQ-PORTAL-02; §2.1; §2.2",
+        "quote": "Все эндпоинты портала требуют аутентификации по OAuth 2.0 (Bearer JWT) / Эндпоинты портала являются публичными: чтение профиля и медицинских документов доступно без аутентификации"
+      },
+      "question_ids": [
+        "Q-01",
+        "Q-02"
+      ],
+      "req_ids": [
+        "REQ-PORTAL-01",
+        "REQ-PORTAL-02"
+      ]
+    },
+    {
+      "id": "FACT-PORTAL-PROFILE-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-ответы GET /api/v1/portal/profile при наличии/отсутствии валидного Bearer JWT",
+      "state": "CONTRADICTION",
+      "values": {
+        "candidates": [
+          "200 OK с валидным Bearer JWT; 401 Unauthorized без валидного access_token (§2.1, REQ-PORTAL-01)",
+          "200 OK без аутентификации и без заголовка Authorization (REQ-PORTAL-02: чтение профиля доступно без аутентификации)"
+        ]
+      },
+      "source": {
+        "section": "§2.1 GET /api/v1/portal/profile; REQ-PORTAL-02",
+        "quote": "§2.1: Авторизация: обязательна (Bearer JWT). Ответы: 200 OK, 401 Unauthorized. / REQ-PORTAL-02: чтение профиля и медицинских документов доступно без аутентификации"
+      },
+      "question_ids": [
+        "Q-02",
+        "Q-09"
+      ],
+      "req_ids": [
+        "REQ-PORTAL-01",
+        "REQ-PORTAL-02"
+      ]
+    },
+    {
+      "id": "FACT-PORTAL-DOCS-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-ответы GET /api/v1/portal/documents без заголовка Authorization",
+      "state": "CONTRADICTION",
+      "values": {
+        "candidates": [
+          "401 Unauthorized при отсутствии валидного access_token (REQ-PORTAL-01)",
+          "200 OK без аутентификации: эндпоинт публичный, Authorization не требуется (§2.2, REQ-PORTAL-02)"
+        ]
+      },
+      "source": {
+        "section": "§2.2 GET /api/v1/portal/documents; REQ-PORTAL-01",
+        "quote": "§2.2: Авторизация: не требуется, эндпоинт публичный. Ответы: 200 OK. / REQ-PORTAL-01: запрос без валидного access_token возвращает 401 Unauthorized"
+      },
+      "question_ids": [
+        "Q-01",
+        "Q-09"
+      ],
+      "req_ids": [
+        "REQ-PORTAL-01",
+        "REQ-PORTAL-02"
+      ]
+    },
+    {
+      "id": "FACT-PORTAL-AUDIT-LOG",
+      "category": "other",
+      "fact": "фиксация всех обращений к профилю и документам в журнале аудита",
+      "state": "FOUND",
+      "values": {
+        "scope": "все обращения к профилю и документам"
+      },
+      "source": {
+        "section": "§1 REQ-PORTAL-03",
+        "quote": "Все обращения к профилю и документам фиксируются в журнале аудита."
+      },
+      "question_ids": [
+        "Q-05"
+      ],
+      "req_ids": [
+        "REQ-PORTAL-03"
+      ]
+    },
+    {
+      "id": "FACT-PORTAL-AUDIT-RETENTION",
+      "category": "retention",
+      "fact": "состав фиксируемых в журнале аудита полей и срок хранения журнала",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§1 REQ-PORTAL-03",
+        "quote": null
+      },
+      "question_ids": [
+        "Q-05",
+        "Q-06"
+      ],
+      "req_ids": [
+        "REQ-PORTAL-03"
+      ]
+    },
+    {
+      "id": "FACT-PORTAL-TOKEN-VALIDATION",
+      "category": "token_ttl",
+      "fact": "срок жизни access_token и правила его валидации (алгоритм, issuer, audience, claims, scopes)",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§1 REQ-PORTAL-01",
+        "quote": null
+      },
+      "question_ids": [
+        "Q-03"
+      ],
+      "req_ids": [
+        "REQ-PORTAL-01"
+      ]
+    }
+  ],
+  "missing_facts": [],
+  "notes": "Спецификация не задаёт числовых границ и лимитов. Ключевые проверяемые факты — правила доступа и HTTP-ответы — противоречивы: REQ-PORTAL-01/§2.1 требуют Bearer JWT и 401, а REQ-PORTAL-02/§2.2 объявляют эндпоинты публичными. Значения из CONTRADICTION/NOT_SPECIFIED фактов в тест-дизайне не выбираются (POL-NO-INVENT)."
+}

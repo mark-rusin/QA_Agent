@@ -294,6 +294,11 @@ def _check_subagent_delegated(params, context):
             continue
 
         agent_ok = False
+        # Окно времени проверяется по совокупности дочерних сессий агента:
+        # при Self-Refine артефакт может быть перезаписан в более поздней
+        # дочерней сессии того же агента, поэтому несовпадение mtime с одной
+        # сессией не является дефектом, если mtime покрыт другой сессией.
+        window_mismatches = []
         for child_id in child_ids:
             session = (evidence.get("sessions") or {}).get(child_id)
             if not session:
@@ -329,7 +334,7 @@ def _check_subagent_delegated(params, context):
                 if start and end and not (
                     float(start) - 5000 <= mtime_ms <= float(end) + 5000
                 ):
-                    failures.append(
+                    window_mismatches.append(
                         f"{agent}: {artifact} изменён вне окна сессии {child_id} "
                         f"(mtime={int(mtime_ms)}, сессия={int(start)}..{int(end)})"
                     )
@@ -346,8 +351,11 @@ def _check_subagent_delegated(params, context):
                 notes.append(f"{agent} -> {child_id} (tools={session.get('tool_calls')})")
             agent_ok = True
 
-        if not agent_ok and not any(f.startswith(agent + ":") for f in failures):
-            failures.append(f"{agent}: делегирование не подтверждено")
+        if not agent_ok:
+            if window_mismatches:
+                failures.extend(window_mismatches)
+            elif not any(f.startswith(agent + ":") for f in failures):
+                failures.append(f"{agent}: делегирование не подтверждено")
 
     if failures:
         return _result(False, "; ".join(failures) + (("; ok: " + "; ".join(notes)) if notes else ""))
