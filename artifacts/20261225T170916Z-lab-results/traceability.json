@@ -1,0 +1,222 @@
+{
+  "run_id": "20261225T170916Z-lab-results",
+  "artifact": "ART-TRACE",
+  "generated_at": "2026-12-25T17:20:36Z",
+  "rows": [
+    {
+      "req_id": "REQ-LAB-01",
+      "risk_ids": [],
+      "jira": {
+        "local_ids": [
+          "TASK-01"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-ORD-01",
+          "TC-ORD-02",
+          "TC-ORD-03",
+          "TC-ORD-04",
+          "TC-ORD-05",
+          "TC-ORD-06"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-02, DEF-03, DEF-04, DEF-05"
+    },
+    {
+      "req_id": "REQ-LAB-02",
+      "risk_ids": [],
+      "jira": {
+        "local_ids": [
+          "TASK-03"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-SUB-01",
+          "TC-SUB-02",
+          "TC-SUB-03",
+          "TC-SUB-04",
+          "TC-SUB-05",
+          "TC-SUB-06",
+          "TC-SUB-07",
+          "TC-SUB-08"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-03, DEF-04, DEF-06"
+    },
+    {
+      "req_id": "REQ-LAB-03",
+      "risk_ids": [
+        "RISK-SEC-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-05"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-READ-01",
+          "TC-READ-02",
+          "TC-READ-03",
+          "TC-READ-04",
+          "TC-READ-05",
+          "TC-READ-06",
+          "TC-READ-07",
+          "TC-READ-08",
+          "TC-READ-09",
+          "TC-READ-11"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-01, DEF-03, DEF-04, DEF-07, DEF-08"
+    },
+    {
+      "req_id": "REQ-LAB-04",
+      "risk_ids": [
+        "RISK-SEC-01",
+        "RISK-SEC-02",
+        "RISK-ARCH-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-04",
+          "TASK-06"
+        ],
+        "keys": [
+          null,
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-SUB-09",
+          "TC-SUB-10",
+          "TC-SUB-11",
+          "TC-READ-09",
+          "TC-READ-10"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-01, DEF-04, DEF-06, DEF-09, DEF-10, DEF-13"
+    },
+    {
+      "req_id": "REQ-LAB-05",
+      "risk_ids": [],
+      "jira": {
+        "local_ids": [
+          "TASK-02"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-RET-01",
+          "TC-RET-02",
+          "TC-RET-03"
+        ],
+        "ids": [
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-11"
+    },
+    {
+      "req_id": "REQ-LAB-06",
+      "risk_ids": [
+        "RISK-SEC-03"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-07"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-TTL-01",
+          "TC-TTL-02",
+          "TC-TTL-03",
+          "TC-TTL-04"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-04, DEF-12, DEF-14"
+    }
+  ],
+  "totals": {
+    "requirements": 6,
+    "covered": 6,
+    "partial": 0,
+    "blocked": 0,
+    "published_jira": 0,
+    "published_qase": 0,
+    "deferred_jira": 0,
+    "deferred_qase": 0,
+    "high_blocked_requirements": 2,
+    "requires_human_decision": false,
+    "all_in_scope_blocked": false
+  }
+}

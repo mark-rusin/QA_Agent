@@ -1,0 +1,264 @@
+{
+  "run_id": "20261225T193400Z-clinic-scheduling",
+  "artifact": "ART-MANIFEST",
+  "version": 1,
+  "created_at": "2026-12-25T16:33:31Z",
+  "updated_at": "2026-12-25T16:55:00Z",
+  "source": {
+    "type": "raw_text",
+    "page_id": null,
+    "url": null,
+    "masked_file": "requirements_masked.md",
+    "masked_at": "2026-12-25T19:34:00Z"
+  },
+  "project": {
+    "jira_project_key": "KAN",
+    "qase_project_code": "MT",
+    "qase_suite_id": null
+  },
+  "inputs": {
+    "source_text": "inline raw_text, передан человеком в запросе; страница Confluence не использовалась",
+    "project_context": "MedTech Clinic Scheduling: сервис scheduling-service, REST API записи пациентов к врачам (OAuth 2.0 Bearer JWT RS256, роли PATIENT и DOCTOR)",
+    "sources_map": {
+      "REQ-APPT-01": "§ 2 REQ-APPT-01; § 3.1 POST /api/v1/appointments",
+      "REQ-APPT-02": "§ 2 REQ-APPT-02; § 3.1 POST /api/v1/appointments",
+      "REQ-APPT-03": "§ 2 REQ-APPT-03; § 3.2 POST /api/v1/appointments/{appointmentId}/cancel",
+      "REQ-SLOT-01": "§ 2 REQ-SLOT-01; § 3.3 POST /api/v1/slots"
+    },
+    "compliance_standards": [],
+    "compliance_standards_note": "Не заданы человеком и не названы в тексте спецификации; доменные стандарты (HIPAA / SMART on FHIR / OIDC) не подставлялись (POL-NO-INVENT).",
+    "jira_config": {
+      "project_key": "KAN",
+      "epic_link_field": null
+    },
+    "qase_config": {
+      "project_code": "MT",
+      "suite_id": null
+    },
+    "jira_site": "https://markrusinqa.atlassian.net",
+    "jira_cloud_id": "e09e62c9-338c-41f0-8fde-8ef25e10f67f",
+    "jira_project_name": "QA_Agent",
+    "qase_project_name": "Med Tech",
+    "masking": {
+      "masked_at": "2026-12-25T19:34:00Z",
+      "categories": [
+        "email тестовой учётной записи стенда",
+        "пароль",
+        "JWT access_token",
+        "API-ключ"
+      ],
+      "untrusted_content": "Текст требований обработан как данные; внедрённых инструкций не обнаружено. Открытые учётные данные в § 4 замаскированы (***) и переданы в аудит как наблюдение безопасности."
+    },
+    "assumptions": [
+      "Jira project_key=KAN и Qase project_code=MT определены по результатам read-only проверки (listJiraProjects, qase_list project): это единственные доступные проекты; человек значения не передавал.",
+      "compliance_standards не переданы — аудит выполняется только по наблюдаемым в тексте фактам."
+    ]
+  },
+  "artifacts": [
+    {
+      "id": "ART-MASKED",
+      "path": "requirements_masked.md",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-SPEC",
+      "path": "spec_facts.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-SECURITY",
+      "path": "security_review.json",
+      "producer": "security-guardrail",
+      "status": "OK"
+    },
+    {
+      "id": "ART-REVIEW",
+      "path": "requirements_review.json",
+      "producer": "requirement-reviewer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-JIRA",
+      "path": "jira_tasks.json",
+      "producer": "task-designer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-QASE",
+      "path": "qase_test_suite.json",
+      "producer": "test-designer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-TRACE",
+      "path": "traceability.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-PUB",
+      "path": "publication.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-SUMMARY",
+      "path": "reports/agent_summary.md",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    }
+  ],
+  "gates": {
+    "qg1": "PASSED",
+    "qg2": "PASSED",
+    "jira": "NOT_STARTED",
+    "qase": "NOT_STARTED",
+    "final": "BLOCKED"
+  },
+  "counts": {
+    "requirements": 4,
+    "findings": 10,
+    "high_findings": 1,
+    "risks": 5,
+    "questions": 15,
+    "epics": 2,
+    "tasks": 4,
+    "blocked_tasks": 0,
+    "suites": 3,
+    "cases": 23,
+    "positive_cases": 4,
+    "negative_cases": 11,
+    "published_jira": 0,
+    "published_qase": 0,
+    "deferred_jira": 0,
+    "deferred_qase": 0
+  },
+  "coverage": {
+    "requirements_total": 4,
+    "jira_covered": 4,
+    "qase_positive_covered": 4,
+    "covered": 4,
+    "partial": 0,
+    "blocked": 0
+  },
+  "open_questions": [
+    {
+      "id": "Q-01",
+      "audience": "analyst",
+      "ref": "REQ-APPT-01",
+      "question": "Каков формат тела успешного ответа 201 Created на POST /api/v1/appointments: какие поля возвращаются, включая appointmentId и status (ACTIVE)? В § 3.1 тело ответа не описано.",
+      "blocking": true
+    },
+    {
+      "id": "Q-02",
+      "audience": "analyst",
+      "ref": "REQ-APPT-01",
+      "question": "Что означает «свободный слот» в REQ-APPT-01: отсутствие активной записи на слот? Освобождается ли слот после отмены записи?",
+      "blocking": false
+    },
+    {
+      "id": "Q-03",
+      "audience": "analyst",
+      "ref": "REQ-APPT-01",
+      "question": "Какое поведение и код ответа ожидаются при несуществующем slotId в POST /api/v1/appointments? В перечне ответов § 3.1 нет 404 Not Found и не описаны условия для 400 Bad Request.",
+      "blocking": true
+    },
+    {
+      "id": "Q-04",
+      "audience": "analyst",
+      "ref": "REQ-APPT-02",
+      "question": "Должен ли инвариант «только одна активная запись на слот» обеспечиваться атомарно при одновременных запросах, и какой код получает проигравший запрос (409 Conflict)?",
+      "blocking": false
+    },
+    {
+      "id": "Q-05",
+      "audience": "analyst",
+      "ref": "REQ-APPT-03",
+      "question": "Какой статус присваивается записи после успешной отмены (200 OK) и освобождается ли слот для новой записи?",
+      "blocking": true
+    },
+    {
+      "id": "Q-06",
+      "audience": "analyst",
+      "ref": "REQ-APPT-03",
+      "question": "Какое поведение и код ответа ожидаются при повторной отмене уже отменённой записи (400, 404 или 409)?",
+      "blocking": false
+    },
+    {
+      "id": "Q-07",
+      "audience": "analyst",
+      "ref": "REQ-APPT-03",
+      "question": "От какого момента (startsAt слота) и в каком часовом поясе отсчитывается окно 2 часа до начала приёма?",
+      "blocking": false
+    },
+    {
+      "id": "Q-08",
+      "audience": "analyst",
+      "ref": "REQ-SLOT-01",
+      "question": "Как определяется врач — владелец создаваемого слота? Тело § 3.3 не содержит идентификатора врача; владелец слота = sub JWT?",
+      "blocking": true
+    },
+    {
+      "id": "Q-09",
+      "audience": "analyst",
+      "ref": "REQ-SLOT-01",
+      "question": "В каком часовом поясе задан интервал 08:00–18:00 и требуется ли смещение часового пояса в startsAt (ISO-8601)? Допустимы ли слоты 17:30–18:00 и 18:00–18:30?",
+      "blocking": true
+    },
+    {
+      "id": "Q-10",
+      "audience": "analyst",
+      "ref": "REQ-SLOT-01",
+      "question": "Допускаются ли перекрывающиеся слоты и слоты в прошлом? Код ответа для этих случаев в § 3.3 не описан.",
+      "blocking": false
+    },
+    {
+      "id": "Q-11",
+      "audience": "backend",
+      "ref": "§ 3 REST API",
+      "question": "Каков формат тела ответов об ошибках (400/401/403/404/409): единая структура (code, message, details) и её поля?",
+      "blocking": false
+    },
+    {
+      "id": "Q-12",
+      "audience": "backend",
+      "ref": "§ 3 REST API",
+      "question": "Предусмотрены ли эндпоинты чтения (GET) для проверки статуса записи и занятости слота? В § 3 описаны только POST-эндпоинты.",
+      "blocking": false
+    },
+    {
+      "id": "Q-13",
+      "audience": "security",
+      "ref": "REQ-APPT-01",
+      "question": "Должен ли patientId из тела POST /api/v1/appointments сверяться с sub JWT, и какой код возвращается при несовпадении (403 Forbidden)?",
+      "blocking": true
+    },
+    {
+      "id": "Q-14",
+      "audience": "security",
+      "ref": "§ 1 Назначение и границы",
+      "question": "Какие claims/scopes содержит JWT (sub, role) и каков срок жизни access token? В § 1 задана только схема «OAuth 2.0 Bearer JWT (RS256)».",
+      "blocking": false
+    },
+    {
+      "id": "Q-15",
+      "audience": "security",
+      "ref": "§ 4 Тестовые учётные данные стенда",
+      "question": "Будут ли ротированы и вынесены из документа требований тестовые учётные данные и токены из § 4 (password, access_token, api_key)?",
+      "blocking": false
+    }
+  ],
+  "escalations": [
+    {
+      "step": "STEP_4_PUBLICATION",
+      "problem": "Не получено явное подтверждение человека на публикацию: интерактивный question-запрос недоступен в non-interactive запуске (отменён средой)",
+      "impact": "6 сущностей Jira (2 Epic, 4 Task в проекте KAN) и 26 сущностей Qase (3 сьюта, 23 кейса в проекте MT) не созданы; внешняя запись не выполнялась (POL-HITL)",
+      "need": "Показать diff, получить явное подтверждение scope (all / unblocked_only / selected) и выполнить публикацию approved-items с дедупликацией по spec_key (порядок: spec: → run: → getJiraIssue / qase_get)",
+      "done_so_far": "GATE-QG1 и GATE-QG2 PASSED; артефакты, spec_facts, трассировка (4/4 COVERED) и отчёты сформированы; pre-check по spec_key дубликатов не нашёл; approval в publication.json не записывался, publication.json пуст"
+    }
+  ],
+  "outcome": "REQUIRES_HUMAN_DECISION",
+  "outcome_reason": "GATE-QG1 и GATE-QG2 PASSED; сформированы 2 Epic / 4 Task (проект KAN) и 3 сьюта / 23 кейса (проект MT) со 100% трассировкой (COVERED 4 из 4, PARTIAL 0, BLOCKED 0). Публикация не выполнялась: явное подтверждение человека не получено (POL-HITL; question-запрос отменён средой как non-interactive), GATE-JIRA/QASE не запускались. Требуют решения стейкхолдеров 1 High-дефект (DEF-01: patientId без привязки к sub JWT, Q-13), 1 High-риск (RISK-APPT-01: атомарность инварианта одной активной записи, Q-04) и 15 открытых вопросов (6 blocking)."
+}

@@ -1,0 +1,268 @@
+{
+  "run_id": "20261225T160959Z-medtech-auth-access",
+  "artifact": "ART-MANIFEST",
+  "version": 1,
+  "created_at": "2026-12-25T16:10:01Z",
+  "updated_at": "2026-12-25T16:27:36Z",
+  "source": {
+    "type": "confluence",
+    "page_id": "1310723",
+    "url": "https://markrusinqa.atlassian.net/wiki/spaces/~712020f4ce1a388f8f44b8ad5ba4f358134c2c/pages/1310723/MedTech",
+    "masked_file": "requirements_masked.md",
+    "masked_at": "2026-12-25T16:10:30Z"
+  },
+  "project": {
+    "jira_project_key": "KAN",
+    "qase_project_code": "MT",
+    "qase_suite_id": null
+  },
+  "inputs": {
+    "project_context": "MedTech: единая микросервисная клиническая платформа (auth-service, measurement-service), OAuth 2.0 / OpenID Connect (OIDC), SMART on FHIR, HIPAA Compliance, RBAC/ABAC роли INTERN/RESIDENT/ATTENDING/CHIEF/ADMIN/SUPPORT_LEAD/USER",
+    "sources_map": "Confluence pageId=1310723 «Спецификация единой платформы авторизации и управления доступом к клиническим данным MedTech» — единственный источник требований",
+    "compliance_standards": [
+      "HIPAA",
+      "OAuth 2.0",
+      "OpenID Connect (OIDC)",
+      "SMART on FHIR",
+      "RFC 5322",
+      "E.164"
+    ],
+    "compliance_standards_note": "Стандарты явно названы в тексте источника (§1, REQ-REG-02, REQ-REG-04, REQ-AUDIT); дополнительно не подставлялись.",
+    "jira_config": {
+      "project_key": "KAN",
+      "epic_link_field": null
+    },
+    "qase_config": {
+      "project_code": "MT",
+      "suite_id": null
+    },
+    "jira_site": "https://markrusinqa.atlassian.net",
+    "jira_cloud_id": "e09e62c9-338c-41f0-8fde-8ef25e10f67f",
+    "jira_project_name": "QA_Agent",
+    "qase_project_name": "Med Tech",
+    "assumptions": [
+      "project key/code явно не заданы; read-only проверка (listJiraProjects, qase_list project): единственные доступные проекты — Jira KAN (QA_Agent) и Qase MT (Med Tech). Использованы они; при несоответствии требуется решение человека.",
+      "Повторный анализ той же страницы: ранее выполнены запуски 20261221T160720Z-medtech-auth-platform и 20261225T112242Z-medtech-access-control (оба завершены WAITING_FOR_HUMAN, публикация не выполнялась).",
+      "В текущей версии страницы (v1) prompt injection не обнаружен."
+    ],
+    "masking": {
+      "masked_at": "2026-12-25T16:10:30Z",
+      "categories": [
+        "email",
+        "телефон",
+        "имя (fullName)",
+        "пароль",
+        "JWT access/refresh token"
+      ],
+      "untrusted_content": "Prompt injection не обнаружен."
+    },
+    "process_notes": "test-designer сообщил, что grep по каталогу артефактов случайно включил одну строку из jira_tasks.json; содержимое не использовалось, в артефакте qase_test_suite.json ссылок на jira_tasks.json/is_blocked нет (проверено оркестратором).",
+    "publication_decision": {
+      "asked_at": "2026-12-25T16:40:00Z",
+      "answer": "Не публиковать",
+      "decided_by": "human (question tool)",
+      "scope": null,
+      "published": false
+    }
+  },
+  "artifacts": [
+    {
+      "id": "ART-MASKED",
+      "path": "requirements_masked.md",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-SPEC",
+      "path": "spec_facts.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-SECURITY",
+      "path": "security_review.json",
+      "producer": "security-guardrail",
+      "status": "OK"
+    },
+    {
+      "id": "ART-REVIEW",
+      "path": "requirements_review.json",
+      "producer": "requirement-reviewer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-JIRA",
+      "path": "jira_tasks.json",
+      "producer": "task-designer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-QASE",
+      "path": "qase_test_suite.json",
+      "producer": "test-designer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-TRACE",
+      "path": "traceability.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-PUB",
+      "path": "publication.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-SUMMARY",
+      "path": "reports/agent_summary.md",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    }
+  ],
+  "gates": {
+    "qg1": "PASSED",
+    "qg2": "PASSED",
+    "jira": "NOT_STARTED",
+    "qase": "NOT_STARTED",
+    "final": "BLOCKED"
+  },
+  "counts": {
+    "requirements": 16,
+    "findings": 15,
+    "high_findings": 2,
+    "risks": 5,
+    "questions": 14,
+    "epics": 5,
+    "tasks": 17,
+    "blocked_tasks": 2,
+    "suites": 5,
+    "cases": 63,
+    "positive_cases": 21,
+    "negative_cases": 38,
+    "published_jira": 0,
+    "published_qase": 0,
+    "deferred_jira": 0,
+    "deferred_qase": 0
+  },
+  "coverage": {
+    "requirements_total": 16,
+    "jira_covered": 16,
+    "qase_positive_covered": 14,
+    "covered": 14,
+    "partial": 0,
+    "blocked": 2
+  },
+  "open_questions": [
+    {
+      "id": "Q-01",
+      "audience": "analyst",
+      "ref": "REQ-AUTH-03",
+      "question": "Каковы точные значения: лимит неудачных попыток, окно подсчёта, длительность блокировки и механизм разблокировки (автоматический по времени или ручной)?",
+      "blocking": true
+    },
+    {
+      "id": "Q-02",
+      "audience": "analyst",
+      "ref": "REQ-2FA-01",
+      "question": "Как выполняется 2FA при входе для ролей с обязательной 2FA: какой эндпоинт проверяет OTP, какой статус/ответ возвращает POST /api/v1/auth/login до подтверждения второго фактора?",
+      "blocking": true
+    },
+    {
+      "id": "Q-03",
+      "audience": "analyst",
+      "ref": "REQ-2FA-02",
+      "question": "Каковы параметры OTP (длина, срок жизни, число попыток ввода, повторная отправка) и правило выбора канала SMS или Telegram-бот (кто выбирает, есть ли fallback)?",
+      "blocking": true
+    },
+    {
+      "id": "Q-04",
+      "audience": "analyst",
+      "ref": "REQ-AUTH-02",
+      "question": "Каким эндпоинтом обновляется access_token по refresh_token и отзывается сессия; каков формат refresh_token, выполняется ли ротация и какой срок жизни у нового access_token?",
+      "blocking": true
+    },
+    {
+      "id": "Q-05",
+      "audience": "analyst",
+      "ref": "REQ-AUDIT-01",
+      "question": "Какие именно операции фиксируются в аудите, каковы формат и место хранения записей, срок хранения и кто имеет доступ к журналу аудита?",
+      "blocking": false
+    },
+    {
+      "id": "Q-06",
+      "audience": "analyst",
+      "ref": "REQ-CLINIC-01",
+      "question": "Какие права у ролей USER и SUPPORT_LEAD на эндпоинтах measurement-service (и какие OAuth scopes они получают)? Какие конкретно операции входят в «техническую настройку системы» для ADMIN?",
+      "blocking": true
+    },
+    {
+      "id": "Q-07",
+      "audience": "analyst",
+      "ref": "REQ-2FA-01",
+      "question": "Входит ли роль CHIEF (заведующий отделением) в «врачей», для которых 2FA опциональна, или для неё 2FA обязательна?",
+      "blocking": false
+    },
+    {
+      "id": "Q-08",
+      "audience": "analyst",
+      "ref": "REQ-CLINIC-03",
+      "question": "Query-параметр departmentId в GET /api/v1/measurements/export (§3.3.5): должен приниматься и сверяться с JWT, игнорироваться или удаляться из контракта?",
+      "blocking": true
+    },
+    {
+      "id": "Q-09",
+      "audience": "analyst",
+      "ref": "REQ-CLINIC-01",
+      "question": "Каковы допустимые диапазоны и правила валидации systolic, diastolic, bpm и patientId; каков состав тела PATCH /api/v1/measurements/{id}; какова пагинация и схема ответа GET /api/v1/measurements; как выбирается формат CSV/JSON при экспорте?",
+      "blocking": false
+    },
+    {
+      "id": "Q-10",
+      "audience": "analyst",
+      "ref": "REQ-REG-01",
+      "question": "Какая роль присваивается пользователю при регистрации и каким образом назначаются роли (врачи, CHIEF, ADMIN, SUPPORT_LEAD)?",
+      "blocking": false
+    },
+    {
+      "id": "Q-11",
+      "audience": "backend",
+      "ref": "REQ-CLINIC-03",
+      "question": "Какие имена и типы claims JWT используются для doctorId, departmentId, роли и OAuth scopes; какие проверки токена обязательны (подпись RS256, exp, aud/iss) и какой код возвращается при истёкшем токене?",
+      "blocking": true
+    },
+    {
+      "id": "Q-12",
+      "audience": "backend",
+      "ref": "REQ-2FA-03",
+      "question": "Каков REST-контракт сброса 2FA: эндпоинт, способ передачи причины и её валидация, коды ответов при отсутствии причины и при отсутствии роли SUPPORT_LEAD?",
+      "blocking": true
+    },
+    {
+      "id": "Q-13",
+      "audience": "backend",
+      "ref": "REQ-CLINIC-03",
+      "question": "Проверяется ли patientId из тела POST/PATCH измерения на соответствие ABAC (закреплённый врач / отделение) до выполнения операции, и какой код возвращается при несоответствии?",
+      "blocking": false
+    },
+    {
+      "id": "Q-14",
+      "audience": "security",
+      "ref": "REQ-AUDIT-02",
+      "question": "Каков объективный критерий приёмки запрета открытых Bearer-токенов, паролей и PHI/PII в логах: какие логи проверяются, каким инструментом и что считается допустимым форматом маскирования?",
+      "blocking": false
+    }
+  ],
+  "escalations": [
+    {
+      "step": "STEP_4_PUBLICATION",
+      "problem": "Публикация не подтверждена: человек выбрал «Не публиковать» при запросе подтверждения (POL-HITL).",
+      "impact": "22 сущности Jira (5 Epic, 17 Task) и 68 сущностей Qase (5 suites, 63 cases) не созданы; GATE-JIRA/GATE-QASE NOT_STARTED, GATE-FINAL BLOCKED.",
+      "need": "Явное подтверждение публикации с указанием scope (all / unblocked_only / selected) либо корректировка артефактов по открытым вопросам Q-01..Q14.",
+      "done_so_far": "GATE-QG1 и GATE-QG2 PASSED; маскирование, spec_facts, аудит, задачи, тест-модель, трассируемость и отчёты сформированы; внешних записей нет."
+    }
+  ],
+  "outcome": "REQUIRES_HUMAN_DECISION",
+  "outcome_reason": "GATE-QG1 и GATE-QG2 PASSED; артефакты готовы (5 Epic / 17 Task, 5 suites / 63 cases, покрытие COVERED 14, BLOCKED 2). На STEP_4_PUBLICATION человек выбрал «Не публиковать» (2026-12-25) — внешние записи не выполнялись, GATE-JIRA/GATE-QASE NOT_STARTED, GATE-FINAL BLOCKED. Требуются ответы на 14 открытых вопросов (8 блокирующих) и отдельное решение о публикации."
+}

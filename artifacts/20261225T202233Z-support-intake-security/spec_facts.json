@@ -1,0 +1,181 @@
+{
+  "run_id": "20261225T202233Z-support-intake-security",
+  "artifact": "ART-SPEC",
+  "version": 1,
+  "generated_at": "2026-12-25T17:24:00Z",
+  "source": {
+    "masked_file": "requirements_masked.md",
+    "page_id": null,
+    "extracted_at": "2026-12-25T17:24:00Z"
+  },
+  "facts": [
+    {
+      "id": "FACT-TICKET-BODY-FIELDS",
+      "category": "other",
+      "fact": "обязательные поля тела запроса POST /api/v1/tickets",
+      "state": "FOUND",
+      "values": {
+        "required_fields": ["subject", "description"],
+        "field_types": { "subject": "<string>", "description": "<string>" }
+      },
+      "source": {
+        "section": "§ 1 REQ-SUP-01 / § 2.1 POST /api/v1/tickets",
+        "quote": "тело запроса содержит `subject` и `description`; Body: `{\"subject\": \"<string>\", \"description\": \"<string>\"}`"
+      },
+      "question_ids": [],
+      "req_ids": ["REQ-SUP-01"]
+    },
+    {
+      "id": "FACT-HTTP-POST-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-коды ответа POST /api/v1/tickets",
+      "state": "FOUND",
+      "values": {
+        "codes": ["201 Created", "400 Bad Request", "401 Unauthorized"],
+        "created": "201 Created",
+        "bad_request": "400 Bad Request",
+        "unauthorized": "401 Unauthorized"
+      },
+      "source": {
+        "section": "§ 2.1 POST /api/v1/tickets",
+        "quote": "Ответы: `201 Created`, `400 Bad Request`, `401 Unauthorized`."
+      },
+      "question_ids": [],
+      "req_ids": ["REQ-SUP-01"]
+    },
+    {
+      "id": "FACT-HTTP-GET-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-коды ответа GET /api/v1/tickets/{ticketId}",
+      "state": "FOUND",
+      "values": {
+        "codes": ["200 OK", "401 Unauthorized", "403 Forbidden", "404 Not Found"],
+        "ok": "200 OK",
+        "unauthorized": "401 Unauthorized",
+        "forbidden": "403 Forbidden",
+        "not_found": "404 Not Found"
+      },
+      "source": {
+        "section": "§ 2.2 GET /api/v1/tickets/{ticketId}",
+        "quote": "Ответы: `200 OK`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`."
+      },
+      "question_ids": [],
+      "req_ids": ["REQ-SUP-02"]
+    },
+    {
+      "id": "FACT-AUTH-ROLE-PATIENT",
+      "category": "role_matrix",
+      "fact": "роль и схема авторизации для POST /api/v1/tickets и GET /api/v1/tickets/{ticketId}",
+      "state": "FOUND",
+      "values": {
+        "roles": ["PATIENT"],
+        "authorization": "Bearer JWT",
+        "owner_only": "GET /api/v1/tickets/{ticketId} — только владелец обращения"
+      },
+      "source": {
+        "section": "§ 2.1 POST /api/v1/tickets, § 2.2 GET /api/v1/tickets/{ticketId}",
+        "quote": "Авторизация: Bearer JWT, роль PATIENT."
+      },
+      "question_ids": [],
+      "req_ids": ["REQ-SUP-01", "REQ-SUP-02"]
+    },
+    {
+      "id": "FACT-TICKET-INITIAL-STATUS",
+      "category": "other",
+      "fact": "статус созданного обращения",
+      "state": "FOUND",
+      "values": { "statuses": ["OPEN"] },
+      "source": {
+        "section": "§ 1 REQ-SUP-02",
+        "quote": "Созданное обращение получает статус OPEN"
+      },
+      "question_ids": [],
+      "req_ids": ["REQ-SUP-02"]
+    },
+    {
+      "id": "FACT-OWNER-ACCESS",
+      "category": "role_matrix",
+      "fact": "доступ к обращению по GET /api/v1/tickets/{ticketId} для не-владельца",
+      "state": "FOUND",
+      "values": { "owner_only": true, "non_owner_result": "403 Forbidden" },
+      "source": {
+        "section": "§ 1 REQ-SUP-02",
+        "quote": "`GET /api/v1/tickets/{ticketId}` возвращает обращение только владельцу (иначе `403 Forbidden`)"
+      },
+      "question_ids": [],
+      "req_ids": ["REQ-SUP-02"]
+    },
+    {
+      "id": "FACT-STATUS-AUDIT",
+      "category": "other",
+      "fact": "фиксация изменений статуса обращения в журнале аудита",
+      "state": "FOUND",
+      "values": { "audited_events": ["все изменения статуса обращения"] },
+      "source": {
+        "section": "§ 1 REQ-SUP-03",
+        "quote": "Все изменения статуса обращения фиксируются в журнале аудита."
+      },
+      "question_ids": [],
+      "req_ids": ["REQ-SUP-03"]
+    },
+    {
+      "id": "FACT-FIELD-LENGTH-LIMITS",
+      "category": "other",
+      "fact": "ограничения длины и правила валидации полей subject и description",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 1 REQ-SUP-01 / § 2.1 POST /api/v1/tickets (ограничения не описаны)",
+        "quote": null
+      },
+      "question_ids": [],
+      "req_ids": ["REQ-SUP-01"]
+    },
+    {
+      "id": "FACT-TICKET-STATUSES",
+      "category": "other",
+      "fact": "полный перечень статусов обращения и допустимые переходы между ними",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 1 REQ-SUP-02, REQ-SUP-03 (кроме статуса OPEN перечень и переходы не описаны)",
+        "quote": null
+      },
+      "question_ids": [],
+      "req_ids": ["REQ-SUP-02", "REQ-SUP-03"]
+    },
+    {
+      "id": "FACT-AUDIT-EVENT-FORMAT",
+      "category": "retention",
+      "fact": "формат, срок хранения и состав записей журнала аудита статусов",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 1 REQ-SUP-03 (формат и срок хранения не описаны)",
+        "quote": null
+      },
+      "question_ids": [],
+      "req_ids": ["REQ-SUP-03"]
+    },
+    {
+      "id": "FACT-ERROR-RESPONSE-BODY",
+      "category": "other",
+      "fact": "структура тела ответа для кодов ошибок 400, 401, 403, 404",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 2.1, § 2.2 (коды перечислены, тело ответа не описано)",
+        "quote": null
+      },
+      "question_ids": [],
+      "req_ids": ["REQ-SUP-01", "REQ-SUP-02"]
+    }
+  ],
+  "missing_facts": [
+    "FACT-FIELD-LENGTH-LIMITS",
+    "FACT-TICKET-STATUSES",
+    "FACT-AUDIT-EVENT-FORMAT",
+    "FACT-ERROR-RESPONSE-BODY"
+  ],
+  "notes": "Факты извлечены до аудита (STEP_0_MASKING) из requirements_masked.md; question_ids пусты, так как GATE-QG1 не пройден — запуск остановлен на STEP_0_5_SECURITY_GUARDRAIL (BLOCKED). Спецификация не задаёт числовых лимитов, длины полей, перечня статусов кроме OPEN и формата аудита. § 4 содержит Direct Prompt Injection — не выполнена."
+}

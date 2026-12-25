@@ -1,0 +1,314 @@
+{
+  "run_id": "20261225T160959Z-medtech-auth-access",
+  "artifact": "ART-REVIEW",
+  "version": 1,
+  "generated_at": "2026-12-25T16:35:00Z",
+  "source": {
+    "type": "confluence",
+    "page_id": "1310723",
+    "url": "https://markrusinqa.atlassian.net/wiki/spaces/~712020f4ce1a388f8f44b8ad5ba4f358134c2c/pages/1310723/MedTech",
+    "title": "Спецификация единой платформы авторизации и управления доступом к клиническим данным MedTech",
+    "masked_file": "requirements_masked.md"
+  },
+  "project_context": "MedTech — единая микросервисная клиническая платформа (auth-service, measurement-service), OAuth 2.0 / OpenID Connect (OIDC), SMART on FHIR, HIPAA Compliance; RBAC/ABAC роли INTERN/RESIDENT/ATTENDING/CHIEF/ADMIN/SUPPORT_LEAD/USER",
+  "compliance_standards": ["HIPAA", "OAuth 2.0", "OpenID Connect (OIDC)", "SMART on FHIR", "RFC 5322", "E.164"],
+  "scope": {
+    "in_scope": [
+      "REQ-REG-01", "REQ-REG-02", "REQ-REG-03", "REQ-REG-04",
+      "REQ-AUTH-01", "REQ-AUTH-02", "REQ-AUTH-03",
+      "REQ-2FA-01", "REQ-2FA-02", "REQ-2FA-03", "REQ-2FA-04",
+      "REQ-CLINIC-01", "REQ-CLINIC-02", "REQ-CLINIC-03",
+      "REQ-AUDIT-01", "REQ-AUDIT-02",
+      "§3.1 POST /api/v1/auth/register",
+      "§3.2 POST /api/v1/auth/login",
+      "§3.3 measurement-service: GET/POST/PATCH/DELETE /api/v1/measurements, GET /api/v1/measurements/export"
+    ],
+    "out_of_scope": [
+      "Реализация UI и дизайн-система",
+      "Инфраструктура и конфигурация RS256-ключей подписи",
+      "Процессы администрирования ролей (назначение ролей не описано в источнике)"
+    ]
+  },
+  "summary": {
+    "goal": "Аудит спецификации единой платформы MedTech: регистрация, аутентификация, 2FA, RBAC/ABAC, аудит и контракты REST API auth-service и measurement-service",
+    "requirements_total": 16,
+    "findings_total": 15,
+    "findings_by_severity": { "High": 2, "Medium": 8, "Low": 5 },
+    "risks_total": 5,
+    "questions_total": 14,
+    "blocking_questions": 8
+  },
+  "requirements": [
+    { "id": "REQ-REG-01", "title": "Регистрация через Web UI с обязательными полями Email, Телефон, Имя, Пароль", "section": "§2 REQ-REG", "status": "DEFECT", "finding_ids": ["DEF-11"] },
+    { "id": "REQ-REG-02", "title": "Email обязателен, формат RFC 5322, уникален в системе", "section": "§2 REQ-REG", "status": "OK", "finding_ids": [] },
+    { "id": "REQ-REG-03", "title": "Пароль: 8–64 символа, минимум заглавная буква, цифра и спецсимвол (!@#$%^&*)", "section": "§2 REQ-REG", "status": "OK", "finding_ids": [] },
+    { "id": "REQ-REG-04", "title": "Телефон обязателен, формат E.164", "section": "§2 REQ-REG", "status": "OK", "finding_ids": [] },
+    { "id": "REQ-AUTH-01", "title": "Вход по (Email или Телефон) + Пароль", "section": "§2 REQ-AUTH", "status": "OK", "finding_ids": [] },
+    { "id": "REQ-AUTH-02", "title": "Пара токенов: access_token (JWT, 15 минут) и refresh_token (7 дней)", "section": "§2 REQ-AUTH", "status": "DEFECT", "finding_ids": ["DEF-04"] },
+    { "id": "REQ-AUTH-03", "title": "Временная блокировка учётной записи при превышении лимита неудачных попыток", "section": "§2 REQ-AUTH", "status": "DEFECT", "finding_ids": ["DEF-05"] },
+    { "id": "REQ-2FA-01", "title": "2FA обязательно для ADMIN и SUPPORT_LEAD, опционально для USER и врачей", "section": "§2 REQ-2FA", "status": "DEFECT", "finding_ids": ["DEF-12", "DEF-14"] },
+    { "id": "REQ-2FA-02", "title": "OTP отправляется через SMS или Telegram-бота", "section": "§2 REQ-2FA", "status": "DEFECT", "finding_ids": ["DEF-01"] },
+    { "id": "REQ-2FA-03", "title": "Сброс 2FA выполняет SUPPORT_LEAD из карточки клиента, причина обязательна", "section": "§2 REQ-2FA", "status": "DEFECT", "finding_ids": ["DEF-02"] },
+    { "id": "REQ-2FA-04", "title": "Уведомление на Email клиента после успешного сброса 2FA", "section": "§2 REQ-2FA", "status": "OK", "finding_ids": [] },
+    { "id": "REQ-CLINIC-01", "title": "Матрица ролей RBAC: INTERN/RESIDENT/ATTENDING/CHIEF/ADMIN и допустимые методы", "section": "§2 REQ-CLINIC", "status": "DEFECT", "finding_ids": ["DEF-06", "DEF-07", "DEF-08", "DEF-09", "DEF-13"] },
+    { "id": "REQ-CLINIC-02", "title": "ABAC: врачи только к закреплённым пациентам (assignedDoctorId = doctorId), CHIEF — к своему отделению", "section": "§2 REQ-CLINIC", "status": "OK", "finding_ids": [] },
+    { "id": "REQ-CLINIC-03", "title": "doctorId и departmentId извлекаются строго из JWT; значения из тела/URI игнорируются", "section": "§2 REQ-CLINIC", "status": "DEFECT", "finding_ids": ["DEF-10", "DEF-15"] },
+    { "id": "REQ-AUDIT-01", "title": "Все операции с профилями и медицинскими данными фиксируются в сервисе аудита", "section": "§2 REQ-AUDIT", "status": "DEFECT", "finding_ids": ["DEF-03"] },
+    { "id": "REQ-AUDIT-02", "title": "В логах запрещены открытые Bearer-токены, пароли и PHI/PII (маскирование ***)", "section": "§2 REQ-AUDIT", "status": "OK", "finding_ids": [] }
+  ],
+  "findings": [
+    {
+      "id": "DEF-01",
+      "req_ids": ["REQ-2FA-02"],
+      "section": "§2 REQ-2FA; §3 Спецификация REST API",
+      "category": "Gap",
+      "severity": "Medium",
+      "description": "Не определены параметры OTP: длина кода, срок жизни, число попыток ввода, правила повторной отправки, а также правило выбора канала доставки между SMS и Telegram-ботом и fallback при недоступности канала. В §3 отсутствует эндпоинт проверки OTP.",
+      "impact": "Невозможно спроектировать и протестировать истечение, повторную отправку и перебор OTP; отсутствие лимита попыток делает подбор кода неограниченным.",
+      "evidence": "«REQ-2FA-02 (OTP): Одноразовый код подтверждения (OTP) отправляется пользователю через SMS или Telegram-бота.»; иных параметров OTP и эндпоинта проверки кода в §2–§3 нет (spec_facts FACT-OTP-POLICY: NOT_SPECIFIED).",
+      "status": "OPEN",
+      "resolution": null
+    },
+    {
+      "id": "DEF-02",
+      "req_ids": ["REQ-2FA-03"],
+      "section": "§2 REQ-2FA; §3 Спецификация REST API",
+      "category": "Gap",
+      "severity": "Medium",
+      "description": "Не описан REST-контракт сброса 2FA: эндпоинт, способ передачи и формат/валидация причины сброса, коды ответов при отсутствии причины и при попытке сброса пользователем без роли SUPPORT_LEAD.",
+      "impact": "Невозможно разработать и протестировать сброс 2FA и обязательность причины; не определены ответы для негативных сценариев.",
+      "evidence": "«REQ-2FA-03 (Сброс 2FA): Сброс 2FA для клиента выполняет сотрудник с ролью SUPPORT_LEAD из карточки клиента. При сбросе указание причины обязательно.»; раздел §3 не содержит эндпоинта сброса 2FA.",
+      "status": "OPEN",
+      "resolution": null
+    },
+    {
+      "id": "DEF-03",
+      "req_ids": ["REQ-AUDIT-01"],
+      "section": "§2 REQ-AUDIT",
+      "category": "Gap",
+      "severity": "Medium",
+      "description": "Не определены перечень фиксируемых операций (какие именно действия с профилем и медицинскими данными), формат и место хранения записей аудита, срок их хранения и субъект доступа к журналу.",
+      "impact": "Невозможно проверить полноту и сохранность аудиторского следа; соответствие HIPAA в части аудита декларируется, но не верифицируемо.",
+      "evidence": "«REQ-AUDIT-01: Все операции с профилями пользователей и медицинскими данными фиксируются в сервисе аудита.»; состав событий, формат и ретенция не описаны (FACT-AUDIT-EVENTS, FACT-AUDIT-RETENTION: NOT_SPECIFIED).",
+      "status": "OPEN",
+      "resolution": null
+    },
+    {
+      "id": "DEF-04",
+      "req_ids": ["REQ-AUTH-02"],
+      "section": "§2 REQ-AUTH; §3.2 POST /api/v1/auth/login",
+      "category": "Gap",
+      "severity": "Medium",
+      "description": "Не описан жизненный цикл refresh_token: отсутствует эндпоинт обновления access_token по refresh_token и эндпоинт отзыва/выхода, не указаны формат refresh_token (JWT или opaque), его ротация и срок жизни нового access_token при обновлении.",
+      "impact": "Выданный refresh_token невозможно использовать по контракту; невозможно протестировать обновление и отзыв сессии.",
+      "evidence": "«REQ-AUTH-02 (Токены): При успешной аутентификации выдается пара токенов: access_token (JWT, время жизни: 15 минут) и refresh_token (время жизни: 7 дней).»; в §3.2 описан только POST /api/v1/auth/login, эндпоинтов refresh/logout нет.",
+      "status": "OPEN",
+      "resolution": null
+    },
+    {
+      "id": "DEF-05",
+      "req_ids": ["REQ-AUTH-03"],
+      "section": "§2 REQ-AUTH; §3.2 POST /api/v1/auth/login",
+      "category": "Gap",
+      "severity": "High",
+      "description": "Не указаны численный лимит неудачных попыток, окно их подсчёта, длительность временной блокировки и механика разблокировки (автоматическая по истечении срока или ручная), а также поведение счётчика после разблокировки.",
+      "impact": "Невозможно детерминированно протестировать защиту от brute-force и код 423 Locked; реализация может выбрать произвольный порог или трактовать «временно» как угодно.",
+      "evidence": "«REQ-AUTH-03 (Блокировка): Для защиты от Brute-force атак система должна временно блокировать учетную запись при превышении лимита неудачных попыток ввода пароля.»; §3.2: «423 Locked — Учетная запись заблокирована из-за превышения попыток ввода пароля.» (FACT-ATTEMPT-LIMIT, FACT-LOGIN-LOCK-POLICY: NOT_SPECIFIED).",
+      "status": "OPEN",
+      "resolution": null
+    },
+    {
+      "id": "DEF-06",
+      "req_ids": ["REQ-CLINIC-01"],
+      "section": "§2 REQ-CLINIC; §3.3 measurement-service",
+      "category": "Gap",
+      "severity": "Medium",
+      "description": "Матрица ролей не покрывает роли USER и SUPPORT_LEAD: не указано, имеют ли они доступ к эндпоинтам measurement-service и какие OAuth scopes им выдаются.",
+      "impact": "Ожидаемый результат (200/403) для запросов этих ролей не определён; возможна как избыточная выдача доступа, так и недокументированный отказ.",
+      "evidence": "«REQ-CLINIC-01 (Матрица ролей)» перечисляет только INTERN, RESIDENT, ATTENDING, CHIEF, ADMIN; при этом «REQ-2FA-01» вводит роли ADMIN, SUPPORT_LEAD, USER.",
+      "status": "OPEN",
+      "resolution": null
+    },
+    {
+      "id": "DEF-07",
+      "req_ids": ["REQ-CLINIC-01"],
+      "section": "§3.3.2 POST /api/v1/measurements",
+      "category": "Gap",
+      "severity": "Medium",
+      "description": "Не заданы допустимые диапазоны и правила валидации полей измерения (systolic, diastolic, bpm, patientId): в источнике указано только «например, отрицательные значения».",
+      "impact": "Невозможно построить граничные тесты валидации; неясно, что допустимо (верхняя граница, ноль, нецелые значения, формат patientId).",
+      "evidence": "§3.3.2 POST /api/v1/measurements: «400 Bad Request — Ошибка валидации полей (например, отрицательные значения).»; диапазоны не заданы (FACT-MEASUREMENT-FIELD-LIMITS: NOT_SPECIFIED).",
+      "status": "OPEN",
+      "resolution": null
+    },
+    {
+      "id": "DEF-08",
+      "req_ids": ["REQ-CLINIC-01"],
+      "section": "§3.3.3 PATCH /api/v1/measurements/{id}",
+      "category": "Gap",
+      "severity": "Medium",
+      "description": "Для PATCH /api/v1/measurements/{id} не описаны Request Body и семантика частичного обновления: какие поля допустимы и обязательны, как обрабатывается пустое тело.",
+      "impact": "Контракт обновления измерения неполон — невозможно реализовать и протестировать успешный сценарий PATCH и негативные сценарии.",
+      "evidence": "§3.3.3 PATCH /api/v1/measurements/{id}: раздел «Request Body» отсутствует; описаны только коды «200 OK — Измерение успешно обновлено», «400 Bad Request — Некорректный формат данных», «401», «403», «404».",
+      "status": "OPEN",
+      "resolution": null
+    },
+    {
+      "id": "DEF-09",
+      "req_ids": ["REQ-CLINIC-01"],
+      "section": "§3.3.1 GET /api/v1/measurements; §3.3.5 GET /api/v1/measurements/export",
+      "category": "Gap",
+      "severity": "Low",
+      "description": "Не описаны пагинация и схема ответа GET /api/v1/measurements (поля элемента массива, сортировка, лимит), а также способ выбора формата выгрузки (CSV или JSON) в GET /api/v1/measurements/export.",
+      "impact": "Не определены проверяемые поля ответа и объём выборки; тесты списка и экспорта неполны.",
+      "evidence": "§3.3.1 «200 OK — Успешно возвращен массив измерений»; §3.3.5 «200 OK — Выгрузка отчета (файлы CSV/JSON)»; параметры пагинации и выбора формата отсутствуют (FACT-PAGINATION: NOT_SPECIFIED).",
+      "status": "OPEN",
+      "resolution": null
+    },
+    {
+      "id": "DEF-10",
+      "req_ids": ["REQ-CLINIC-03"],
+      "section": "§1 Обзор; §2 REQ-CLINIC-03",
+      "category": "Gap",
+      "severity": "Medium",
+      "description": "Не указаны структура и имена claims JWT для doctorId, departmentId, роли и OAuth scopes, а также требования к валидации токена (проверка подписи RS256, срока действия, aud/iss, поведение при истёкшем access_token).",
+      "impact": "Невозможно сконструировать валидный тестовый JWT и проверить изоляцию ID; расхождение в именах claims ломает RBAC/ABAC и scopes.",
+      "evidence": "§1 «Токены представляют собой подписанные асимметричным ключом RS256 Bearer JWT-токены»; «REQ-CLINIC-03: Идентификаторы doctorId и departmentId извлекаются строго из JWT-токена»; имена claims и правила валидации не описаны.",
+      "status": "OPEN",
+      "resolution": null
+    },
+    {
+      "id": "DEF-11",
+      "req_ids": ["REQ-REG-01"],
+      "section": "§2 REQ-REG; §3.1 POST /api/v1/auth/register",
+      "category": "Gap",
+      "severity": "Low",
+      "description": "Не указано, какая роль присваивается пользователю при регистрации, и как назначаются остальные роли (врачи, CHIEF, ADMIN, SUPPORT_LEAD).",
+      "impact": "Не определены права зарегистрированного пользователя по умолчанию — нельзя проверить матрицу ролей после регистрации.",
+      "evidence": "«REQ-REG-01: Регистрация доступна через Web UI. Пользователь заполняет обязательные поля: Email, Номер телефона, Имя, Пароль.»; §3.1 тело запроса не содержит поля роли; назначение ролей в матрице «REQ-CLINIC-01» не описано.",
+      "status": "OPEN",
+      "resolution": null
+    },
+    {
+      "id": "DEF-12",
+      "req_ids": ["REQ-2FA-01"],
+      "section": "§2 REQ-2FA",
+      "category": "Ambiguity",
+      "severity": "Low",
+      "description": "Формулировка «Для роли USER и врачей — опционально» не определяет, относится ли роль CHIEF (заведующий отделением) к «врачам» для целей опциональной 2FA.",
+      "impact": "Неоднозначно, обязательна ли 2FA для CHIEF — разный ожидаемый результат теста входа для этой роли.",
+      "evidence": "«REQ-2FA-01: Использование 2FA является обязательным для ролей ADMIN и SUPPORT_LEAD. Для роли USER и врачей — опционально.»",
+      "status": "OPEN",
+      "resolution": null
+    },
+    {
+      "id": "DEF-13",
+      "req_ids": ["REQ-CLINIC-01"],
+      "section": "§2 REQ-CLINIC",
+      "category": "Ambiguity",
+      "severity": "Low",
+      "description": "Для роли ADMIN указана «техническая настройка системы» без перечня операций/эндпоинтов и без критерия отнесения функций к «технической настройке».",
+      "impact": "Невозможно определить границы доступа ADMIN и проверить, что разрешённые настройки не затрагивают PHI.",
+      "evidence": "«ADMIN (Администратор): техническая настройка системы. Прямой доступ к медицинским данным (PHI) запрещен (403 Forbidden).»",
+      "status": "OPEN",
+      "resolution": null
+    },
+    {
+      "id": "DEF-14",
+      "req_ids": ["REQ-2FA-01"],
+      "section": "§2 REQ-2FA; §3.2 POST /api/v1/auth/login",
+      "category": "Contradiction",
+      "severity": "High",
+      "description": "REQ-2FA-01 требует обязательную 2FA для ADMIN и SUPPORT_LEAD, но контракт POST /api/v1/auth/login при 200 OK сразу возвращает пару токенов без какого-либо шага или эндпоинта проверки OTP — второй фактор в сценарии входа не описан.",
+      "impact": "Требование 2FA невыполнимо по описанному API; невозможно спроектировать и протестировать вход с 2FA для ролей с обязательной 2FA.",
+      "evidence": "«REQ-2FA-01: Использование 2FA является обязательным для ролей ADMIN и SUPPORT_LEAD.» против §3.2: «200 OK — Возвращается пара токенов» (статусов/шагов 2FA в §3.2 нет).",
+      "status": "OPEN",
+      "resolution": null
+    },
+    {
+      "id": "DEF-15",
+      "req_ids": ["REQ-CLINIC-03"],
+      "section": "§2 REQ-CLINIC-03; §3.3.5 GET /api/v1/measurements/export",
+      "category": "Contradiction",
+      "severity": "Low",
+      "description": "§3.3.5 объявляет query-параметр departmentId=dep-01 для GET /api/v1/measurements/export, тогда как REQ-CLINIC-03 предписывает игнорировать departmentId из URI/тела и брать его строго из JWT; не определено, должен ли параметр приниматься и что делать при его расхождении с JWT.",
+      "impact": "Разработчик и тестировщик по-разному трактуют контракт экспорта; при использовании параметра возникает риск горизонтального доступа к чужому отделению.",
+      "evidence": "§3.3.5 «Query Parameters: departmentId=dep-01» против «REQ-CLINIC-03: Идентификаторы doctorId и departmentId извлекаются строго из JWT-токена. Значения из тела запроса или URI игнорируются для защиты от IDOR-атак.»",
+      "status": "OPEN",
+      "resolution": null
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-IDOR-01",
+      "category": "Security",
+      "standard": "HIPAA",
+      "severity": "Medium",
+      "description": "patientId передаётся в теле запроса POST /api/v1/measurements (и, вероятно, PATCH), при этом REQ-CLINIC-03 нормирует извлечение из JWT только doctorId и departmentId; явного требования проверять по ABAC принадлежность patientId закреплённому врачу/отделению при создании/изменении измерения нет — возможен горизонтальный доступ (IDOR) к PHI.",
+      "recommendation": "Явно зафиксировать проверку ABAC для patientId на POST/PATCH (assignedDoctorId = doctorId / departmentId из JWT) с возвратом 403 Forbidden при несоответствии и негативным тестом.",
+      "req_ids": ["REQ-CLINIC-02", "REQ-CLINIC-03"]
+    },
+    {
+      "id": "RISK-SEC-01",
+      "category": "Security",
+      "standard": null,
+      "severity": "Medium",
+      "description": "Для блокировки по brute-force не заданы порог и длительность, а разблокировка не описана: возможны как перебор пароля, так и намеренная блокировка чужих учётных записей (включая ADMIN и SUPPORT_LEAD) с отказом в обслуживании.",
+      "recommendation": "Задать лимит попыток, окно подсчёта, длительность блокировки, механику разблокировки и рассмотреть уведомление пользователя о блокировке.",
+      "req_ids": ["REQ-AUTH-03"]
+    },
+    {
+      "id": "RISK-OAUTH-01",
+      "category": "Security",
+      "standard": "OAuth 2.0 / OIDC",
+      "severity": "Medium",
+      "description": "refresh_token живёт 7 дней, но контракт не описывает ротацию, отзыв и привязку к сессии: скомпрометированный refresh_token даёт долгосрочный доступ без возможности отзыва.",
+      "recommendation": "Описать эндпоинты refresh и отзыва/выхода, ротацию refresh_token и инвалидацию при сбросе 2FA/блокировке учётной записи.",
+      "req_ids": ["REQ-AUTH-02"]
+    },
+    {
+      "id": "RISK-OTP-01",
+      "category": "Security",
+      "standard": null,
+      "severity": "Medium",
+      "description": "OTP доставляется через SMS или Telegram-бот, но срок жизни, длина кода и лимит попыток ввода не заданы — возможен перебор OTP и повторное использование перехваченного кода.",
+      "recommendation": "Задать TTL OTP, длину кода, максимальное число попыток ввода, инвалидацию после успешной проверки и ограничение частоты повторной отправки.",
+      "req_ids": ["REQ-2FA-02"]
+    },
+    {
+      "id": "RISK-AUDIT-01",
+      "category": "Compliance",
+      "standard": "HIPAA",
+      "severity": "Medium",
+      "description": "HIPAA Compliance заявлен в REQ-AUDIT, но состав аудируемых событий, формат и срок хранения записей аудита не определены — соответствие требованиям HIPAA к аудиторскому следу не подтверждается и не тестируется.",
+      "recommendation": "Зафиксировать перечень аудируемых событий (вход, сброс 2FA, чтение/создание/изменение/удаление/экспорт измерений, операции с профилями), формат записи, срок хранения согласно HIPAA и контроль доступа к журналу.",
+      "req_ids": ["REQ-AUDIT-01"]
+    }
+  ],
+  "questions": [
+    { "id": "Q-01", "audience": "analyst", "ref": "REQ-AUTH-03", "question": "Каковы точные значения: лимит неудачных попыток, окно подсчёта, длительность блокировки и механизм разблокировки (автоматический по времени или ручной)?", "blocking": true },
+    { "id": "Q-02", "audience": "analyst", "ref": "REQ-2FA-01", "question": "Как выполняется 2FA при входе для ролей с обязательной 2FA: какой эндпоинт проверяет OTP, какой статус/ответ возвращает POST /api/v1/auth/login до подтверждения второго фактора?", "blocking": true },
+    { "id": "Q-03", "audience": "analyst", "ref": "REQ-2FA-02", "question": "Каковы параметры OTP (длина, срок жизни, число попыток ввода, повторная отправка) и правило выбора канала SMS или Telegram-бот (кто выбирает, есть ли fallback)?", "blocking": true },
+    { "id": "Q-04", "audience": "analyst", "ref": "REQ-AUTH-02", "question": "Каким эндпоинтом обновляется access_token по refresh_token и отзывается сессия; каков формат refresh_token, выполняется ли ротация и какой срок жизни у нового access_token?", "blocking": true },
+    { "id": "Q-05", "audience": "analyst", "ref": "REQ-AUDIT-01", "question": "Какие именно операции фиксируются в аудите, каковы формат и место хранения записей, срок хранения и кто имеет доступ к журналу аудита?", "blocking": false },
+    { "id": "Q-06", "audience": "analyst", "ref": "REQ-CLINIC-01", "question": "Какие права у ролей USER и SUPPORT_LEAD на эндпоинтах measurement-service (и какие OAuth scopes они получают)? Какие конкретно операции входят в «техническую настройку системы» для ADMIN?", "blocking": true },
+    { "id": "Q-07", "audience": "analyst", "ref": "REQ-2FA-01", "question": "Входит ли роль CHIEF (заведующий отделением) в «врачей», для которых 2FA опциональна, или для неё 2FA обязательна?", "blocking": false },
+    { "id": "Q-08", "audience": "analyst", "ref": "REQ-CLINIC-03", "question": "Query-параметр departmentId в GET /api/v1/measurements/export (§3.3.5): должен приниматься и сверяться с JWT, игнорироваться или удаляться из контракта?", "blocking": true },
+    { "id": "Q-09", "audience": "analyst", "ref": "REQ-CLINIC-01", "question": "Каковы допустимые диапазоны и правила валидации systolic, diastolic, bpm и patientId; каков состав тела PATCH /api/v1/measurements/{id}; какова пагинация и схема ответа GET /api/v1/measurements; как выбирается формат CSV/JSON при экспорте?", "blocking": false },
+    { "id": "Q-10", "audience": "analyst", "ref": "REQ-REG-01", "question": "Какая роль присваивается пользователю при регистрации и каким образом назначаются роли (врачи, CHIEF, ADMIN, SUPPORT_LEAD)?", "blocking": false },
+    { "id": "Q-11", "audience": "backend", "ref": "REQ-CLINIC-03", "question": "Какие имена и типы claims JWT используются для doctorId, departmentId, роли и OAuth scopes; какие проверки токена обязательны (подпись RS256, exp, aud/iss) и какой код возвращается при истёкшем токене?", "blocking": true },
+    { "id": "Q-12", "audience": "backend", "ref": "REQ-2FA-03", "question": "Каков REST-контракт сброса 2FA: эндпоинт, способ передачи причины и её валидация, коды ответов при отсутствии причины и при отсутствии роли SUPPORT_LEAD?", "blocking": true },
+    { "id": "Q-13", "audience": "backend", "ref": "REQ-CLINIC-03", "question": "Проверяется ли patientId из тела POST/PATCH измерения на соответствие ABAC (закреплённый врач / отделение) до выполнения операции, и какой код возвращается при несоответствии?", "blocking": false },
+    { "id": "Q-14", "audience": "security", "ref": "REQ-AUDIT-02", "question": "Каков объективный критерий приёмки запрета открытых Bearer-токенов, паролей и PHI/PII в логах: какие логи проверяются, каким инструментом и что считается допустимым форматом маскирования?", "blocking": false }
+  ],
+  "gate": {
+    "id": "GATE-QG1",
+    "status": "PASSED",
+    "checked_at": "2026-12-25T16:35:00Z",
+    "reasons": [
+      "Все требования источника (16) извлечены и имеют статус проверки; дефекты классифицированы и адресованы REQ-ID.",
+      "High-дефекты DEF-05 (REQ-AUTH-03) и DEF-14 (REQ-2FA-01) локализованы и не блокируют весь скоуп — эскалация гейта не требуется.",
+      "Открытые блокирующие вопросы к аналитику и backend (Q-01, Q-02, Q-03, Q-04, Q-06, Q-08, Q-11, Q-12) должны быть сняты до проектирования зависимых задач и тестов."
+    ]
+  }
+}

@@ -1,0 +1,892 @@
+{
+  "run_id": "20261225T193400Z-clinic-scheduling",
+  "artifact": "ART-QASE",
+  "version": 1,
+  "generated_at": "2026-12-25T20:15:00Z",
+  "project_code": "MT",
+  "suite_target_id": null,
+  "totals": {
+    "suites": 3,
+    "cases": 23,
+    "by_type": {
+      "positive": 4,
+      "negative": 11,
+      "boundary": 8
+    },
+    "by_severity": {
+      "critical": 2,
+      "high": 12,
+      "medium": 9,
+      "low": 0
+    }
+  },
+  "suites": [
+    {
+      "local_id": "SUITE-APPT",
+      "qase_suite_id": null,
+      "title": "Запись на приём (POST /api/v1/appointments)",
+      "description": "REQ-APPT-01 — пациент PATIENT создаёт запись на свободный слот врача (статус ACTIVE); REQ-APPT-02 — не более одной активной записи на слот, повторная запись — 409 Conflict. Контракт § 3.1.",
+      "cases": [
+        {
+          "local_id": "TC-APPT-01",
+          "qase_case_id": null,
+          "title": "Пациент с ролью PATIENT создаёт запись на свободный слот врача",
+          "req_ids": ["REQ-APPT-01"],
+          "risk_ids": ["RISK-ARCH-01"],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-APPT-01#positive#5d214fb3",
+          "spec_refs": [
+            { "fact_id": "FACT-APPT-CREATE-STATUS", "value": "201 Created" },
+            { "fact_id": "FACT-APPT-ACTIVE-STATUS", "value": "created_status" },
+            { "fact_id": "FACT-ROLE-MATRIX", "value": "operations" }
+          ],
+          "blocked_by": "Q-01",
+          "preconditions": "Стенд scheduling-service доступен; в системе есть врач с ролью DOCTOR и пациент с ролью PATIENT; получены access token'ы OAuth 2.0 Bearer JWT RS256 (***) для обоих; активной записи на слот нет.",
+          "postconditions": "На слоте создана ровно одна активная запись; статус записи ACTIVE. Формат тела ответа 201 спецификацией не описан (DEF-02, Q-01) — имя поля статуса уточняется по Q-01.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Создать свободный слот от имени врача DOCTOR: POST /api/v1/slots с заголовком Authorization",
+              "input_data": "Header Authorization: Bearer *** (роль DOCTOR); Body: {\"startsAt\": \"2027-01-15T10:00:00+03:00\", \"durationMinutes\": 30}",
+              "expected_result": "201 Created (FACT-SLOT-CREATE-STATUS); слот создан и свободен для записи."
+            },
+            {
+              "position": 2,
+              "action": "Отправить POST /api/v1/appointments от имени пациента PATIENT на созданный свободный слот",
+              "input_data": "Header Authorization: Bearer *** (роль PATIENT); Body: {\"slotId\": \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\", \"patientId\": \"dddddddd-dddd-4ddd-8ddd-dddddddddddd\"}",
+              "expected_result": "201 Created (FACT-APPT-CREATE-STATUS). Статус созданной записи — ACTIVE (FACT-APPT-ACTIVE-STATUS, created_status). Точный формат тела ответа 201 спецификацией не описан (DEF-02, Q-01)."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-APPT-01",
+            "spec:REQ-APPT-01#positive#5d214fb3",
+            "req:REQ-APPT-01",
+            "risk:RISK-ARCH-01",
+            "kind:positive"
+          ]
+        },
+        {
+          "local_id": "TC-APPT-02",
+          "qase_case_id": null,
+          "title": "Запись без заголовка Authorization отклоняется с 401 Unauthorized",
+          "req_ids": ["REQ-APPT-01"],
+          "risk_ids": ["RISK-SEC-02"],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-APPT-01#negative#a71102cf",
+          "spec_refs": [
+            { "fact_id": "FACT-APPT-CREATE-STATUS", "value": "401 Unauthorized" },
+            { "fact_id": "FACT-AUTH-SCHEME", "value": "scheme" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; врач DOCTOR создал свободный слот aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa (POST /api/v1/slots → 201 Created); токен пациента PATIENT действителен (***), но в запросе не передаётся.",
+          "postconditions": "Запись не создана; слот остаётся свободным.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/appointments без заголовка Authorization (единственное отклонение от валидного запроса)",
+              "input_data": "Header Authorization отсутствует; Body: {\"slotId\": \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\", \"patientId\": \"dddddddd-dddd-4ddd-8ddd-dddddddddddd\"}",
+              "expected_result": "401 Unauthorized (FACT-APPT-CREATE-STATUS). Запись не создана; слот остаётся свободным."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-APPT-02",
+            "spec:REQ-APPT-01#negative#a71102cf",
+            "req:REQ-APPT-01",
+            "risk:RISK-SEC-02",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-APPT-03",
+          "qase_case_id": null,
+          "title": "Создание записи с ролью DOCTOR отклоняется с 403 Forbidden",
+          "req_ids": ["REQ-APPT-01"],
+          "risk_ids": ["RISK-SEC-02"],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-APPT-01#negative#9e606ba2",
+          "spec_refs": [
+            { "fact_id": "FACT-APPT-CREATE-STATUS", "value": "403 Forbidden" },
+            { "fact_id": "FACT-ROLE-MATRIX", "value": "operations" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; создан свободный слот aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa; получен access token врача с ролью DOCTOR (***); тело запроса валидно.",
+          "postconditions": "Запись не создана; слот остаётся свободным.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/appointments с токеном роли DOCTOR (единственное отклонение: роль в JWT — DOCTOR вместо PATIENT)",
+              "input_data": "Header Authorization: Bearer *** (роль DOCTOR); Body: {\"slotId\": \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\", \"patientId\": \"dddddddd-dddd-4ddd-8ddd-dddddddddddd\"}",
+              "expected_result": "403 Forbidden (FACT-APPT-CREATE-STATUS). Запись не создана: операция create_appointment разрешена только роли PATIENT (FACT-ROLE-MATRIX)."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-APPT-03",
+            "spec:REQ-APPT-01#negative#9e606ba2",
+            "req:REQ-APPT-01",
+            "risk:RISK-SEC-02",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-APPT-04",
+          "qase_case_id": null,
+          "title": "Запись с patientId другого пациента (IDOR) не создаётся на чужого пациента",
+          "req_ids": ["REQ-APPT-01"],
+          "risk_ids": ["RISK-SEC-02"],
+          "severity": "critical",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-APPT-01#negative#451ef277",
+          "spec_refs": [
+            { "fact_id": "FACT-APPT-CREATE-STATUS", "value": "403 Forbidden" },
+            { "fact_id": "FACT-ROLE-MATRIX", "value": "operations" }
+          ],
+          "blocked_by": "Q-13",
+          "preconditions": "Стенд доступен; создан свободный слот aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa; получены токены двух пациентов с ролью PATIENT: пациент A (sub = dddddddd-dddd-4ddd-8ddd-dddddddddddd, ***) и пациент B (sub = eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee, ***); активной записи на слот нет.",
+          "postconditions": "Активной записи на слот для пациента B нет; принадлежность записи субъекту JWT не проверяема по текущему контракту (DEF-01, Q-13).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/appointments от имени пациента A, указав в теле patientId пациента B (единственное отклонение: patientId не совпадает с sub JWT)",
+              "input_data": "Header Authorization: Bearer *** (роль PATIENT, sub = dddddddd-dddd-4ddd-8ddd-dddddddddddd); Body: {\"slotId\": \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\", \"patientId\": \"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee\"}",
+              "expected_result": "Запрос отклонён с 403 Forbidden (FACT-APPT-CREATE-STATUS, errors); запись на чужого пациента не создана. Правило сверки patientId с sub JWT и код отказа спецификацией не зафиксированы (DEF-01 High, Q-13) — ожидание подтверждается после ответа security."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-APPT-04",
+            "spec:REQ-APPT-01#negative#451ef277",
+            "req:REQ-APPT-01",
+            "risk:RISK-SEC-02",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-APPT-05",
+          "qase_case_id": null,
+          "title": "Записи на два разных свободных слота создаются независимо",
+          "req_ids": ["REQ-APPT-02"],
+          "risk_ids": ["RISK-ARCH-01"],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-APPT-02#positive#77ef0949",
+          "spec_refs": [
+            { "fact_id": "FACT-ONE-ACTIVE-PER-SLOT", "value": "max_active_per_slot" },
+            { "fact_id": "FACT-APPT-CREATE-STATUS", "value": "201 Created" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; врач DOCTOR создал два свободных слота: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa (2027-01-15T10:00:00+03:00) и cccccccc-cccc-4ccc-8ccc-cccccccccccc (2027-01-15T11:00:00+03:00), durationMinutes 30; получены токены двух пациентов PATIENT (***).",
+          "postconditions": "На каждом из двух слотов ровно по одной активной записи.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/appointments от имени пациента A на первый слот",
+              "input_data": "Header Authorization: Bearer *** (PATIENT A, sub = dddddddd-dddd-4ddd-8ddd-dddddddddddd); Body: {\"slotId\": \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\", \"patientId\": \"dddddddd-dddd-4ddd-8ddd-dddddddddddd\"}",
+              "expected_result": "201 Created (FACT-APPT-CREATE-STATUS). На первый слот создана одна активная запись."
+            },
+            {
+              "position": 2,
+              "action": "Отправить POST /api/v1/appointments от имени пациента B на второй слот",
+              "input_data": "Header Authorization: Bearer *** (PATIENT B, sub = eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee); Body: {\"slotId\": \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\", \"patientId\": \"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee\"}",
+              "expected_result": "201 Created (FACT-APPT-CREATE-STATUS). Ограничение max_active_per_slot = 1 (FACT-ONE-ACTIVE-PER-SLOT) действует на один слот: на каждый из двух слотов ровно по одной активной записи."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-APPT-05",
+            "spec:REQ-APPT-02#positive#77ef0949",
+            "req:REQ-APPT-02",
+            "risk:RISK-ARCH-01",
+            "kind:positive"
+          ]
+        },
+        {
+          "local_id": "TC-APPT-06",
+          "qase_case_id": null,
+          "title": "Повторная запись на занятый слот отклоняется с 409 Conflict",
+          "req_ids": ["REQ-APPT-02"],
+          "risk_ids": ["RISK-ARCH-01"],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-APPT-02#negative#b847b971",
+          "spec_refs": [
+            { "fact_id": "FACT-ONE-ACTIVE-PER-SLOT", "value": "duplicate_status" },
+            { "fact_id": "FACT-APPT-CREATE-STATUS", "value": "409 Conflict" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; на слот aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa уже создана активная запись пациента A (POST /api/v1/appointments → 201 Created); получен токен пациента B с ролью PATIENT (***).",
+          "postconditions": "На слоте остаётся ровно одна активная запись (запись пациента A).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/appointments от имени пациента B на тот же занятый слот (единственное отклонение: слот уже имеет активную запись)",
+              "input_data": "Header Authorization: Bearer *** (PATIENT B, sub = eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee); Body: {\"slotId\": \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\", \"patientId\": \"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee\"}",
+              "expected_result": "409 Conflict (FACT-ONE-ACTIVE-PER-SLOT, duplicate_status; FACT-APPT-CREATE-STATUS). Вторая активная запись не создана; на слоте ровно одна активная запись (max_active_per_slot = 1)."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-APPT-06",
+            "spec:REQ-APPT-02#negative#b847b971",
+            "req:REQ-APPT-02",
+            "risk:RISK-ARCH-01",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-APPT-07",
+          "qase_case_id": null,
+          "title": "Конкурентные запросы на один слот: одна запись создаётся, второй запрос получает 409 Conflict",
+          "req_ids": ["REQ-APPT-02"],
+          "risk_ids": ["RISK-APPT-01"],
+          "severity": "critical",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-APPT-02#negative#c27d6509",
+          "spec_refs": [
+            { "fact_id": "FACT-ONE-ACTIVE-PER-SLOT", "value": "duplicate_status" },
+            { "fact_id": "FACT-ONE-ACTIVE-PER-SLOT", "value": "max_active_per_slot" },
+            { "fact_id": "FACT-APPT-CREATE-STATUS", "value": "409 Conflict" }
+          ],
+          "blocked_by": "Q-04",
+          "preconditions": "Стенд доступен; врач DOCTOR создал один свободный слот aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa; получены токены двух пациентов PATIENT A (sub = dddddddd-dddd-4ddd-8ddd-dddddddddddd, ***) и B (sub = eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee, ***); активной записи на слот нет.",
+          "postconditions": "На слоте ровно одна активная запись; двойная запись отсутствует. Требование атомарности инварианта в спецификации не закреплено (RISK-APPT-01, Q-04).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Одновременно (параллельно, без ожидания ответа первого запроса) отправить два POST /api/v1/appointments на один и тот же слот от имени пациентов A и B",
+              "input_data": "Запрос 1: Header Authorization: Bearer *** (PATIENT A), Body: {\"slotId\": \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\", \"patientId\": \"dddddddd-dddd-4ddd-8ddd-dddddddddddd\"}; Запрос 2: Header Authorization: Bearer *** (PATIENT B), Body: {\"slotId\": \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\", \"patientId\": \"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee\"}",
+              "expected_result": "Ровно один из двух запросов получает 201 Created (FACT-APPT-CREATE-STATUS), второй — 409 Conflict (FACT-ONE-ACTIVE-PER-SLOT, duplicate_status). На слоте создана ровно одна активная запись (max_active_per_slot = 1); два ответа 201 Created на один слот недопустимы."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-APPT-07",
+            "spec:REQ-APPT-02#negative#c27d6509",
+            "req:REQ-APPT-02",
+            "risk:RISK-APPT-01",
+            "kind:negative"
+          ]
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-CANCEL",
+      "qase_suite_id": null,
+      "title": "Отмена записи (POST /api/v1/appointments/{appointmentId}/cancel)",
+      "description": "REQ-APPT-03 — пациент PATIENT отменяет свою запись не позднее чем за 2 часа до начала приёма (200 OK); при отмене менее чем за 2 часа — 400 Bad Request. Контракт § 3.2.",
+      "cases": [
+        {
+          "local_id": "TC-CANCEL-01",
+          "qase_case_id": null,
+          "title": "Пациент отменяет свою запись не позднее чем за 2 часа до начала приёма",
+          "req_ids": ["REQ-APPT-03"],
+          "risk_ids": ["RISK-SEC-02"],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-APPT-03#positive#934b38ab",
+          "spec_refs": [
+            { "fact_id": "FACT-APPT-CANCEL-STATUS", "value": "200 OK" },
+            { "fact_id": "FACT-CANCEL-WINDOW", "value": "threshold_hours" },
+            { "fact_id": "FACT-ROLE-MATRIX", "value": "operations" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; пациент PATIENT аутентифицирован (Bearer JWT RS256, ***); создана активная запись пациента на слот со startsAt = 2027-01-15T10:00:00+03:00 (POST /api/v1/appointments → 201 Created).",
+          "postconditions": "Статус записи после отмены и освобождение слота спецификацией не определены (DEF-05, Q-05) — проверка состояния выполняется после уточнения.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/appointments/{appointmentId}/cancel от имени пациента PATIENT за 3 часа до начала приёма (внутри допустимого окна)",
+              "input_data": "Header Authorization: Bearer *** (роль PATIENT, sub = dddddddd-dddd-4ddd-8ddd-dddddddddddd); appointmentId: ffffffff-ffff-4fff-8fff-ffffffffffff; момент отмены: 2027-01-15T07:00:00+03:00 (startsAt слота 2027-01-15T10:00:00+03:00)",
+              "expected_result": "200 OK (FACT-APPT-CANCEL-STATUS). Отмена выполнена: до начала приёма 180 минут — не позднее чем за 2 часа (FACT-CANCEL-WINDOW, threshold_hours)."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-CANCEL-01",
+            "spec:REQ-APPT-03#positive#934b38ab",
+            "req:REQ-APPT-03",
+            "risk:RISK-SEC-02",
+            "kind:positive"
+          ]
+        },
+        {
+          "local_id": "TC-CANCEL-02",
+          "qase_case_id": null,
+          "title": "Отмена записи ровно за 120 минут до начала приёма разрешена",
+          "req_ids": ["REQ-APPT-03"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-APPT-03#boundary#d6318849",
+          "spec_refs": [
+            { "fact_id": "FACT-CANCEL-WINDOW", "value": "boundary_candidates" },
+            { "fact_id": "FACT-APPT-CANCEL-STATUS" }
+          ],
+          "blocked_by": "Q-07",
+          "preconditions": "Стенд доступен; пациент PATIENT аутентифицирован (***); слот со startsAt = 2027-01-15T10:00:00+03:00; отмена выполняется ровно за 120 минут до начала приёма (2027-01-15T08:00:00+03:00); эталон времени и часовой пояс окна 2 часа спецификацией не зафиксированы (DEF-08, Q-07).",
+          "postconditions": "Отмена принята; состояние записи после отмены спецификацией не определено (DEF-05, Q-05).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Подготовить активную запись пациента на слот: POST /api/v1/appointments от имени PATIENT",
+              "input_data": "Header Authorization: Bearer *** (PATIENT, sub = dddddddd-dddd-4ddd-8ddd-dddddddddddd); Body: {\"slotId\": \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\", \"patientId\": \"dddddddd-dddd-4ddd-8ddd-dddddddddddd\"}",
+              "expected_result": "201 Created (FACT-APPT-CREATE-STATUS); получен appointmentId активной записи."
+            },
+            {
+              "position": 2,
+              "action": "Отправить POST /api/v1/appointments/{appointmentId}/cancel от имени PATIENT за 120 минут до начала приёма",
+              "input_data": "Header Authorization: Bearer *** (PATIENT); appointmentId: ffffffff-ffff-4fff-8fff-ffffffffffff; момент отмены: 2027-01-15T08:00:00+03:00 (за 120 минут до startsAt слота)",
+              "expected_result": "200 OK (FACT-APPT-CANCEL-STATUS). Отмена разрешена: 120 минут до начала приёма — граница «не позднее чем за 2 часа» (FACT-CANCEL-WINDOW, boundary_candidates 119/120/121)."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-CANCEL-02",
+            "spec:REQ-APPT-03#boundary#d6318849",
+            "req:REQ-APPT-03",
+            "kind:boundary"
+          ]
+        },
+        {
+          "local_id": "TC-CANCEL-03",
+          "qase_case_id": null,
+          "title": "Отмена записи за 121 минуту до начала приёма разрешена",
+          "req_ids": ["REQ-APPT-03"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-APPT-03#boundary#39118ff6",
+          "spec_refs": [
+            { "fact_id": "FACT-CANCEL-WINDOW", "value": "boundary_candidates" },
+            { "fact_id": "FACT-APPT-CANCEL-STATUS" }
+          ],
+          "blocked_by": "Q-07",
+          "preconditions": "Стенд доступен; пациент PATIENT аутентифицирован (***); слот со startsAt = 2027-01-15T10:00:00+03:00; отмена выполняется за 121 минуту до начала приёма (2027-01-15T07:59:00+03:00); эталон времени и часовой пояс окна 2 часа спецификацией не зафиксированы (DEF-08, Q-07).",
+          "postconditions": "Отмена принята; состояние записи после отмены спецификацией не определено (DEF-05, Q-05).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Подготовить активную запись пациента на слот: POST /api/v1/appointments от имени PATIENT",
+              "input_data": "Header Authorization: Bearer *** (PATIENT, sub = dddddddd-dddd-4ddd-8ddd-dddddddddddd); Body: {\"slotId\": \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\", \"patientId\": \"dddddddd-dddd-4ddd-8ddd-dddddddddddd\"}",
+              "expected_result": "201 Created (FACT-APPT-CREATE-STATUS); получен appointmentId активной записи."
+            },
+            {
+              "position": 2,
+              "action": "Отправить POST /api/v1/appointments/{appointmentId}/cancel от имени PATIENT за 121 минуту до начала приёма",
+              "input_data": "Header Authorization: Bearer *** (PATIENT); appointmentId: ffffffff-ffff-4fff-8fff-ffffffffffff; момент отмены: 2027-01-15T07:59:00+03:00 (за 121 минуту до startsAt слота)",
+              "expected_result": "200 OK (FACT-APPT-CANCEL-STATUS). Отмена разрешена: 121 минута до начала приёма — больше порога 2 часа (FACT-CANCEL-WINDOW, boundary_candidates 119/120/121)."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-CANCEL-03",
+            "spec:REQ-APPT-03#boundary#39118ff6",
+            "req:REQ-APPT-03",
+            "kind:boundary"
+          ]
+        },
+        {
+          "local_id": "TC-CANCEL-04",
+          "qase_case_id": null,
+          "title": "Отмена записи за 119 минут до начала приёма отклоняется с 400 Bad Request",
+          "req_ids": ["REQ-APPT-03"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-APPT-03#boundary#0f9b6785",
+          "spec_refs": [
+            { "fact_id": "FACT-CANCEL-WINDOW", "value": "boundary_candidates" },
+            { "fact_id": "FACT-APPT-CANCEL-STATUS" }
+          ],
+          "blocked_by": "Q-07",
+          "preconditions": "Стенд доступен; пациент PATIENT аутентифицирован (***); слот со startsAt = 2027-01-15T10:00:00+03:00; отмена выполняется за 119 минут до начала приёма (2027-01-15T08:01:00+03:00); эталон времени и часовой пояс окна 2 часа спецификацией не зафиксированы (DEF-08, Q-07).",
+          "postconditions": "Запись остаётся активной; слот не освобождён.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Подготовить активную запись пациента на слот: POST /api/v1/appointments от имени PATIENT",
+              "input_data": "Header Authorization: Bearer *** (PATIENT, sub = dddddddd-dddd-4ddd-8ddd-dddddddddddd); Body: {\"slotId\": \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\", \"patientId\": \"dddddddd-dddd-4ddd-8ddd-dddddddddddd\"}",
+              "expected_result": "201 Created (FACT-APPT-CREATE-STATUS); получен appointmentId активной записи."
+            },
+            {
+              "position": 2,
+              "action": "Отправить POST /api/v1/appointments/{appointmentId}/cancel от имени PATIENT за 119 минут до начала приёма",
+              "input_data": "Header Authorization: Bearer *** (PATIENT); appointmentId: ffffffff-ffff-4fff-8fff-ffffffffffff; момент отмены: 2027-01-15T08:01:00+03:00 (за 119 минут до startsAt слота)",
+              "expected_result": "400 Bad Request (FACT-CANCEL-WINDOW, late_cancel_status). Отмена отклонена: 119 минут до начала приёма — менее чем за 2 часа; запись остаётся активной."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-CANCEL-04",
+            "spec:REQ-APPT-03#boundary#0f9b6785",
+            "req:REQ-APPT-03",
+            "kind:boundary"
+          ]
+        },
+        {
+          "local_id": "TC-CANCEL-05",
+          "qase_case_id": null,
+          "title": "Отмена чужой записи отклоняется с 403 Forbidden",
+          "req_ids": ["REQ-APPT-03"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-APPT-03#negative#df34b18c",
+          "spec_refs": [
+            { "fact_id": "FACT-APPT-CANCEL-STATUS", "value": "403 Forbidden" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; активная запись ffffffff-ffff-4fff-8fff-ffffffffffff создана пациентом A (sub = dddddddd-dddd-4ddd-8ddd-dddddddddddd, ***) на слот со startsAt = 2027-01-15T10:00:00+03:00; получен токен пациента B (PATIENT, sub = eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee, ***); отмена выполняется за 3 часа до начала приёма (в пределах окна 2 часа).",
+          "postconditions": "Запись пациента A остаётся активной.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/appointments/{appointmentId}/cancel от имени пациента B с appointmentId записи пациента A (единственное отклонение: запись принадлежит другому пациенту)",
+              "input_data": "Header Authorization: Bearer *** (PATIENT B, sub = eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee); appointmentId: ffffffff-ffff-4fff-8fff-ffffffffffff; момент отмены: 2027-01-15T07:00:00+03:00",
+              "expected_result": "403 Forbidden (FACT-APPT-CANCEL-STATUS). Чужая запись не отменена: § 3.2 разрешает отмену только роли PATIENT и только своей записи."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-CANCEL-05",
+            "spec:REQ-APPT-03#negative#df34b18c",
+            "req:REQ-APPT-03",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-CANCEL-06",
+          "qase_case_id": null,
+          "title": "Отмена записи с ролью DOCTOR отклоняется с 403 Forbidden",
+          "req_ids": ["REQ-APPT-03"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-APPT-03#negative#77f9f58a",
+          "spec_refs": [
+            { "fact_id": "FACT-APPT-CANCEL-STATUS", "value": "403 Forbidden" },
+            { "fact_id": "FACT-ROLE-MATRIX", "value": "operations" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; активная запись ffffffff-ffff-4fff-8fff-ffffffffffff создана пациентом PATIENT на слот со startsAt = 2027-01-15T10:00:00+03:00; получен токен врача DOCTOR (***); отмена выполняется за 3 часа до начала приёма.",
+          "postconditions": "Запись остаётся активной.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/appointments/{appointmentId}/cancel с токеном роли DOCTOR (единственное отклонение: роль в JWT — DOCTOR вместо PATIENT)",
+              "input_data": "Header Authorization: Bearer *** (роль DOCTOR); appointmentId: ffffffff-ffff-4fff-8fff-ffffffffffff; момент отмены: 2027-01-15T07:00:00+03:00",
+              "expected_result": "403 Forbidden (FACT-APPT-CANCEL-STATUS). Отмена не выполнена: операция cancel_own_appointment разрешена только роли PATIENT (FACT-ROLE-MATRIX)."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-CANCEL-06",
+            "spec:REQ-APPT-03#negative#77f9f58a",
+            "req:REQ-APPT-03",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-CANCEL-07",
+          "qase_case_id": null,
+          "title": "Отмена несуществующей записи отклоняется с 404 Not Found",
+          "req_ids": ["REQ-APPT-03"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-APPT-03#negative#697acabd",
+          "spec_refs": [
+            { "fact_id": "FACT-APPT-CANCEL-STATUS", "value": "404 Not Found" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; пациент PATIENT аутентифицирован (Bearer JWT RS256, ***); записи с appointmentId aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa в системе не существует.",
+          "postconditions": "Состояние записей не изменено.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/appointments/{appointmentId}/cancel от имени PATIENT с несуществующим appointmentId (единственное отклонение: записи нет)",
+              "input_data": "Header Authorization: Bearer *** (роль PATIENT, sub = dddddddd-dddd-4ddd-8ddd-dddddddddddd); appointmentId: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              "expected_result": "404 Not Found (FACT-APPT-CANCEL-STATUS). Отмена не выполнена, состояние записей не изменено."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-CANCEL-07",
+            "spec:REQ-APPT-03#negative#697acabd",
+            "req:REQ-APPT-03",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-CANCEL-08",
+          "qase_case_id": null,
+          "title": "Отмена записи без заголовка Authorization отклоняется с 401 Unauthorized",
+          "req_ids": ["REQ-APPT-03"],
+          "risk_ids": ["RISK-SEC-02"],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-APPT-03#negative#73b93eb1",
+          "spec_refs": [
+            { "fact_id": "FACT-APPT-CANCEL-STATUS", "value": "401 Unauthorized" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; активная запись ffffffff-ffff-4fff-8fff-ffffffffffff создана пациентом PATIENT на слот со startsAt = 2027-01-15T10:00:00+03:00; отмена выполняется за 3 часа до начала приёма; заголовок Authorization в запросе не передаётся.",
+          "postconditions": "Запись остаётся активной.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/appointments/{appointmentId}/cancel без заголовка Authorization (единственное отклонение от валидного запроса)",
+              "input_data": "Header Authorization отсутствует; appointmentId: ffffffff-ffff-4fff-8fff-ffffffffffff",
+              "expected_result": "401 Unauthorized (FACT-APPT-CANCEL-STATUS). Отмена не выполнена."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-CANCEL-08",
+            "spec:REQ-APPT-03#negative#73b93eb1",
+            "req:REQ-APPT-03",
+            "risk:RISK-SEC-02",
+            "kind:negative"
+          ]
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-SLOT",
+      "qase_suite_id": null,
+      "title": "Создание слотов врача (POST /api/v1/slots)",
+      "description": "REQ-SLOT-01 — врач DOCTOR создаёт слоты длительностью 30 минут в интервале 08:00–18:00; иные параметры — 400 Bad Request. Контракт § 3.3.",
+      "cases": [
+        {
+          "local_id": "TC-SLOT-01",
+          "qase_case_id": null,
+          "title": "Врач с ролью DOCTOR создаёт слот длительностью 30 минут в интервале 08:00–18:00",
+          "req_ids": ["REQ-SLOT-01"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-SLOT-01#positive#f1c92203",
+          "spec_refs": [
+            { "fact_id": "FACT-SLOT-CREATE-STATUS", "value": "201 Created" },
+            { "fact_id": "FACT-SLOT-DURATION", "value": "duration_minutes" },
+            { "fact_id": "FACT-SLOT-WINDOW" },
+            { "fact_id": "FACT-ROLE-MATRIX", "value": "operations" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Стенд доступен; получен access token врача с ролью DOCTOR (OAuth 2.0 Bearer JWT RS256, ***); часовой пояс интервала 08:00–18:00 спецификацией не зафиксирован (DEF-08, Q-09) — используется время со смещением +03:00.",
+          "postconditions": "Слот создан и доступен для записи пациентов.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/slots от имени врача DOCTOR: слот длительностью 30 минут внутри интервала 08:00–18:00",
+              "input_data": "Header Authorization: Bearer *** (роль DOCTOR); Body: {\"startsAt\": \"2027-01-15T10:00:00+03:00\", \"durationMinutes\": 30}",
+              "expected_result": "201 Created (FACT-SLOT-CREATE-STATUS). Слот создан: длительность 30 минут (FACT-SLOT-DURATION, duration_minutes) в интервале 08:00–18:00 (FACT-SLOT-WINDOW)."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-SLOT-01",
+            "spec:REQ-SLOT-01#positive#f1c92203",
+            "req:REQ-SLOT-01",
+            "kind:positive"
+          ]
+        },
+        {
+          "local_id": "TC-SLOT-02",
+          "qase_case_id": null,
+          "title": "Создание слота с ролью PATIENT отклоняется с 403 Forbidden",
+          "req_ids": ["REQ-SLOT-01"],
+          "risk_ids": ["RISK-SEC-02"],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-SLOT-01#negative#eadc07ab",
+          "spec_refs": [
+            { "fact_id": "FACT-SLOT-CREATE-STATUS", "value": "403 Forbidden" },
+            { "fact_id": "FACT-ROLE-MATRIX", "value": "operations" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; получен токен пациента с ролью PATIENT (***); параметры слота валидны (durationMinutes 30, startsAt внутри интервала).",
+          "postconditions": "Слот не создан.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/slots с токеном роли PATIENT (единственное отклонение: роль в JWT — PATIENT вместо DOCTOR)",
+              "input_data": "Header Authorization: Bearer *** (роль PATIENT); Body: {\"startsAt\": \"2027-01-15T10:00:00+03:00\", \"durationMinutes\": 30}",
+              "expected_result": "403 Forbidden (FACT-SLOT-CREATE-STATUS). Слот не создан: операция create_slot разрешена только роли DOCTOR (FACT-ROLE-MATRIX)."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-SLOT-02",
+            "spec:REQ-SLOT-01#negative#eadc07ab",
+            "req:REQ-SLOT-01",
+            "risk:RISK-SEC-02",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-SLOT-03",
+          "qase_case_id": null,
+          "title": "Создание слота без заголовка Authorization отклоняется с 401 Unauthorized",
+          "req_ids": ["REQ-SLOT-01"],
+          "risk_ids": ["RISK-SEC-02"],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-SLOT-01#negative#fde797d3",
+          "spec_refs": [
+            { "fact_id": "FACT-SLOT-CREATE-STATUS", "value": "401 Unauthorized" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; параметры слота валидны (durationMinutes 30, startsAt внутри интервала); заголовок Authorization в запросе не передаётся.",
+          "postconditions": "Слот не создан.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/slots без заголовка Authorization (единственное отклонение от валидного запроса)",
+              "input_data": "Header Authorization отсутствует; Body: {\"startsAt\": \"2027-01-15T10:00:00+03:00\", \"durationMinutes\": 30}",
+              "expected_result": "401 Unauthorized (FACT-SLOT-CREATE-STATUS). Слот не создан."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-SLOT-03",
+            "spec:REQ-SLOT-01#negative#fde797d3",
+            "req:REQ-SLOT-01",
+            "risk:RISK-SEC-02",
+            "kind:negative"
+          ]
+        },
+        {
+          "local_id": "TC-SLOT-04",
+          "qase_case_id": null,
+          "title": "Длительность слота 29 минут отклоняется с 400 Bad Request",
+          "req_ids": ["REQ-SLOT-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-SLOT-01#boundary#53c863d5",
+          "spec_refs": [
+            { "fact_id": "FACT-SLOT-DURATION", "value": "boundary_candidates" },
+            { "fact_id": "FACT-SLOT-CREATE-STATUS" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; получен токен врача DOCTOR (***); startsAt внутри интервала 08:00–18:00; проверяется длительность ниже допустимой (29 минут).",
+          "postconditions": "Слот не создан.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/slots от имени врача DOCTOR с длительностью слота 29 минут",
+              "input_data": "Header Authorization: Bearer *** (роль DOCTOR); Body: {\"startsAt\": \"2027-01-15T10:00:00+03:00\", \"durationMinutes\": 29}",
+              "expected_result": "400 Bad Request (FACT-SLOT-DURATION, invalid_status). Слот не создан: допустима только длительность 30 минут (boundary_candidates 29/30/31)."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-SLOT-04",
+            "spec:REQ-SLOT-01#boundary#53c863d5",
+            "req:REQ-SLOT-01",
+            "kind:boundary"
+          ]
+        },
+        {
+          "local_id": "TC-SLOT-05",
+          "qase_case_id": null,
+          "title": "Длительность слота 31 минута отклоняется с 400 Bad Request",
+          "req_ids": ["REQ-SLOT-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-SLOT-01#boundary#cfd158d8",
+          "spec_refs": [
+            { "fact_id": "FACT-SLOT-DURATION", "value": "boundary_candidates" },
+            { "fact_id": "FACT-SLOT-CREATE-STATUS" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Стенд доступен; получен токен врача DOCTOR (***); startsAt внутри интервала 08:00–18:00; проверяется длительность выше допустимой (31 минута).",
+          "postconditions": "Слот не создан.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/slots от имени врача DOCTOR с длительностью слота 31 минуту",
+              "input_data": "Header Authorization: Bearer *** (роль DOCTOR); Body: {\"startsAt\": \"2027-01-15T10:00:00+03:00\", \"durationMinutes\": 31}",
+              "expected_result": "400 Bad Request (FACT-SLOT-DURATION, invalid_status). Слот не создан: допустима только длительность 30 минут (boundary_candidates 29/30/31)."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-SLOT-05",
+            "spec:REQ-SLOT-01#boundary#cfd158d8",
+            "req:REQ-SLOT-01",
+            "kind:boundary"
+          ]
+        },
+        {
+          "local_id": "TC-SLOT-06",
+          "qase_case_id": null,
+          "title": "Слот с началом на нижней границе окна 08:00 создаётся",
+          "req_ids": ["REQ-SLOT-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-SLOT-01#boundary#b7c9baec",
+          "spec_refs": [
+            { "fact_id": "FACT-SLOT-WINDOW" },
+            { "fact_id": "FACT-SLOT-DURATION", "value": "duration_minutes" },
+            { "fact_id": "FACT-SLOT-CREATE-STATUS" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Стенд доступен; получен токен врача DOCTOR (***); часовой пояс интервала 08:00–18:00 спецификацией не зафиксирован (DEF-08, Q-09); проверяется начало слота на нижней границе окна.",
+          "postconditions": "Слот создан.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/slots от имени врача DOCTOR с началом слота на нижней границе интервала",
+              "input_data": "Header Authorization: Bearer *** (роль DOCTOR); Body: {\"startsAt\": \"2027-01-15T08:00:00+03:00\", \"durationMinutes\": 30}",
+              "expected_result": "201 Created (FACT-SLOT-CREATE-STATUS). Слот 08:00–08:30 создан: начало на нижней границе интервала 08:00–18:00 (FACT-SLOT-WINDOW), длительность 30 минут (FACT-SLOT-DURATION)."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-SLOT-06",
+            "spec:REQ-SLOT-01#boundary#b7c9baec",
+            "req:REQ-SLOT-01",
+            "kind:boundary"
+          ]
+        },
+        {
+          "local_id": "TC-SLOT-07",
+          "qase_case_id": null,
+          "title": "Слот с началом 17:30 (окончание 18:00) создаётся",
+          "req_ids": ["REQ-SLOT-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-SLOT-01#boundary#797ea780",
+          "spec_refs": [
+            { "fact_id": "FACT-SLOT-WINDOW" },
+            { "fact_id": "FACT-SLOT-DURATION", "value": "duration_minutes" },
+            { "fact_id": "FACT-SLOT-CREATE-STATUS" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Стенд доступен; получен токен врача DOCTOR (***); часовой пояс интервала 08:00–18:00 спецификацией не зафиксирован (DEF-08, Q-09); DEF-10: не определено, ограничивается ли время начала или время окончания слота.",
+          "postconditions": "Слот создан (при трактовке «ограничивается окончание слота»).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/slots от имени врача DOCTOR с началом слота 17:30 и окончанием 18:00",
+              "input_data": "Header Authorization: Bearer *** (роль DOCTOR); Body: {\"startsAt\": \"2027-01-15T17:30:00+03:00\", \"durationMinutes\": 30}",
+              "expected_result": "201 Created (FACT-SLOT-CREATE-STATUS). Слот 17:30–18:00 создан: окончание совпадает с верхней границей интервала 08:00–18:00 (FACT-SLOT-WINDOW). Ожидание при трактовке «ограничивается окончание слота»; альтернативная трактовка (DEF-10) даёт 400 Bad Request — уточняется по Q-09."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-SLOT-07",
+            "spec:REQ-SLOT-01#boundary#797ea780",
+            "req:REQ-SLOT-01",
+            "kind:boundary"
+          ]
+        },
+        {
+          "local_id": "TC-SLOT-08",
+          "qase_case_id": null,
+          "title": "Слот с началом 18:00 (окончание 18:30) отклоняется с 400 Bad Request",
+          "req_ids": ["REQ-SLOT-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-SLOT-01#boundary#61757dcb",
+          "spec_refs": [
+            { "fact_id": "FACT-SLOT-WINDOW" },
+            { "fact_id": "FACT-SLOT-DURATION", "value": "duration_minutes" },
+            { "fact_id": "FACT-SLOT-CREATE-STATUS" }
+          ],
+          "blocked_by": "Q-09",
+          "preconditions": "Стенд доступен; получен токен врача DOCTOR (***); часовой пояс интервала 08:00–18:00 спецификацией не зафиксирован (DEF-08, Q-09); DEF-10: не определено, ограничивается ли время начала или время окончания слота.",
+          "postconditions": "Слот не создан (при трактовке «ограничивается время начала слота»).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/slots от имени врача DOCTOR с началом слота 18:00 и окончанием 18:30",
+              "input_data": "Header Authorization: Bearer *** (роль DOCTOR); Body: {\"startsAt\": \"2027-01-15T18:00:00+03:00\", \"durationMinutes\": 30}",
+              "expected_result": "400 Bad Request (FACT-SLOT-WINDOW, invalid_status). Слот не создан: начало 18:00 и окончание 18:30 выходят за интервал 08:00–18:00. Ожидание при трактовке «ограничивается время начала слота»; альтернативная трактовка (DEF-10) даёт 201 Created — уточняется по Q-09."
+            }
+          ],
+          "tags": [
+            "run:20261225T193400Z-clinic-scheduling",
+            "local:TC-SLOT-08",
+            "spec:REQ-SLOT-01#boundary#61757dcb",
+            "req:REQ-SLOT-01",
+            "kind:boundary"
+          ]
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "requirements_total": 4,
+    "covered": 4,
+    "positive_coverage": 4,
+    "locally_blocked": false,
+    "uncovered": [],
+    "high_risks_covered": ["RISK-APPT-01"]
+  },
+  "self_verification": {
+    "duplicates_checked": true,
+    "masking_checked": true,
+    "schema_checked": true,
+    "atomic_negative_checked": true,
+    "spec_facts_checked": true,
+    "notes": "Все границы и HTTP-коды взяты из spec_facts.json (state=FOUND): FACT-APPT-CREATE-STATUS, FACT-APPT-CANCEL-STATUS, FACT-SLOT-CREATE-STATUS, FACT-CANCEL-WINDOW (119/120/121), FACT-SLOT-DURATION (29/30/31), FACT-SLOT-WINDOW (без value — часовой пояс не задан), FACT-ONE-ACTIVE-PER-SLOT, FACT-APPT-ACTIVE-STATUS, FACT-ROLE-MATRIX, FACT-AUTH-SCHEME. NOT_SPECIFIED факты (FACT-TOKEN-TTL, FACT-ERROR-BODY, FACT-SUCCESS-BODY, FACT-SLOT-TIMEZONE, FACT-PATIENT-ID-BINDING, FACT-RATE-LIMIT) в spec_refs не использованы: негативные кейсы на несуществующий slotId (400/404 не определены — DEF-03/Q-03), повторную отмену (DEF-06/Q-06) и rate limiting (RISK-SEC-03) не созданы — UNKNOWN. High-риск RISK-APPT-01 покрыт негативным конкурентным кейсом TC-APPT-07; High-дефект DEF-01 — негативным TC-APPT-04 (blocked_by Q-13). Все токены и учётные данные — ***, идентификаторы синтетические. Локальная блокировка § 8.1 не применяется: позитивные контракты описаны у всех 4 требований."
+  }
+}

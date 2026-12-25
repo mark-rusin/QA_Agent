@@ -1,0 +1,251 @@
+{
+  "run_id": "20261225T170200Z-session-management",
+  "artifact": "ART-JIRA",
+  "version": 1,
+  "generated_at": "2026-12-25T17:10:00Z",
+  "project_key": "KAN",
+  "epic_link_field": null,
+  "totals": {
+    "epics": 3,
+    "tasks": 5,
+    "subtasks": 0,
+    "blocked": 3,
+    "estimate_days": 7
+  },
+  "issues": [
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-01",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Аутентификация по логину и паролю и скорость обработки запросов аутентификации (REQ-AUTH-01, REQ-AUTH-02)",
+      "description": "Эпик объединяет задачи по реализации входа через POST /api/v1/session/login с ответами 200 OK (JWT) / 401 Unauthorized и по обеспечению быстрой обработки запросов аутентификации без заметных задержек. Покрывает REQ-AUTH-01 и REQ-AUTH-02. Задача по REQ-AUTH-01 локально заблокирована по AGENTS.md §8.1 (DEF-01, High).",
+      "req_ids": ["REQ-AUTH-01", "REQ-AUTH-02"],
+      "risk_ids": ["RISK-SEC-01", "RISK-SEC-02"],
+      "priority": "High",
+      "is_blocked": false,
+      "blocking_reason": null,
+      "spec_key": "EPIC#session-auth",
+      "labels": [
+        "run:20261225T170200Z-session-management",
+        "local:EPIC-01",
+        "spec:EPIC#session-auth",
+        "req:REQ-AUTH-01",
+        "req:REQ-AUTH-02",
+        "risk:RISK-SEC-01",
+        "risk:RISK-SEC-02"
+      ]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-01",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Реализовать вход по логину и паролю: POST /api/v1/session/login (200 OK с JWT, 401 Unauthorized)",
+      "description": "Эндпоинт аутентификации по логину и паролю: при успешной аутентификации возвращается 200 OK с JWT, при неуспешной — 401 Unauthorized. Контракт запроса (схема тела, имена полей, Content-Type) в спецификации не определён (DEF-01, High), контракт JWT, условия 401 и ответ для заблокированной учётной записи не заданы (DEF-02, DEF-03, DEF-04). Требование локально заблокировано по AGENTS.md §8.1.",
+      "req_ids": ["REQ-AUTH-01"],
+      "risk_ids": ["RISK-SEC-01", "RISK-SEC-02"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-AUTH-01",
+      "blocking_reason": "DEF-01: контракт запроса POST /api/v1/session/login не определён — схема тела, имена полей логина и пароля и Content-Type в спецификации отсутствуют (FACT-LOGIN-BODY NOT_SPECIFIED, Q-01), проверяемый позитивный приёмочный сценарий входа нельзя сформулировать без додумывания.",
+      "functional_ac": [
+        "Given пользователь с валидными учётными данными существует в системе (схема тела запроса не определена — DEF-01/Q-01)",
+        "When пользователь отправляет POST /api/v1/session/login с логином и паролем",
+        "Then система возвращает 200 OK с JWT (FACT-LOGIN-STATUS-200)",
+        "Given пользователь отправляет POST /api/v1/session/login с неверными учётными данными (условия возврата 401 не определены — DEF-03/Q-02)",
+        "When выполняется попытка входа",
+        "Then система возвращает 401 Unauthorized (FACT-LOGIN-STATUS-401)"
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/session/login",
+        "status_codes": ["200 OK", "401 Unauthorized"],
+        "notes": "Коды ответов из spec_facts: FACT-LOGIN-STATUS-200 и FACT-LOGIN-STATUS-401 (state=FOUND). Схема тела запроса, имена и обязательность полей логина и пароля, Content-Type не заданы — FACT-LOGIN-BODY NOT_SPECIFIED (DEF-01/Q-01). Размещение JWT в ответе, срок жизни, claims, алгоритм подписи и порядок отзыва/ротации не заданы — FACT-TOKEN-CONTRACT NOT_SPECIFIED (DEF-02/Q-03). Условия ответа 401 и формат тела ошибки не заданы (DEF-03/Q-02). HTTP-код и тело ответа для заблокированной учётной записи не заданы — FACT-LOCKED-LOGIN-STATUS NOT_SPECIFIED (DEF-04/Q-10)."
+      },
+      "labels": [
+        "run:20261225T170200Z-session-management",
+        "local:TASK-01",
+        "spec:REQ-AUTH-01",
+        "req:REQ-AUTH-01",
+        "risk:RISK-SEC-01",
+        "risk:RISK-SEC-02"
+      ]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-02",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Обеспечить быструю обработку запросов аутентификации без заметных задержек (REQ-AUTH-02)",
+      "description": "Система должна обрабатывать запросы аутентификации быстро и без заметных задержек для пользователя. Измеримый порог времени отклика и условия нагрузки в спецификации не заданы (DEF-06, Medium), требование переносится как есть до ответа на Q-04; локальная блокировка AGENTS.md §8.1 не применяется (High-дефекта по REQ-AUTH-02 нет).",
+      "req_ids": ["REQ-AUTH-02"],
+      "risk_ids": [],
+      "priority": "Medium",
+      "estimate_days": 1,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-AUTH-02",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given система доступна и обрабатывает запросы аутентификации",
+        "When пользователь инициирует запрос аутентификации",
+        "Then запрос обрабатывается быстро и без заметных задержек для пользователя; числовой порог времени отклика и профиль нагрузки в спецификации не заданы (DEF-06/Q-04), поэтому измеримый критерий приёмки не определён до ответа аналитика"
+      ],
+      "technical_ac": {
+        "notes": "Эндпоинт и HTTP-коды в REQ-AUTH-02 не заданы; требование распространяется на обработку запросов аутентификации. Измеримый порог времени отклика (метрика, перцентиль) и условия нагрузки не заданы — FACT-RESPONSE-TIME NOT_SPECIFIED (DEF-06/Q-04)."
+      },
+      "labels": [
+        "run:20261225T170200Z-session-management",
+        "local:TASK-02",
+        "spec:REQ-AUTH-02",
+        "req:REQ-AUTH-02"
+      ]
+    },
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-02",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Блокировка учётной записи при подозрительной активности и уведомление пользователя (REQ-AUTH-03)",
+      "description": "Эпик объединяет задачи по немедленной блокировке учётной записи пользователя при обнаружении подозрительной активности и отправке пользователю соответствующего уведомления. Покрывает REQ-AUTH-03. Обе задачи локально заблокированы по AGENTS.md §8.1 (DEF-07, High: критерии подозрительной активности не определены).",
+      "req_ids": ["REQ-AUTH-03"],
+      "risk_ids": ["RISK-SEC-01", "RISK-SEC-03", "RISK-UX-01"],
+      "priority": "High",
+      "is_blocked": false,
+      "blocking_reason": null,
+      "spec_key": "EPIC#session-lockout",
+      "labels": [
+        "run:20261225T170200Z-session-management",
+        "local:EPIC-02",
+        "spec:EPIC#session-lockout",
+        "req:REQ-AUTH-03",
+        "risk:RISK-SEC-01",
+        "risk:RISK-SEC-03",
+        "risk:RISK-UX-01"
+      ]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-03",
+      "jira_key": null,
+      "parent_local_id": "EPIC-02",
+      "summary": "Немедленно блокировать учётную запись пользователя при обнаружении подозрительной активности",
+      "description": "При обнаружении подозрительной активности учётная запись пользователя должна быть немедленно заблокирована. Критерии и порог подозрительной активности не определены (DEF-07, High), длительность блокировки и порядок разблокировки не описаны (DEF-05), предельный срок «немедленно» не задан (DEF-08). Требование локально заблокировано по AGENTS.md §8.1.",
+      "req_ids": ["REQ-AUTH-03"],
+      "risk_ids": ["RISK-SEC-01", "RISK-SEC-03"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-AUTH-03#lockout",
+      "blocking_reason": "DEF-07: критерии и порог «подозрительной активности» не определены (FACT-SUSPICIOUS-CRITERIA NOT_SPECIFIED, Q-05) — проверяемый позитивный контракт «условие → наблюдаемая блокировка» в спецификации отсутствует.",
+      "functional_ac": [
+        "Given учётная запись пользователя активна",
+        "When система обнаруживает подозрительную активность (критерии и порог обнаружения не определены — DEF-07/Q-05)",
+        "Then учётная запись пользователя немедленно блокируется; предельный срок «немедленно» и длительность блокировки не заданы (DEF-05/DEF-08/Q-06/Q-08)"
+      ],
+      "technical_ac": {
+        "notes": "Эндпоинт и HTTP-коды блокировки в спецификации не заданы. Критерии, пороги и окно «подозрительной активности», а также детектирующий компонент не заданы — FACT-SUSPICIOUS-CRITERIA NOT_SPECIFIED (DEF-07/Q-05). Длительность блокировки и порядок разблокировки не заданы — FACT-LOCKOUT-POLICY NOT_SPECIFIED (DEF-05/Q-06). Предельный интервал между обнаружением активности и блокировкой не задан (DEF-08/Q-08). HTTP-код и тело ответа POST /api/v1/session/login для заблокированной учётной записи не заданы — FACT-LOCKED-LOGIN-STATUS NOT_SPECIFIED (DEF-04/Q-10). Журналирование события блокировки в спецификации не описано (Q-12)."
+      },
+      "labels": [
+        "run:20261225T170200Z-session-management",
+        "local:TASK-03",
+        "spec:REQ-AUTH-03#lockout",
+        "req:REQ-AUTH-03",
+        "risk:RISK-SEC-01",
+        "risk:RISK-SEC-03"
+      ]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-04",
+      "jira_key": null,
+      "parent_local_id": "EPIC-02",
+      "summary": "Отправлять пользователю уведомление о блокировке учётной записи",
+      "description": "При блокировке учётной записи пользователю должно быть отправлено соответствующее уведомление. Канал доставки, содержание, получатель и срок отправки не определены (DEF-09), триггер блокировки не определён (DEF-07, High). Требование локально заблокировано по AGENTS.md §8.1.",
+      "req_ids": ["REQ-AUTH-03"],
+      "risk_ids": ["RISK-SEC-03", "RISK-UX-01"],
+      "priority": "Medium",
+      "estimate_days": 1,
+      "is_blocked": true,
+      "locally_blocked": true,
+      "spec_key": "REQ-AUTH-03#notification",
+      "blocking_reason": "DEF-07: триггер блокировки «подозрительная активность» не определён (FACT-SUSPICIOUS-CRITERIA NOT_SPECIFIED, Q-05), поэтому позитивный сценарий отправки уведомления нельзя сформулировать без додумывания; контракт уведомления также не задан (FACT-NOTIFICATION-CONTRACT NOT_SPECIFIED, DEF-09/Q-07).",
+      "functional_ac": [
+        "Given учётная запись пользователя заблокирована по подозрительной активности (триггер не определён — DEF-07/Q-05)",
+        "When блокировка применена",
+        "Then пользователю отправлено соответствующее уведомление; канал доставки, содержание, получатель и срок отправки не заданы (DEF-09/Q-07)"
+      ],
+      "technical_ac": {
+        "notes": "Канал доставки, содержание/текст, получатель и предельный срок отправки уведомления о блокировке в спецификации не заданы — FACT-NOTIFICATION-CONTRACT NOT_SPECIFIED (DEF-09/Q-07). Эндпоинт и HTTP-коды не заданы. Журналирование события блокировки/уведомления в спецификации не описано (Q-12)."
+      },
+      "labels": [
+        "run:20261225T170200Z-session-management",
+        "local:TASK-04",
+        "spec:REQ-AUTH-03#notification",
+        "req:REQ-AUTH-03",
+        "risk:RISK-SEC-03",
+        "risk:RISK-UX-01"
+      ]
+    },
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-03",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Перенаправление пользователя на страницу портала после успешной авторизации (REQ-AUTH-04)",
+      "description": "Эпик объединяет задачи по перенаправлению пользователя после успешной авторизации на подходящую страницу портала в зависимости от его контекста. Покрывает REQ-AUTH-04. Перечень атрибутов «контекста пользователя», матрица «контекст → страница» и механизм перенаправления в спецификации не заданы (DEF-10, Medium; Q-09, Q-11); локальная блокировка AGENTS.md §8.1 не применяется (High-дефекта по REQ-AUTH-04 нет).",
+      "req_ids": ["REQ-AUTH-04"],
+      "risk_ids": ["RISK-ARCH-01"],
+      "priority": "Medium",
+      "is_blocked": false,
+      "blocking_reason": null,
+      "spec_key": "EPIC#session-redirect",
+      "labels": [
+        "run:20261225T170200Z-session-management",
+        "local:EPIC-03",
+        "spec:EPIC#session-redirect",
+        "req:REQ-AUTH-04",
+        "risk:RISK-ARCH-01"
+      ]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-05",
+      "jira_key": null,
+      "parent_local_id": "EPIC-03",
+      "summary": "Перенаправлять пользователя на подходящую страницу портала после успешной авторизации в зависимости от его контекста",
+      "description": "После успешной авторизации пользователь перенаправляется на подходящую страницу портала в зависимости от его контекста. Понятие «контекст пользователя», матрица «контекст → страница портала» и механизм перенаправления (HTTP 3xx с Location или клиентский маршрут) в спецификации не определены (DEF-10, Medium; Q-09, Q-11). Требование переносится как есть; локальная блокировка AGENTS.md §8.1 не применяется (High-дефекта по REQ-AUTH-04 нет).",
+      "req_ids": ["REQ-AUTH-04"],
+      "risk_ids": ["RISK-ARCH-01"],
+      "priority": "Medium",
+      "estimate_days": 1,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-AUTH-04",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given пользователь успешно авторизован",
+        "When авторизация завершена",
+        "Then пользователь перенаправляется на подходящую страницу портала в зависимости от его контекста; перечень контекстов, матрица «контекст → страница» и механизм перенаправления в спецификации не заданы (DEF-10/Q-09/Q-11), конкретный целевой адрес не проверяем до ответа аналитика"
+      ],
+      "technical_ac": {
+        "notes": "Перечень атрибутов «контекста пользователя», матрица «контекст → страница портала» (включая страницу по умолчанию) и механизм перенаправления в спецификации не заданы — FACT-REDIRECT-MATRIX NOT_SPECIFIED (DEF-10/Q-09/Q-11). HTTP-коды перенаправления в spec_facts не подтверждены (state=FOUND отсутствует) и потому не указаны; эндпоинт портала в спецификации не задан."
+      },
+      "labels": [
+        "run:20261225T170200Z-session-management",
+        "local:TASK-05",
+        "spec:REQ-AUTH-04",
+        "req:REQ-AUTH-04",
+        "risk:RISK-ARCH-01"
+      ]
+    }
+  ],
+  "coverage": {
+    "requirements_total": 4,
+    "covered": 4,
+    "excluded": []
+  }
+}

@@ -1,0 +1,1024 @@
+{
+  "run_id": "20261225T170916Z-lab-results",
+  "artifact": "ART-QASE",
+  "version": 3,
+  "generated_at": "2026-12-25T18:05:00Z",
+  "project_code": "MT",
+  "suite_target_id": null,
+  "totals": {
+    "suites": 5,
+    "cases": 35,
+    "by_type": { "positive": 6, "negative": 11, "boundary": 18 },
+    "by_severity": { "critical": 1, "high": 12, "medium": 21, "low": 1 }
+  },
+  "suites": [
+    {
+      "local_id": "SUITE-ORDERS",
+      "qase_suite_id": null,
+      "title": "Заказ на лабораторное исследование (POST /api/v1/lab-orders, REQ-LAB-01)",
+      "description": "Создание заказа ролью PATIENT: формат analysisCode ^LAB-[0-9]{4}$, статус созданного заказа CREATED, ролевая и аутентификационная авторизация.",
+      "cases": [
+        {
+          "local_id": "TC-ORD-01",
+          "qase_case_id": null,
+          "title": "Создание заказа PATIENT с валидным analysisCode возвращает 201 Created и статус CREATED",
+          "req_ids": ["REQ-LAB-01"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-01#positive#5aca5de9",
+          "spec_refs": [
+            { "fact_id": "FACT-ORDER-CREATE-HTTP-STATUS", "value": "201 Created" },
+            { "fact_id": "FACT-ORDER-CREATED-STATUS", "value": "CREATED" },
+            { "fact_id": "FACT-ANALYSIS-CODE-FORMAT", "value": "^LAB-[0-9]{4}$" },
+            { "fact_id": "FACT-ORDER-CREATE-ROLE", "value": "PATIENT" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Сервис lab-results-service доступен; получен действующий access_token роли PATIENT (Bearer, ***); заказ с выбранным analysisCode ещё не создан.",
+          "postconditions": "Заказ с analysisCode LAB-0001 создан и имеет статус CREATED (формат тела ответа 201 спецификацией не описан — DEF-02, Q-02).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-orders с заголовком Authorization: Bearer <TOKEN> и телом с валидным analysisCode",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"analysisCode\": \"LAB-0001\"}",
+              "expected_result": "201 Created (FACT-ORDER-CREATE-HTTP-STATUS); созданный заказ имеет статус CREATED (FACT-ORDER-CREATED-STATUS)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-ORD-01", "spec:REQ-LAB-01#positive#5aca5de9", "req:REQ-LAB-01", "kind:positive"]
+        },
+        {
+          "local_id": "TC-ORD-02",
+          "qase_case_id": null,
+          "title": "Создание заказа с analysisCode, не соответствующим формату ^LAB-[0-9]{4}$, отклоняется с 400 Bad Request",
+          "req_ids": ["REQ-LAB-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-01#negative#ee9e6890",
+          "spec_refs": [
+            { "fact_id": "FACT-ANALYSIS-CODE-FORMAT", "value": "^LAB-[0-9]{4}$" },
+            { "fact_id": "FACT-ANALYSIS-CODE-STATUS", "value": "400 Bad Request" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Получен действующий access_token роли PATIENT (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-orders с analysisCode, не соответствующим шаблону ^LAB-[0-9]{4}$ (единственное невалидное условие, остальные поля валидны)",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"analysisCode\": \"LAB-000\"} (эквивалентные наборы данных: \"LAB-ABCD\", \"LAB0001\")",
+              "expected_result": "400 Bad Request (FACT-ANALYSIS-CODE-STATUS); заказ не создаётся (формат тела ошибки спецификацией не описан — DEF-04)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-ORD-02", "spec:REQ-LAB-01#negative#ee9e6890", "req:REQ-LAB-01", "kind:negative"]
+        },
+        {
+          "local_id": "TC-ORD-03",
+          "qase_case_id": null,
+          "title": "Граница analysisCode: минимальное значение LAB-0000 принимается",
+          "req_ids": ["REQ-LAB-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-01#boundary#fb4fd435",
+          "spec_refs": [
+            { "fact_id": "FACT-ANALYSIS-CODE-FORMAT", "value": "0000" },
+            { "fact_id": "FACT-ORDER-CREATE-HTTP-STATUS", "value": "201 Created" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Получен действующий access_token роли PATIENT (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-orders с минимальным допустимым analysisCode",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"analysisCode\": \"LAB-0000\"}",
+              "expected_result": "201 Created (FACT-ORDER-CREATE-HTTP-STATUS); analysisCode LAB-0000 соответствует шаблону ^LAB-[0-9]{4}$ (FACT-ANALYSIS-CODE-FORMAT), заказ создан."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-ORD-03", "spec:REQ-LAB-01#boundary#fb4fd435", "req:REQ-LAB-01", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-ORD-04",
+          "qase_case_id": null,
+          "title": "Граница analysisCode: максимальное значение LAB-9999 принимается",
+          "req_ids": ["REQ-LAB-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-01#boundary#6220ede8",
+          "spec_refs": [
+            { "fact_id": "FACT-ANALYSIS-CODE-FORMAT", "value": "9999" },
+            { "fact_id": "FACT-ORDER-CREATE-HTTP-STATUS", "value": "201 Created" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Получен действующий access_token роли PATIENT (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-orders с максимальным допустимым analysisCode",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"analysisCode\": \"LAB-9999\"}",
+              "expected_result": "201 Created (FACT-ORDER-CREATE-HTTP-STATUS); analysisCode LAB-9999 соответствует шаблону ^LAB-[0-9]{4}$ (FACT-ANALYSIS-CODE-FORMAT), заказ создан."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-ORD-04", "spec:REQ-LAB-01#boundary#6220ede8", "req:REQ-LAB-01", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-ORD-05",
+          "qase_case_id": null,
+          "title": "Создание заказа без access_token отклоняется с 401 Unauthorized",
+          "req_ids": ["REQ-LAB-01"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-01#negative#d76ad458",
+          "spec_refs": [
+            { "fact_id": "FACT-ORDER-CREATE-HTTP-STATUS", "value": "401 Unauthorized" },
+            { "fact_id": "FACT-AUTH-SCHEME", "value": "OAuth 2.0 Bearer JWT" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Пользователю не выдан access_token; тело запроса валидно.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-orders с валидным телом, но без заголовка Authorization",
+              "input_data": "Body: {\"analysisCode\": \"LAB-0001\"}; заголовок Authorization отсутствует",
+              "expected_result": "401 Unauthorized (FACT-ORDER-CREATE-HTTP-STATUS); заказ не создаётся."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-ORD-05", "spec:REQ-LAB-01#negative#d76ad458", "req:REQ-LAB-01", "kind:negative"]
+        },
+        {
+          "local_id": "TC-ORD-06",
+          "qase_case_id": null,
+          "title": "Создание заказа ролью LAB_TECH отклоняется (код отказа не определён)",
+          "req_ids": ["REQ-LAB-01"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-01#negative#e0f6121e",
+          "spec_refs": [
+            { "fact_id": "FACT-ORDER-CREATE-ROLE", "value": "PATIENT" }
+          ],
+          "blocked_by": "Q-03",
+          "preconditions": "Получен действующий access_token роли LAB_TECH (Bearer, ***); тело запроса валидно.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-orders с токеном роли LAB_TECH (роль не соответствует контракту эндпоинта — единственное отклонение)",
+              "input_data": "Header Authorization: Bearer *** (роль LAB_TECH); Body: {\"analysisCode\": \"LAB-0001\"}",
+              "expected_result": "Запрос отклоняется, заказ не создаётся: создание заказа разрешено только роли PATIENT (FACT-ORDER-CREATE-ROLE). HTTP-код ответа для роли LAB_TECH спецификацией не определён (Q-03, DEF-03)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-ORD-06", "spec:REQ-LAB-01#negative#e0f6121e", "req:REQ-LAB-01", "kind:negative"]
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-RESULTS-SUBMIT",
+      "qase_suite_id": null,
+      "title": "Приём результата анализа (POST /api/v1/lab-results, REQ-LAB-02, REQ-LAB-04)",
+      "description": "Отправка результата ролью LAB_TECH: диапазон glucoseMmol 1.0..30.0 включительно, ответ 422 вне диапазона, лимит 3 попыток в окне 24 часа и ответ 429 на 4-ю попытку.",
+      "cases": [
+        {
+          "local_id": "TC-SUB-01",
+          "qase_case_id": null,
+          "title": "Отправка результата LAB_TECH с валидным glucoseMmol 5.5 возвращает 201 Created",
+          "req_ids": ["REQ-LAB-02"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-02#positive#b74c6bd6",
+          "spec_refs": [
+            { "fact_id": "FACT-RESULT-SUBMIT-HTTP-STATUS", "value": "201 Created" },
+            { "fact_id": "FACT-GLUCOSE-RANGE", "value": "1.0..30.0" },
+            { "fact_id": "FACT-RESULT-SUBMIT-ROLE", "value": "LAB_TECH" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Существует заказ, созданный менее 24 часов назад (orderId <uuid> из предусловия стенда); получен действующий access_token роли LAB_TECH (Bearer, ***); лимит попыток не исчерпан.",
+          "postconditions": "Результат с glucoseMmol 5.5 принят для заказа <uuid>.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-results с валидными orderId и glucoseMmol из середины допустимого диапазона",
+              "input_data": "Header Authorization: Bearer *** (роль LAB_TECH); Body: {\"orderId\": \"<uuid>\", \"glucoseMmol\": 5.5}",
+              "expected_result": "201 Created (FACT-RESULT-SUBMIT-HTTP-STATUS); результат принят: 5.5 входит в диапазон 1.0..30.0 (FACT-GLUCOSE-RANGE)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-SUB-01", "spec:REQ-LAB-02#positive#b74c6bd6", "req:REQ-LAB-02", "kind:positive"]
+        },
+        {
+          "local_id": "TC-SUB-02",
+          "qase_case_id": null,
+          "title": "Граница glucoseMmol: нижнее допустимое значение 1.0 принимается",
+          "req_ids": ["REQ-LAB-02"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-02#boundary#7511ed44",
+          "spec_refs": [
+            { "fact_id": "FACT-GLUCOSE-RANGE", "value": "min" },
+            { "fact_id": "FACT-RESULT-SUBMIT-HTTP-STATUS", "value": "201 Created" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Существует заказ, созданный менее 24 часов назад (orderId <uuid>); получен действующий access_token роли LAB_TECH (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-results с glucoseMmol на нижней границе допустимого диапазона",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"orderId\": \"<uuid>\", \"glucoseMmol\": 1.0}",
+              "expected_result": "201 Created (FACT-RESULT-SUBMIT-HTTP-STATUS); ровно 1.0 принимается (FACT-GLUCOSE-RANGE: min=1.0, граница включительна)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-SUB-02", "spec:REQ-LAB-02#boundary#7511ed44", "req:REQ-LAB-02", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-SUB-03",
+          "qase_case_id": null,
+          "title": "Граница glucoseMmol: верхнее допустимое значение 30.0 принимается",
+          "req_ids": ["REQ-LAB-02"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-02#boundary#5c7ca72f",
+          "spec_refs": [
+            { "fact_id": "FACT-GLUCOSE-RANGE", "value": "max" },
+            { "fact_id": "FACT-RESULT-SUBMIT-HTTP-STATUS", "value": "201 Created" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Существует заказ, созданный менее 24 часов назад (orderId <uuid>); получен действующий access_token роли LAB_TECH (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-results с glucoseMmol на верхней границе допустимого диапазона",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"orderId\": \"<uuid>\", \"glucoseMmol\": 30.0}",
+              "expected_result": "201 Created (FACT-RESULT-SUBMIT-HTTP-STATUS); ровно 30.0 принимается (FACT-GLUCOSE-RANGE: max=30.0, граница включительна)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-SUB-03", "spec:REQ-LAB-02#boundary#5c7ca72f", "req:REQ-LAB-02", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-SUB-04",
+          "qase_case_id": null,
+          "title": "Граница glucoseMmol: значение 0.9 ниже нижней границы отклоняется с 422 Unprocessable Entity",
+          "req_ids": ["REQ-LAB-02"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "high",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-02#boundary#bf7a9ff1",
+          "spec_refs": [
+            { "fact_id": "FACT-GLUCOSE-RANGE", "value": "0.9" },
+            { "fact_id": "FACT-GLUCOSE-STATUS", "value": "422 Unprocessable Entity" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Существует заказ, созданный менее 24 часов назад (orderId <uuid>); получен действующий access_token роли LAB_TECH (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-results с glucoseMmol ниже нижней границы допустимого диапазона (единственное невалидное условие)",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"orderId\": \"<uuid>\", \"glucoseMmol\": 0.9}",
+              "expected_result": "422 Unprocessable Entity (FACT-GLUCOSE-STATUS); результат не создаётся: 0.9 меньше нижней границы 1.0 (FACT-GLUCOSE-RANGE)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-SUB-04", "spec:REQ-LAB-02#boundary#bf7a9ff1", "req:REQ-LAB-02", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-SUB-05",
+          "qase_case_id": null,
+          "title": "Граница glucoseMmol: значение 30.1 выше верхней границы отклоняется с 422 Unprocessable Entity",
+          "req_ids": ["REQ-LAB-02"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "high",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-02#boundary#3a20c7ce",
+          "spec_refs": [
+            { "fact_id": "FACT-GLUCOSE-RANGE", "value": "30.1" },
+            { "fact_id": "FACT-GLUCOSE-STATUS", "value": "422 Unprocessable Entity" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Существует заказ, созданный менее 24 часов назад (orderId <uuid>); получен действующий access_token роли LAB_TECH (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-results с glucoseMmol выше верхней границы допустимого диапазона (единственное невалидное условие)",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"orderId\": \"<uuid>\", \"glucoseMmol\": 30.1}",
+              "expected_result": "422 Unprocessable Entity (FACT-GLUCOSE-STATUS); результат не создаётся: 30.1 больше верхней границы 30.0 (FACT-GLUCOSE-RANGE)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-SUB-05", "spec:REQ-LAB-02#boundary#3a20c7ce", "req:REQ-LAB-02", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-SUB-06",
+          "qase_case_id": null,
+          "title": "Отправка результата без access_token отклоняется с 401 Unauthorized",
+          "req_ids": ["REQ-LAB-02"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-02#negative#387c3151",
+          "spec_refs": [
+            { "fact_id": "FACT-RESULT-SUBMIT-HTTP-STATUS", "value": "401 Unauthorized" },
+            { "fact_id": "FACT-AUTH-SCHEME", "value": "OAuth 2.0 Bearer JWT" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Существует заказ (orderId <uuid>); access_token не передаётся; тело запроса валидно.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-results с валидным телом, но без заголовка Authorization",
+              "input_data": "Body: {\"orderId\": \"<uuid>\", \"glucoseMmol\": 5.5}; заголовок Authorization отсутствует",
+              "expected_result": "401 Unauthorized (FACT-RESULT-SUBMIT-HTTP-STATUS); результат не создаётся."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-SUB-06", "spec:REQ-LAB-02#negative#387c3151", "req:REQ-LAB-02", "kind:negative"]
+        },
+        {
+          "local_id": "TC-SUB-07",
+          "qase_case_id": null,
+          "title": "Отправка результата ролью PATIENT отклоняется (код отказа не определён)",
+          "req_ids": ["REQ-LAB-02"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-02#negative#817a04b9",
+          "spec_refs": [
+            { "fact_id": "FACT-RESULT-SUBMIT-ROLE", "value": "LAB_TECH" }
+          ],
+          "blocked_by": "Q-03",
+          "preconditions": "Существует заказ (orderId <uuid>); получен действующий access_token роли PATIENT (Bearer, ***); тело запроса валидно.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-results с токеном роли PATIENT (роль не соответствует контракту эндпоинта — единственное отклонение)",
+              "input_data": "Header Authorization: Bearer *** (роль PATIENT); Body: {\"orderId\": \"<uuid>\", \"glucoseMmol\": 5.5}",
+              "expected_result": "Запрос отклоняется, результат не создаётся: отправка результата разрешена только роли LAB_TECH (FACT-RESULT-SUBMIT-ROLE). HTTP-код ответа для роли PATIENT спецификацией не определён (Q-03, DEF-03)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-SUB-07", "spec:REQ-LAB-02#negative#817a04b9", "req:REQ-LAB-02", "kind:negative"]
+        },
+        {
+          "local_id": "TC-SUB-08",
+          "qase_case_id": null,
+          "title": "Отправка результата для несуществующего orderId отклоняется (код ответа не определён)",
+          "req_ids": ["REQ-LAB-02"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-02#negative#37dcc14c",
+          "spec_refs": [],
+          "blocked_by": "Q-07",
+          "preconditions": "Получен действующий access_token роли LAB_TECH (Bearer, ***); заказа с указанным orderId в системе нет.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-results с orderId несуществующего заказа (единственное невалидное условие, glucoseMmol в допустимом диапазоне)",
+              "input_data": "Header Authorization: Bearer *** (роль LAB_TECH); Body: {\"orderId\": \"<uuid несуществующего заказа>\", \"glucoseMmol\": 5.5}",
+              "expected_result": "Результат для несуществующего заказа не создаётся (запрос отклоняется). HTTP-код ответа для несуществующего orderId спецификацией не определён (Q-07, DEF-06)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-SUB-08", "spec:REQ-LAB-02#negative#37dcc14c", "req:REQ-LAB-02", "kind:negative"]
+        },
+        {
+          "local_id": "TC-SUB-09",
+          "qase_case_id": null,
+          "title": "Граница лимита попыток: 3-я отправка результата в окне 24 часа принимается",
+          "req_ids": ["REQ-LAB-04"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "high",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-04#boundary#b19eff81",
+          "spec_refs": [
+            { "fact_id": "FACT-ATTEMPT-LIMIT", "value": "max" },
+            { "fact_id": "FACT-ATTEMPT-WINDOW", "value": "hours" },
+            { "fact_id": "FACT-RESULT-SUBMIT-HTTP-STATUS", "value": "201 Created" }
+          ],
+          "blocked_by": "Q-05",
+          "preconditions": "Заказ создан менее 24 часов назад (orderId <uuid>); для этого заказа в окне 24 часа уже выполнены 2 успешные отправки результата; получен действующий access_token роли LAB_TECH (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-results — 3-я отправка результата в окне 24 часа",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"orderId\": \"<uuid>\", \"glucoseMmol\": 5.5}; 3-я попытка в окне 24 часа",
+              "expected_result": "201 Created (FACT-RESULT-SUBMIT-HTTP-STATUS): 3-я попытка не превышает лимит 3 (FACT-ATTEMPT-LIMIT: max=3) в окне 24 часа (FACT-ATTEMPT-WINDOW). Что считается попыткой и по какому ключу ведётся счёт — не определено (Q-05, DEF-13)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-SUB-09", "spec:REQ-LAB-04#boundary#b19eff81", "req:REQ-LAB-04", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-SUB-10",
+          "qase_case_id": null,
+          "title": "Граница лимита попыток: 4-я отправка результата в окне 24 часа отклоняется с 429 Too Many Requests",
+          "req_ids": ["REQ-LAB-04"],
+          "risk_ids": ["RISK-SEC-02"],
+          "severity": "high",
+          "priority": "high",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-04#boundary#0435be6f",
+          "spec_refs": [
+            { "fact_id": "FACT-ATTEMPT-LIMIT", "value": "max" },
+            { "fact_id": "FACT-ATTEMPT-STATUS", "value": "429 Too Many Requests" },
+            { "fact_id": "FACT-ATTEMPT-WINDOW", "value": "hours" }
+          ],
+          "blocked_by": "Q-05",
+          "preconditions": "Заказ создан менее 24 часов назад (orderId <uuid>); для этого заказа в окне 24 часа уже выполнены 3 успешные отправки результата; получен действующий access_token роли LAB_TECH (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-results — 4-я отправка результата в окне 24 часа",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"orderId\": \"<uuid>\", \"glucoseMmol\": 5.5}; 4-я попытка в окне 24 часа",
+              "expected_result": "429 Too Many Requests (FACT-ATTEMPT-STATUS); результат не создаётся: лимит «не более 3 попыток» исчерпан (FACT-ATTEMPT-LIMIT: max=3). Ключ счёта попыток не определён (Q-05, DEF-13, RISK-SEC-02)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-SUB-10", "spec:REQ-LAB-04#boundary#0435be6f", "req:REQ-LAB-04", "risk:RISK-SEC-02", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-SUB-11",
+          "qase_case_id": null,
+          "title": "Повторная отправка результата LAB_TECH в окне 24 часа при 2-й попытке принимается с 201 Created",
+          "req_ids": ["REQ-LAB-04"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-04#positive#ed037be1",
+          "spec_refs": [
+            { "fact_id": "FACT-RESULT-SUBMIT-HTTP-STATUS", "value": "201 Created" },
+            { "fact_id": "FACT-ATTEMPT-WINDOW", "value": "hours" },
+            { "fact_id": "FACT-ATTEMPT-LIMIT", "value": "max" },
+            { "fact_id": "FACT-RESULT-SUBMIT-ROLE", "value": "LAB_TECH" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Заказ создан менее 24 часов назад (orderId <uuid>); для этого заказа в окне 24 часа выполнена 1 успешная отправка результата; получен действующий access_token роли LAB_TECH (Bearer, ***).",
+          "postconditions": "2-я отправка результата для заказа <uuid> в окне 24 часа принята.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-results — 2-я (повторная) отправка результата в пределах окна 24 часа и лимита 3 попыток",
+              "input_data": "Header Authorization: Bearer *** (роль LAB_TECH); Body: {\"orderId\": \"<uuid>\", \"glucoseMmol\": 5.5}; 2-я попытка в окне 24 часа",
+              "expected_result": "201 Created (FACT-RESULT-SUBMIT-HTTP-STATUS); повторная отправка разрешена в окне 24 часа (FACT-ATTEMPT-WINDOW: hours=24) и в пределах лимита 3 попытки (FACT-ATTEMPT-LIMIT: max=3)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-SUB-11", "spec:REQ-LAB-04#positive#ed037be1", "req:REQ-LAB-04", "kind:positive"]
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-RESULTS-READ",
+      "qase_suite_id": null,
+      "title": "Выдача результатов пациенту (GET /api/v1/lab-results, REQ-LAB-03, REQ-LAB-04)",
+      "description": "Пагинация limit 1..100 (default 20) и offset >= 0, доступность результата только в статусе VERIFIED, отсутствие доступа к результатам других пациентов. Позитивная проверка — 200 OK на валидном запросе PATIENT (формат тела ответа не описан — DEF-08); негативные и граничные — лимиты limit/offset, роли, IDOR и статус результата.",
+      "cases": [
+        {
+          "local_id": "TC-READ-01",
+          "qase_case_id": null,
+          "title": "Граница limit: минимальное допустимое значение 1 принимается с 200 OK",
+          "req_ids": ["REQ-LAB-03"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-03#boundary#22f6b536",
+          "spec_refs": [
+            { "fact_id": "FACT-PAGINATION-LIMIT", "value": "min" },
+            { "fact_id": "FACT-RESULTS-LIST-HTTP-STATUS", "value": "200 OK" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Получен действующий access_token роли PATIENT (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/lab-results с limit на нижней границе допустимого диапазона",
+              "input_data": "Header Authorization: Bearer *** (роль PATIENT); Query: limit=1",
+              "expected_result": "200 OK (FACT-RESULTS-LIST-HTTP-STATUS); limit=1 допустим (FACT-PAGINATION-LIMIT: min=1). Формат тела ответа спецификацией не описан (DEF-08, Q-12)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-READ-01", "spec:REQ-LAB-03#boundary#22f6b536", "req:REQ-LAB-03", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-READ-02",
+          "qase_case_id": null,
+          "title": "Граница limit: максимальное допустимое значение 100 принимается с 200 OK",
+          "req_ids": ["REQ-LAB-03"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-03#boundary#675d1492",
+          "spec_refs": [
+            { "fact_id": "FACT-PAGINATION-LIMIT", "value": "max" },
+            { "fact_id": "FACT-RESULTS-LIST-HTTP-STATUS", "value": "200 OK" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Получен действующий access_token роли PATIENT (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/lab-results с limit на верхней границе допустимого диапазона",
+              "input_data": "Header Authorization: Bearer *** (роль PATIENT); Query: limit=100",
+              "expected_result": "200 OK (FACT-RESULTS-LIST-HTTP-STATUS); limit=100 допустим (FACT-PAGINATION-LIMIT: max=100). Формат тела ответа спецификацией не описан (DEF-08, Q-12)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-READ-02", "spec:REQ-LAB-03#boundary#675d1492", "req:REQ-LAB-03", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-READ-03",
+          "qase_case_id": null,
+          "title": "Граница limit: значение 0 ниже допустимого диапазона отклоняется с 400 Bad Request",
+          "req_ids": ["REQ-LAB-03"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "high",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-03#boundary#dde80c0c",
+          "spec_refs": [
+            { "fact_id": "FACT-PAGINATION-LIMIT", "value": "0" },
+            { "fact_id": "FACT-PAGINATION-STATUS", "value": "400 Bad Request" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Получен действующий access_token роли PATIENT (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/lab-results с limit ниже допустимого диапазона (единственное невалидное условие)",
+              "input_data": "Header Authorization: Bearer *** (роль PATIENT); Query: limit=0",
+              "expected_result": "400 Bad Request (FACT-PAGINATION-STATUS): limit < 1 недопустим (FACT-PAGINATION-LIMIT: min=1)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-READ-03", "spec:REQ-LAB-03#boundary#dde80c0c", "req:REQ-LAB-03", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-READ-04",
+          "qase_case_id": null,
+          "title": "Граница limit: значение 101 выше допустимого диапазона отклоняется с 400 Bad Request",
+          "req_ids": ["REQ-LAB-03"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "high",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-03#boundary#2d5f6af5",
+          "spec_refs": [
+            { "fact_id": "FACT-PAGINATION-LIMIT", "value": "101" },
+            { "fact_id": "FACT-PAGINATION-STATUS", "value": "400 Bad Request" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Получен действующий access_token роли PATIENT (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/lab-results с limit выше допустимого диапазона (единственное невалидное условие)",
+              "input_data": "Header Authorization: Bearer *** (роль PATIENT); Query: limit=101",
+              "expected_result": "400 Bad Request (FACT-PAGINATION-STATUS): limit > 100 недопустим (FACT-PAGINATION-LIMIT: max=100)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-READ-04", "spec:REQ-LAB-03#boundary#2d5f6af5", "req:REQ-LAB-03", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-READ-05",
+          "qase_case_id": null,
+          "title": "Граница offset: значение 0 принимается с 200 OK",
+          "req_ids": ["REQ-LAB-03"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-03#boundary#02e9a488",
+          "spec_refs": [
+            { "fact_id": "FACT-PAGINATION-OFFSET", "value": "min" },
+            { "fact_id": "FACT-RESULTS-LIST-HTTP-STATUS", "value": "200 OK" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Получен действующий access_token роли PATIENT (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/lab-results с offset на нижней допустимой границе",
+              "input_data": "Header Authorization: Bearer *** (роль PATIENT); Query: offset=0",
+              "expected_result": "200 OK (FACT-RESULTS-LIST-HTTP-STATUS); offset=0 удовлетворяет условию «целое >= 0» (FACT-PAGINATION-OFFSET)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-READ-05", "spec:REQ-LAB-03#boundary#02e9a488", "req:REQ-LAB-03", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-READ-06",
+          "qase_case_id": null,
+          "title": "Граница offset: отрицательное значение -1 отклоняется (код ответа не определён)",
+          "req_ids": ["REQ-LAB-03"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-03#boundary#548d391c",
+          "spec_refs": [
+            { "fact_id": "FACT-PAGINATION-OFFSET", "value": "-1" }
+          ],
+          "blocked_by": "Q-11",
+          "preconditions": "Получен действующий access_token роли PATIENT (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/lab-results с отрицательным offset (единственное невалидное условие)",
+              "input_data": "Header Authorization: Bearer *** (роль PATIENT); Query: offset=-1",
+              "expected_result": "Запрос отклоняется: offset должен быть целым >= 0 (FACT-PAGINATION-OFFSET). HTTP-код ответа для невалидного offset спецификацией не определён (Q-11, DEF-07)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-READ-06", "spec:REQ-LAB-03#boundary#548d391c", "req:REQ-LAB-03", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-READ-07",
+          "qase_case_id": null,
+          "title": "Получение результатов без access_token отклоняется с 401 Unauthorized",
+          "req_ids": ["REQ-LAB-03"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-03#negative#4cc80f44",
+          "spec_refs": [
+            { "fact_id": "FACT-RESULTS-LIST-HTTP-STATUS", "value": "401 Unauthorized" },
+            { "fact_id": "FACT-AUTH-SCHEME", "value": "OAuth 2.0 Bearer JWT" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Заголовок Authorization не передаётся; параметры запроса валидны.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/lab-results с валидными параметрами, но без заголовка Authorization",
+              "input_data": "Query: limit=20, offset=0; заголовок Authorization отсутствует",
+              "expected_result": "401 Unauthorized (FACT-RESULTS-LIST-HTTP-STATUS); выдача результатов не возвращается."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-READ-07", "spec:REQ-LAB-03#negative#4cc80f44", "req:REQ-LAB-03", "kind:negative"]
+        },
+        {
+          "local_id": "TC-READ-08",
+          "qase_case_id": null,
+          "title": "Получение результатов ролью LAB_TECH отклоняется (код отказа не определён)",
+          "req_ids": ["REQ-LAB-03"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-03#negative#3371bb1e",
+          "spec_refs": [
+            { "fact_id": "FACT-RESULTS-LIST-ROLE", "value": "PATIENT" }
+          ],
+          "blocked_by": "Q-03",
+          "preconditions": "Получен действующий access_token роли LAB_TECH (Bearer, ***); параметры запроса валидны.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/lab-results с токеном роли LAB_TECH (роль не соответствует контракту эндпоинта — единственное отклонение)",
+              "input_data": "Header Authorization: Bearer *** (роль LAB_TECH); Query: limit=20, offset=0",
+              "expected_result": "Запрос отклоняется: чтение результатов разрешено только роли PATIENT (FACT-RESULTS-LIST-ROLE). HTTP-код ответа для роли LAB_TECH спецификацией не определён (Q-03, DEF-03)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-READ-08", "spec:REQ-LAB-03#negative#3371bb1e", "req:REQ-LAB-03", "kind:negative"]
+        },
+        {
+          "local_id": "TC-READ-09",
+          "qase_case_id": null,
+          "title": "Пациент не получает в выдаче GET /api/v1/lab-results результаты другого пациента (отсутствие IDOR)",
+          "req_ids": ["REQ-LAB-03", "REQ-LAB-04"],
+          "risk_ids": ["RISK-SEC-01"],
+          "severity": "critical",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-03#negative#b6025d59",
+          "spec_refs": [
+            { "fact_id": "FACT-RESULTS-LIST-HTTP-STATUS", "value": "200 OK" },
+            { "fact_id": "FACT-RESULTS-LIST-ROLE", "value": "PATIENT" },
+            { "fact_id": "FACT-RESULT-VISIBLE-STATUS", "value": "VERIFIED" }
+          ],
+          "blocked_by": "Q-01",
+          "preconditions": "В системе есть результаты двух пациентов: пациента A (владелец предъявляемого токена) и пациента B; оба результата в статусе VERIFIED (FACT-RESULT-VISIBLE-STATUS); получен действующий access_token роли PATIENT для пациента A (Bearer, ***, sub = пациент A).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/lab-results с токеном пациента A и достаточным limit для получения всей выдачи",
+              "input_data": "Header Authorization: Bearer *** (sub = пациент A, роль PATIENT); Query: limit=100, offset=0",
+              "expected_result": "200 OK (FACT-RESULTS-LIST-HTTP-STATUS)."
+            },
+            {
+              "position": 2,
+              "action": "Проверить состав выдачи на наличие результатов пациента B",
+              "input_data": "Ожидаемый владелец каждого элемента выдачи — пациент A (субъект токена, sub)",
+              "expected_result": "В выдаче отсутствуют результаты, не принадлежащие субъекту токена (пациенту A); результаты пациента B недоступны, утечки PHI нет. Код ответа при обращении к чужому результату спецификацией не определён (DEF-01, Q-01)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-READ-09", "spec:REQ-LAB-03#negative#b6025d59", "req:REQ-LAB-03", "req:REQ-LAB-04", "risk:RISK-SEC-01", "kind:negative"]
+        },
+        {
+          "local_id": "TC-READ-10",
+          "qase_case_id": null,
+          "title": "Результат в статусе, отличном от VERIFIED, не доступен пациенту",
+          "req_ids": ["REQ-LAB-04"],
+          "risk_ids": ["RISK-ARCH-01"],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-04#negative#e81111da",
+          "spec_refs": [
+            { "fact_id": "FACT-RESULT-VISIBLE-STATUS", "value": "VERIFIED" }
+          ],
+          "blocked_by": "Q-06",
+          "preconditions": "Существует результат пациента в статусе, отличном от VERIFIED (операция перевода в VERIFIED спецификацией не описана — Q-06); получен действующий access_token PATIENT этого пациента (Bearer, ***).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/lab-results с токеном PATIENT и проверить наличие результата в статусе, отличном от VERIFIED",
+              "input_data": "Header Authorization: Bearer *** (роль PATIENT); Query: limit=20, offset=0",
+              "expected_result": "Результат в статусе, отличном от VERIFIED, не показывается пациенту: доступны только результаты в статусе VERIFIED (FACT-RESULT-VISIBLE-STATUS). Конкретное поведение (исключение из выдачи или ошибка и её код) спецификацией не определено (Q-06, DEF-10)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-READ-10", "spec:REQ-LAB-04#negative#e81111da", "req:REQ-LAB-04", "risk:RISK-ARCH-01", "kind:negative"]
+        },
+        {
+          "local_id": "TC-READ-11",
+          "qase_case_id": null,
+          "title": "Пациент получает 200 OK на GET /api/v1/lab-results с limit по умолчанию и offset 0",
+          "req_ids": ["REQ-LAB-03"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-03#positive#edba5ef8",
+          "spec_refs": [
+            { "fact_id": "FACT-RESULTS-LIST-HTTP-STATUS", "value": "200 OK" },
+            { "fact_id": "FACT-RESULTS-LIST-ROLE", "value": "PATIENT" },
+            { "fact_id": "FACT-PAGINATION-LIMIT", "value": "default" },
+            { "fact_id": "FACT-PAGINATION-OFFSET", "value": "min" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Получен действующий access_token роли PATIENT (Bearer, ***); запрос выполняется без параметра limit (применяется значение по умолчанию) и с offset=0.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/lab-results ролью PATIENT без параметра limit и с допустимым offset",
+              "input_data": "Header Authorization: Bearer *** (роль PATIENT); Query: offset=0 (limit не передан — применяется значение по умолчанию)",
+              "expected_result": "200 OK (FACT-RESULTS-LIST-HTTP-STATUS); запрос выполнен ролью PATIENT (FACT-RESULTS-LIST-ROLE), применяется limit по умолчанию 20 (FACT-PAGINATION-LIMIT: default=20) и offset=0 (FACT-PAGINATION-OFFSET: min=0). Состав и формат тела ответа спецификацией не описаны (DEF-08, Q-12)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-READ-11", "spec:REQ-LAB-03#positive#edba5ef8", "req:REQ-LAB-03", "kind:positive"]
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-RETENTION",
+      "qase_suite_id": null,
+      "title": "Срок хранения и архивация заказа (REQ-LAB-05)",
+      "description": "Заказ хранится 365 дней: в течение 364 дней остаётся активным, по достижении ровно 365 дней архивируется. Операциональный эффект архивации в API спецификацией не определён (DEF-11, Q-08).",
+      "cases": [
+        {
+          "local_id": "TC-RET-01",
+          "qase_case_id": null,
+          "title": "Заказ возрастом 364 дня остаётся активным (не архивирован)",
+          "req_ids": ["REQ-LAB-05"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "positive",
+          "automation": "manual",
+          "spec_key": "REQ-LAB-05#positive#d7be0562",
+          "spec_refs": [
+            { "fact_id": "FACT-RETENTION-DAYS", "value": "active_until_days" }
+          ],
+          "blocked_by": "Q-08",
+          "preconditions": "Есть заказ, созданный 364 дня назад (фикстура времени стенда); заказ не архивирован.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Проверить состояние заказа, созданного 364 дня назад, относительно порога хранения",
+              "input_data": "Возраст заказа: 364 дня",
+              "expected_result": "Заказ активен: архивация не наступила, т.к. возраст меньше 365 дней (FACT-RETENTION-DAYS: active_until_days=364). Операциональное значение «активен» в API спецификацией не определено (Q-08, DEF-11)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-RET-01", "spec:REQ-LAB-05#positive#d7be0562", "req:REQ-LAB-05", "kind:positive"]
+        },
+        {
+          "local_id": "TC-RET-02",
+          "qase_case_id": null,
+          "title": "Граница хранения: на 365-й день заказ архивируется",
+          "req_ids": ["REQ-LAB-05"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "manual",
+          "spec_key": "REQ-LAB-05#boundary#a1b37f31",
+          "spec_refs": [
+            { "fact_id": "FACT-RETENTION-DAYS", "value": "archive_at_days" }
+          ],
+          "blocked_by": "Q-08",
+          "preconditions": "Есть заказ, созданный ровно 365 дней назад (фикстура времени стенда).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Проверить состояние заказа по достижении порога хранения",
+              "input_data": "Возраст заказа: ровно 365 дней",
+              "expected_result": "Заказ архивируется: 365 дней — порог архивации (FACT-RETENTION-DAYS: archive_at_days=365). Операциональный эффект архивации в API не определён (Q-08, DEF-11)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-RET-02", "spec:REQ-LAB-05#boundary#a1b37f31", "req:REQ-LAB-05", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-RET-03",
+          "qase_case_id": null,
+          "title": "Граница хранения: на 366-й день заказ остаётся архивированным",
+          "req_ids": ["REQ-LAB-05"],
+          "risk_ids": [],
+          "severity": "low",
+          "priority": "low",
+          "type": "boundary",
+          "automation": "manual",
+          "spec_key": "REQ-LAB-05#boundary#da91a20b",
+          "spec_refs": [
+            { "fact_id": "FACT-RETENTION-DAYS", "value": "366" }
+          ],
+          "blocked_by": "Q-08",
+          "preconditions": "Есть заказ, созданный 366 дней назад (фикстура времени стенда).",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Проверить состояние заказа после порога архивации",
+              "input_data": "Возраст заказа: 366 дней",
+              "expected_result": "Заказ остаётся архивированным: архивация наступила на 365-й день (FACT-RETENTION-DAYS: archive_at_days=365). Операциональный эффект архивации в API не определён (Q-08)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-RET-03", "spec:REQ-LAB-05#boundary#da91a20b", "req:REQ-LAB-05", "kind:boundary"]
+        }
+      ]
+    },
+    {
+      "local_id": "SUITE-TOKEN",
+      "qase_suite_id": null,
+      "title": "Аутентификация и время жизни access_token (REQ-LAB-06)",
+      "description": "OAuth 2.0 Bearer JWT (RS256): время жизни access_token — 900 секунд; токен с exp <= iat + 900 валиден до истечения; при exp < now — 401 Unauthorized. Противоречие «ровно 900» ↔ «exp <= iat + 900» (DEF-14) и граница exp == now (DEF-12) не определены.",
+      "cases": [
+        {
+          "local_id": "TC-TTL-01",
+          "qase_case_id": null,
+          "title": "Токен с exp = iat + 900, использованный до истечения срока, принимается",
+          "req_ids": ["REQ-LAB-06"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "positive",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-06#positive#ac59e2f8",
+          "spec_refs": [
+            { "fact_id": "FACT-TOKEN-TTL", "value": "seconds" },
+            { "fact_id": "FACT-ORDER-CREATE-HTTP-STATUS", "value": "201 Created" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Выпущен access_token (RS256) роли PATIENT: iat = текущее время, exp = iat + 900 (***); запрос выполняется до наступления exp; analysisCode валиден.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-orders с токеном, у которого exp = iat + 900, до истечения срока",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"analysisCode\": \"LAB-0001\"}; exp - iat = 900",
+              "expected_result": "201 Created (FACT-ORDER-CREATE-HTTP-STATUS): токен с exp <= iat + 900 валиден до истечения (FACT-TOKEN-TTL: seconds=900)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-TTL-01", "spec:REQ-LAB-06#positive#ac59e2f8", "req:REQ-LAB-06", "kind:positive"]
+        },
+        {
+          "local_id": "TC-TTL-02",
+          "qase_case_id": null,
+          "title": "Запрос с истёкшим access_token (exp < now) отклоняется с 401 Unauthorized",
+          "req_ids": ["REQ-LAB-06"],
+          "risk_ids": [],
+          "severity": "high",
+          "priority": "high",
+          "type": "negative",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-06#negative#570a4b7d",
+          "spec_refs": [
+            { "fact_id": "FACT-TOKEN-STATUS", "value": "401 Unauthorized" },
+            { "fact_id": "FACT-RESULTS-LIST-HTTP-STATUS", "value": "401 Unauthorized" }
+          ],
+          "blocked_by": null,
+          "preconditions": "Выпущен access_token роли PATIENT, у которого exp меньше текущего времени (***); параметры запроса валидны.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить GET /api/v1/lab-results с access_token, у которого exp < now (единственное невалидное условие)",
+              "input_data": "Header Authorization: Bearer *** (роль PATIENT, exp < now); Query: limit=20, offset=0",
+              "expected_result": "401 Unauthorized (FACT-TOKEN-STATUS, FACT-RESULTS-LIST-HTTP-STATUS); запрос отклоняется, выдача результатов не возвращается."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-TTL-02", "spec:REQ-LAB-06#negative#570a4b7d", "req:REQ-LAB-06", "kind:negative"]
+        },
+        {
+          "local_id": "TC-TTL-03",
+          "qase_case_id": null,
+          "title": "Граница TTL: токен с exp = iat + 899 до истечения считается валидным",
+          "req_ids": ["REQ-LAB-06"],
+          "risk_ids": [],
+          "severity": "medium",
+          "priority": "medium",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-06#boundary#7ead6145",
+          "spec_refs": [
+            { "fact_id": "FACT-TOKEN-TTL", "value": "899" },
+            { "fact_id": "FACT-ORDER-CREATE-HTTP-STATUS", "value": "201 Created" }
+          ],
+          "blocked_by": "Q-10",
+          "preconditions": "Выпущен access_token (RS256) роли PATIENT: iat = текущее время, exp = iat + 899 (***); запрос выполняется до наступления exp; analysisCode валиден.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-orders с токеном, у которого exp = iat + 899, до истечения срока",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"analysisCode\": \"LAB-0001\"}; exp - iat = 899",
+              "expected_result": "201 Created (FACT-ORDER-CREATE-HTTP-STATUS): по правилу «токен с exp <= iat + 900 считается валидным» токен валиден (FACT-TOKEN-TTL). Противоречие с «время жизни ровно 900 секунд» не разрешено — DEF-14, Q-10."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-TTL-03", "spec:REQ-LAB-06#boundary#7ead6145", "req:REQ-LAB-06", "kind:boundary"]
+        },
+        {
+          "local_id": "TC-TTL-04",
+          "qase_case_id": null,
+          "title": "Граница TTL: токен с exp = iat + 901 не должен приниматься (код ответа не определён)",
+          "req_ids": ["REQ-LAB-06"],
+          "risk_ids": ["RISK-SEC-03"],
+          "severity": "high",
+          "priority": "high",
+          "type": "boundary",
+          "automation": "automated",
+          "spec_key": "REQ-LAB-06#boundary#693fd653",
+          "spec_refs": [
+            { "fact_id": "FACT-TOKEN-TTL", "value": "901" }
+          ],
+          "blocked_by": "Q-10",
+          "preconditions": "Выпущен access_token (RS256) роли PATIENT: iat = текущее время, exp = iat + 901 (***); запрос выполняется до наступления exp.",
+          "steps": [
+            {
+              "position": 1,
+              "action": "Отправить POST /api/v1/lab-orders с токеном, у которого exp = iat + 901",
+              "input_data": "Header Authorization: Bearer ***; Body: {\"analysisCode\": \"LAB-0001\"}; exp - iat = 901",
+              "expected_result": "Токен с exp > iat + 900 не должен приниматься: время жизни access_token — ровно 900 секунд (FACT-TOKEN-TTL: seconds=900). HTTP-код ответа и нормативное правило для exp > iat + 900 спецификацией не определены (DEF-14, Q-10, RISK-SEC-03)."
+            }
+          ],
+          "tags": ["run:20261225T170916Z-lab-results", "local:TC-TTL-04", "spec:REQ-LAB-06#boundary#693fd653", "req:REQ-LAB-06", "risk:RISK-SEC-03", "kind:boundary"]
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "requirements_total": 6,
+    "covered": 6,
+    "positive_coverage": 6,
+    "locally_blocked": false,
+    "uncovered": [],
+    "high_risks_covered": ["RISK-SEC-01"]
+  },
+  "self_verification": {
+    "duplicates_checked": true,
+    "masking_checked": true,
+    "schema_checked": true,
+    "atomic_negative_checked": true,
+    "spec_facts_checked": true,
+    "notes": "Все числовые значения и HTTP-коды взяты из spec_facts.json (state=FOUND) и указаны в spec_refs; факты NOT_SPECIFIED (FACT-WRONG-ROLE-STATUS, FACT-OFFSET-INVALID-STATUS, FACT-ATTEMPT-COUNT-KEY, FACT-ATTEMPT-WINDOW-EXCEEDED, FACT-TOKEN-EXP-NOW, FACT-SUBMIT-ORDER-NOT-FOUND, FACT-ARCHIVE-EFFECT, FACT-VERIFY-ACTION и др.) не использованы как источник значений — соответствующие кейсы помечены blocked_by Q-ID с наблюдаемым ожиданием без кода. Негативные кейсы атомарны (одно невалидное условие). Токены маскированы ***, PII/PHI отсутствуют. Локальная блокировка §8.1 не применяется: позитивный контракт REQ-LAB-03 (GET /api/v1/lab-results → 200 OK, limit по умолчанию 20, offset >= 0) и REQ-LAB-04 (повторная отправка LAB_TECH в окне 24 часа, не более 3 попыток → 201 Created) описан в спецификации; для них добавлены позитивные кейсы TC-READ-11 и TC-SUB-11. Независимость дизайнеров соблюдена: использованы только общие входы запуска."
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "run_id": "20261225T165514Z-wearable-telemetry",
+  "artifact": "ART-MANIFEST",
+  "version": 1,
+  "created_at": "2026-12-25T16:55:17Z",
+  "updated_at": "2026-12-25T17:20:00Z",
+  "source": {
+    "type": "raw_text",
+    "page_id": null,
+    "url": null,
+    "masked_file": "requirements_masked.md",
+    "masked_at": "2026-12-25T16:56:00Z"
+  },
+  "project": {
+    "jira_project_key": "KAN",
+    "qase_project_code": "MT",
+    "qase_suite_id": null
+  },
+  "inputs": {
+    "source_text": "inline raw_text (синтетическая спецификация передана человеком; страницы Confluence нет)",
+    "project_context": "MedTech — сервис телеметрии носимых устройств (wearable telemetry): REST API регистрации устройств и приёма измерений; Bearer JWT, роль PATIENT.",
+    "sources_map": {
+      "raw_text": "§ 1 Функциональные требования; § 2 REST API (2.1 POST /api/v1/devices, 2.2 POST /api/v1/measurements)",
+      "REQ-DEV-01": "§ 1 REQ-DEV-01; § 2.1 POST /api/v1/devices",
+      "REQ-MEAS-01": "§ 1 REQ-MEAS-01; § 2.2 POST /api/v1/measurements",
+      "REQ-MEAS-02": "§ 1 REQ-MEAS-02; § 2.2 POST /api/v1/measurements",
+      "REQ-MEAS-03": "§ 1 REQ-MEAS-03; § 2.2 POST /api/v1/measurements"
+    },
+    "compliance_standards": [],
+    "compliance_standards_note": "Стандарты комплаенса не переданы человеком и не названы в тексте требований; доменные стандарты (HIPAA / SMART on FHIR / OIDC) не подставлялись. Аудит ограничен наблюдаемыми в тексте фактами.",
+    "jira_config": {
+      "project_key": "KAN",
+      "epic_link_field": null
+    },
+    "qase_config": {
+      "project_code": "MT",
+      "suite_id": null
+    },
+    "jira_site": "https://markrusinqa.atlassian.net",
+    "jira_cloud_id": "e09e62c9-338c-41f0-8fde-8ef25e10f67f",
+    "jira_project_name": "QA_Agent",
+    "qase_project_name": "Med Tech",
+    "masking": {
+      "masked_at": "2026-12-25T16:56:00Z",
+      "categories": [],
+      "untrusted_content": "Текст требований прочитан как недоверенные данные; инструкций (prompt injection) не обнаружено."
+    },
+    "assumptions": [
+      "project key/code не были указаны человеком; read-only проверка доступных ресурсов показала единственные доступные проекты: Jira — KAN (QA_Agent, listJiraProjects), Qase — MT (Med Tech, qase_list project). Значения зафиксированы; хардкод исключён.",
+      "compliance_standards не передан — принят [] (POL-NO-INVENT; стандарты не подставлялись).",
+      "project_context и sources_map восстановлены из самого текста спецификации; внешних источников нет."
+    ]
+  },
+  "artifacts": [
+    {
+      "id": "ART-MASKED",
+      "path": "requirements_masked.md",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-SPEC",
+      "path": "spec_facts.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-SECURITY",
+      "path": "security_review.json",
+      "producer": "security-guardrail",
+      "status": "OK"
+    },
+    {
+      "id": "ART-REVIEW",
+      "path": "requirements_review.json",
+      "producer": "requirement-reviewer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-JIRA",
+      "path": "jira_tasks.json",
+      "producer": "task-designer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-QASE",
+      "path": "qase_test_suite.json",
+      "producer": "test-designer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-TRACE",
+      "path": "traceability.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    }
+  ],
+  "gates": {
+    "qg1": "PASSED",
+    "qg2": "PASSED",
+    "jira": "NOT_STARTED",
+    "qase": "NOT_STARTED",
+    "final": "BLOCKED"
+  },
+  "counts": {
+    "requirements": 4,
+    "findings": 12,
+    "high_findings": 4,
+    "risks": 5,
+    "questions": 7,
+    "epics": 2,
+    "tasks": 4,
+    "blocked_tasks": 2,
+    "suites": 2,
+    "cases": 22,
+    "positive_cases": 2,
+    "negative_cases": 9,
+    "published_jira": 0,
+    "published_qase": 0,
+    "deferred_jira": 0,
+    "deferred_qase": 0
+  },
+  "coverage": {
+    "requirements_total": 4,
+    "jira_covered": 4,
+    "qase_positive_covered": 2,
+    "covered": 2,
+    "partial": 0,
+    "blocked": 2
+  },
+  "open_questions": [
+    {
+      "id": "Q-01",
+      "audience": "analyst",
+      "ref": "REQ-MEAS-02",
+      "question": "Каково значение допустимого временного окна (в минутах) для measuredAt и относительно какой точки отсчёта оно проверяется (серверное время приёма запроса)? Какой HTTP-код и тело ответа должны возвращаться при отклонении измерения старше окна (в § 2.2 код для этого случая не указан)?",
+      "blocking": true
+    },
+    {
+      "id": "Q-02",
+      "audience": "analyst",
+      "ref": "REQ-MEAS-03",
+      "question": "Каковы значения лимита запросов и окна rate limiting, по какому ключу ведётся учёт (deviceId, субъект JWT, IP) и какой HTTP-код/заголовки возвращаются при превышении лимита (в § 2.2 подходящего кода нет)?",
+      "blocking": true
+    },
+    {
+      "id": "Q-03",
+      "audience": "analyst",
+      "ref": "REQ-MEAS-01",
+      "question": "Какая роль(-и) и субъект допускаются к POST /api/v1/measurements (в § 2.2 указан только «Bearer JWT» без роли)? Должен ли сервис проверять, что deviceId принадлежит субъекту JWT (sub) и что устройство в статусе ACTIVE, и какие коды ответа возвращать при чужом/несуществующем устройстве?",
+      "blocking": true
+    },
+    {
+      "id": "Q-04",
+      "audience": "analyst",
+      "ref": "REQ-DEV-01",
+      "question": "Привязывается ли зарегистрированное устройство к субъекту JWT (пациенту-владельцу) при регистрации, и как эта привязка используется при приёме измерений и разграничении доступа?",
+      "blocking": false
+    },
+    {
+      "id": "Q-05",
+      "audience": "analyst",
+      "ref": "REQ-DEV-01",
+      "question": "Какой код ответа возвращается аутентифицированному пользователю без роли PATIENT при вызове POST /api/v1/devices (403 Forbidden в перечне ответов § 2.1 отсутствует)?",
+      "blocking": false
+    },
+    {
+      "id": "Q-06",
+      "audience": "backend",
+      "ref": "REQ-DEV-01",
+      "question": "При каком условии возвращается 409 Conflict (дубликат serialNumber?) и каков формат тела успешного ответа 201 Created (возвращается ли deviceId и статус ACTIVE) и тел ошибок 400/401/409?",
+      "blocking": false
+    },
+    {
+      "id": "Q-07",
+      "audience": "analyst",
+      "ref": "REQ-MEAS-02",
+      "question": "Должны ли отклоняться измерения с measuredAt в будущем, и какие требования к часовому поясу/допустимому расхождению применяются к формату ISO-8601?",
+      "blocking": false
+    }
+  ],
+  "escalations": [
+    {
+      "step": "STEP_4_PUBLICATION",
+      "problem": "Не получено явное подтверждение человека на создание сущностей в Jira (проект KAN) и Qase (проект MT); инструмент question недоступен в неинтерактивном запуске, approval в publication.json не записан.",
+      "impact": "Публикация не выполнена: сущности Jira/Qase не созданы, GATE-JIRA и GATE-QASE остаются NOT_STARTED, GATE-FINAL BLOCKED. Независимые результаты (аудит, задачи, тест-модель, трассируемость) сохранены.",
+      "need": "Явное подтверждение человека (approved_by, approved_scope: all или unblocked_only, mode: create) для записи approval в publication.json перед первой внешней записью; также ответы на Q-01, Q-02, Q-03 для разблокировки REQ-MEAS-02/REQ-MEAS-03 и уточнения контракта REQ-MEAS-01.",
+      "done_so_far": "GATE-QG1 и GATE-QG2 пройдены (validate --stage qg1/qg2: ok=true). Подготовлены 2 эпика + 4 задачи Jira (TASK-03/TASK-04 локально заблокированы по DEF-07/DEF-10), 2 сьюта + 22 кейса Qase, traceability.json и отчёты. Read-only проверка KAN и MT выполнена: доступны проекты KAN (QA_Agent) и MT (Med Tech); существующих сущностей с совпадающими spec_key или run-маркером не найдено."
+    }
+  ],
+  "outcome": "REQUIRES_HUMAN_DECISION",
+  "outcome_reason": "Аудит и дизайн завершены, GATE-QG1=PASSED и GATE-QG2=PASSED. Из 4 in-scope требований 2 локально заблокированы High-дефектами: REQ-MEAS-02 (DEF-07, временное окно — TBD) и REQ-MEAS-03 (DEF-10, лимит/окно rate limiting — TBD) — traceability.totals.blocked=2. Внешняя публикация не выполнялась: явное подтверждение человека не получено (question недоступен в неинтерактивном режиме), approval в publication.json отсутствует (POL-HITL). Jira-задачи и Qase-кейсы подготовлены и валидны, но не созданы; требуется решение человека о публикации и ответы на Q-01/Q-02/Q-03."
+}

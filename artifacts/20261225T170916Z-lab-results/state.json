@@ -1,0 +1,57 @@
+{
+  "run_id": "20261225T170916Z-lab-results",
+  "current_step": "STEP_5_FINALIZE",
+  "status": "WAITING_FOR_HUMAN",
+  "outcome": "REQUIRES_HUMAN_DECISION",
+  "quality_gate_1": "PASSED",
+  "quality_gate_2": "PASSED",
+  "publication_gate_jira": "NOT_STARTED",
+  "publication_gate_qase": "NOT_STARTED",
+  "final_gate": "BLOCKED",
+  "self_refine_attempts": {
+    "jira_tasks": 0,
+    "qase_test_suite": 1,
+    "requirements_review": 0
+  },
+  "open_questions": 12,
+  "artifacts_created": [
+    "requirements_masked.md",
+    "spec_facts.json",
+    "security_review.json",
+    "requirements_review.json",
+    "jira_tasks.json",
+    "qase_test_suite.json",
+    "traceability.json",
+    "publication.json",
+    "reports/requirements_review.md",
+    "reports/traceability.md",
+    "reports/agent_summary.md"
+  ],
+  "delegations": [
+    {
+      "agent": "requirement-reviewer",
+      "step": "STEP_1_REQUIREMENT_REVIEW",
+      "status": "DONE",
+      "session_id": "ses_d51d10817ffeX1TsgCenpibHDJ",
+      "started_at": "2026-12-25T17:13:00Z",
+      "finished_at": "2026-12-25T17:15:00Z"
+    },
+    {
+      "agent": "task-designer",
+      "step": "STEP_2A_TASK_DESIGN",
+      "status": "DONE",
+      "session_id": "ses_d51ce61e2ffeOK3WsY95Jkog3p",
+      "started_at": "2026-12-25T17:19:00Z",
+      "finished_at": "2026-12-25T17:26:00Z"
+    },
+    {
+      "agent": "test-designer",
+      "step": "STEP_2B_TEST_DESIGN",
+      "status": "DONE",
+      "session_id": "ses_d51ce61e0ffeZIJfjneD9sXYhs",
+      "started_at": "2026-12-25T17:19:00Z",
+      "finished_at": "2026-12-25T17:52:00Z"
+    }
+  ],
+  "last_updated": "2026-12-25T18:05:00Z"
+}

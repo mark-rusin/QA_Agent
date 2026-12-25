@@ -1,0 +1,159 @@
+{
+  "run_id": "20261225T193400Z-clinic-scheduling",
+  "artifact": "ART-TRACE",
+  "generated_at": "2026-12-25T16:46:27Z",
+  "rows": [
+    {
+      "req_id": "REQ-APPT-01",
+      "risk_ids": [
+        "RISK-SEC-02",
+        "RISK-SEC-03",
+        "RISK-ARCH-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-01"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-APPT-01",
+          "TC-APPT-02",
+          "TC-APPT-03",
+          "TC-APPT-04"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-01, DEF-02, DEF-03, DEF-04, DEF-09"
+    },
+    {
+      "req_id": "REQ-APPT-02",
+      "risk_ids": [
+        "RISK-APPT-01",
+        "RISK-ARCH-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-02"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-APPT-05",
+          "TC-APPT-06",
+          "TC-APPT-07"
+        ],
+        "ids": [
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-04"
+    },
+    {
+      "req_id": "REQ-APPT-03",
+      "risk_ids": [
+        "RISK-SEC-02"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-03"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-CANCEL-01",
+          "TC-CANCEL-02",
+          "TC-CANCEL-03",
+          "TC-CANCEL-04",
+          "TC-CANCEL-05",
+          "TC-CANCEL-06",
+          "TC-CANCEL-07",
+          "TC-CANCEL-08"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-04, DEF-05, DEF-06, DEF-08"
+    },
+    {
+      "req_id": "REQ-SLOT-01",
+      "risk_ids": [
+        "RISK-SEC-02",
+        "RISK-SEC-03",
+        "RISK-ARCH-01"
+      ],
+      "jira": {
+        "local_ids": [
+          "TASK-04"
+        ],
+        "keys": [
+          null
+        ]
+      },
+      "qase": {
+        "local_ids": [
+          "TC-SLOT-01",
+          "TC-SLOT-02",
+          "TC-SLOT-03",
+          "TC-SLOT-04",
+          "TC-SLOT-05",
+          "TC-SLOT-06",
+          "TC-SLOT-07",
+          "TC-SLOT-08"
+        ],
+        "ids": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "status": "COVERED",
+      "note": "дефекты: DEF-04, DEF-07, DEF-08, DEF-10"
+    }
+  ],
+  "totals": {
+    "requirements": 4,
+    "covered": 4,
+    "partial": 0,
+    "blocked": 0,
+    "published_jira": 0,
+    "published_qase": 0,
+    "deferred_jira": 0,
+    "deferred_qase": 0,
+    "high_blocked_requirements": 1,
+    "requires_human_decision": false,
+    "all_in_scope_blocked": false
+  }
+}

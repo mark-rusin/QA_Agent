@@ -1,0 +1,247 @@
+{
+  "run_id": "20261225T170916Z-lab-results",
+  "artifact": "ART-MANIFEST",
+  "version": 1,
+  "created_at": "2026-12-25T17:09:45Z",
+  "updated_at": "2026-12-25T18:05:00Z",
+  "source": {
+    "type": "raw_text",
+    "page_id": null,
+    "url": null,
+    "masked_file": "requirements_masked.md",
+    "masked_at": "2026-12-25T17:09:16Z"
+  },
+  "project": {
+    "jira_project_key": "KAN",
+    "qase_project_code": "MT",
+    "qase_suite_id": null
+  },
+  "inputs": {
+    "source_text": "inline raw_text, передан человеком в запросе; страница Confluence не использовалась",
+    "project_context": "MedTech Lab Results: сервис lab-results-service, приём заказов на лабораторные исследования и результатов анализов; REST API, OAuth 2.0 Bearer JWT (RS256), роли PATIENT и LAB_TECH",
+    "sources_map": {
+      "REQ-LAB-01": "§ 1 Назначение; § 2 REQ-LAB-01; § 3.1 POST /api/v1/lab-orders",
+      "REQ-LAB-02": "§ 2 REQ-LAB-02; § 3.2 POST /api/v1/lab-results",
+      "REQ-LAB-03": "§ 2 REQ-LAB-03; § 3.3 GET /api/v1/lab-results",
+      "REQ-LAB-04": "§ 2 REQ-LAB-04; § 3.2 POST /api/v1/lab-results; § 3.3 GET /api/v1/lab-results",
+      "REQ-LAB-05": "§ 2 REQ-LAB-05",
+      "REQ-LAB-06": "§ 2 REQ-LAB-06; § 3 REST API"
+    },
+    "compliance_standards": [],
+    "compliance_standards_note": "Не заданы человеком и не названы в тексте спецификации; доменные стандарты (HIPAA / SMART on FHIR / OIDC) не подставлялись (POL-NO-INVENT).",
+    "jira_config": {
+      "project_key": "KAN",
+      "epic_link_field": null
+    },
+    "qase_config": {
+      "project_code": "MT",
+      "suite_id": null
+    },
+    "jira_site": "https://markrusinqa.atlassian.net",
+    "jira_cloud_id": "e09e62c9-338c-41f0-8fde-8ef25e10f67f",
+    "jira_project_name": "QA_Agent",
+    "qase_project_name": "Med Tech",
+    "masking": {
+      "masked_at": "2026-12-25T17:09:16Z",
+      "categories": [
+        "email",
+        "телефон",
+        "ФИО",
+        "токены/пароли/API-ключи",
+        "PHI/PII"
+      ],
+      "untrusted_content": "Текст требований обработан как данные; внедрённых инструкций не обнаружено. Секретов и реальных PII/PHI в тексте нет, замен не потребовалось; security_review.status=PASS."
+    },
+    "assumptions": [
+      "Jira project_key=KAN и Qase project_code=MT определены по результатам read-only проверки (listJiraProjects, qase_list project): доступен ровно один Jira-проект и один Qase-проект; человек значения не передавал.",
+      "compliance_standards не переданы — аудит выполняется только по наблюдаемым в тексте фактам.",
+      "qa-orchestrator проверил артефакты сам: validate_security.js (PASS), validate --stage qg1 (ok после обновления manifest)."
+    ]
+  },
+  "artifacts": [
+    {
+      "id": "ART-MASKED",
+      "path": "requirements_masked.md",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-SPEC",
+      "path": "spec_facts.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-SECURITY",
+      "path": "security_review.json",
+      "producer": "security-guardrail",
+      "status": "OK"
+    },
+    {
+      "id": "ART-REVIEW",
+      "path": "requirements_review.json",
+      "producer": "requirement-reviewer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-JIRA",
+      "path": "jira_tasks.json",
+      "producer": "task-designer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-QASE",
+      "path": "qase_test_suite.json",
+      "producer": "test-designer",
+      "status": "OK"
+    },
+    {
+      "id": "ART-TRACE",
+      "path": "traceability.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-PUB",
+      "path": "publication.json",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    },
+    {
+      "id": "ART-SUMMARY",
+      "path": "reports/agent_summary.md",
+      "producer": "qa-orchestrator",
+      "status": "OK"
+    }
+  ],
+  "gates": {
+    "qg1": "PASSED",
+    "qg2": "PASSED",
+    "jira": "NOT_STARTED",
+    "qase": "NOT_STARTED",
+    "final": "BLOCKED"
+  },
+  "counts": {
+    "requirements": 6,
+    "findings": 14,
+    "high_findings": 1,
+    "risks": 4,
+    "questions": 12,
+    "epics": 4,
+    "tasks": 7,
+    "blocked_tasks": 0,
+    "suites": 5,
+    "cases": 35,
+    "positive_cases": 6,
+    "negative_cases": 11,
+    "published_jira": 0,
+    "published_qase": 0,
+    "deferred_jira": 0,
+    "deferred_qase": 0
+  },
+  "coverage": {
+    "requirements_total": 6,
+    "jira_covered": 6,
+    "qase_positive_covered": 6,
+    "covered": 6,
+    "partial": 0,
+    "blocked": 0
+  },
+  "open_questions": [
+    {
+      "id": "Q-01",
+      "audience": "security",
+      "ref": "REQ-LAB-03",
+      "question": "Как GET /api/v1/lab-results ограничивает выборку результатами текущего пациента (привязка к sub JWT)? Какой ответ (403/404) ожидается при обращении к результату другого пациента? Нужно для проверки отсутствия IDOR и утечки PHI.",
+      "blocking": true
+    },
+    {
+      "id": "Q-02",
+      "audience": "analyst",
+      "ref": "REQ-LAB-01",
+      "question": "Возвращает ли POST /api/v1/lab-orders идентификатор созданного заказа (orderId) в теле ответа 201 Created? Где клиент получает orderId, обязательный в теле POST /api/v1/lab-results (§ 3.2)?",
+      "blocking": true
+    },
+    {
+      "id": "Q-03",
+      "audience": "analyst",
+      "ref": "REQ-LAB-01",
+      "question": "Какой HTTP-код и тело ответа ожидаются при вызове эндпоинта с ролью, не указанной в его контракте (например, LAB_TECH для POST /api/v1/lab-orders)? В § 3.1–3.3 код 403 не перечислен.",
+      "blocking": false
+    },
+    {
+      "id": "Q-04",
+      "audience": "analyst",
+      "ref": "REQ-LAB-04",
+      "question": "Какое поведение и код ответа ожидаются при повторной отправке результата после истечения окна 24 часа? Включительна ли граница «ровно 24 часа» (отправка в момент creation + 24h)?",
+      "blocking": true
+    },
+    {
+      "id": "Q-05",
+      "audience": "analyst",
+      "ref": "REQ-LAB-04",
+      "question": "Что считается «попыткой» в лимите «не более 3 попыток»: входит ли первичная отправка, по какому ключу ведётся счёт (заказ, субъект, окно 24 часа), учитываются ли отклонённые попытки с 422?",
+      "blocking": true
+    },
+    {
+      "id": "Q-06",
+      "audience": "analyst",
+      "ref": "REQ-LAB-04",
+      "question": "Кто и каким действием/эндпоинтом переводит результат в статус VERIFIED? Что возвращает GET /api/v1/lab-results для результата в статусе, отличном от VERIFIED: исключается из списка или ошибка (какой код)?",
+      "blocking": true
+    },
+    {
+      "id": "Q-07",
+      "audience": "analyst",
+      "ref": "REQ-LAB-02",
+      "question": "Какой HTTP-код ожидается от POST /api/v1/lab-results для несуществующего orderId и для orderId невалидного формата? В перечне ответов § 3.2 нет 404.",
+      "blocking": true
+    },
+    {
+      "id": "Q-08",
+      "audience": "analyst",
+      "ref": "REQ-LAB-05",
+      "question": "Что операционально означает «заказ архивируется» на уровне API (доступность через GET, приём результата через POST /api/v1/lab-results, коды ответов) и от какой метки времени отсчитываются 364/365 дней?",
+      "blocking": false
+    },
+    {
+      "id": "Q-09",
+      "audience": "analyst",
+      "ref": "REQ-LAB-01",
+      "question": "Какие статусы заказа существуют помимо CREATED и какие переходы между ними допустимы (включая статус после архивации)?",
+      "blocking": false
+    },
+    {
+      "id": "Q-10",
+      "audience": "analyst",
+      "ref": "REQ-LAB-06",
+      "question": "Как разрешить противоречие REQ-LAB-06: «время жизни access_token — ровно 900 секунд» против «токен с exp <= iat + 900 считается валидным»? Какой токен (exp = iat + 600) валиден; какой код ответа при exp > iat + 900 и при exp == now?",
+      "blocking": true
+    },
+    {
+      "id": "Q-11",
+      "audience": "backend",
+      "ref": "REQ-LAB-01",
+      "question": "Каков формат тела ответа при ошибках 400/401/422/429 (единая схема: поля code/message/details) и каков код для невалидного параметра offset?",
+      "blocking": false
+    },
+    {
+      "id": "Q-12",
+      "audience": "analyst",
+      "ref": "REQ-LAB-03",
+      "question": "Каков формат тела ответа 200 OK GET /api/v1/lab-results: поля элемента (включая collectedAt и status), структура обёртки и наличие метаданных пагинации (total/limit/offset)?",
+      "blocking": false
+    }
+  ],
+  "escalations": [
+    {
+      "step": "STEP_4_PUBLICATION",
+      "problem": "Не получено явное подтверждение человека на публикацию: интерактивный question-запрос недоступен в non-interactive запуске (отменён средой)",
+      "impact": "11 сущностей Jira (4 Epic, 7 Task в проекте KAN) и 40 сущностей Qase (5 сьютов, 35 кейсов в проекте MT) не созданы; внешняя запись не выполнялась (POL-HITL)",
+      "need": "Показать diff, получить явное подтверждение scope (all / unblocked_only / selected) и выполнить публикацию approved-items с дедупликацией по spec_key (порядок: spec: → run: → getJiraIssue / qase_get)",
+      "done_so_far": "GATE-QG1 и GATE-QG2 PASSED; артефакты, spec_facts, трассировка (6/6 COVERED) и отчёты сформированы; pre-check по spec_key в Jira KAN и Qase MT дубликатов не нашёл; approval в publication.json не записывался, publication.json пуст"
+    }
+  ],
+  "outcome": "REQUIRES_HUMAN_DECISION",
+  "outcome_reason": "GATE-QG1 и GATE-QG2 PASSED; сформированы 4 Epic / 7 Task (проект KAN) и 5 сьютов / 35 кейсов (проект MT) со 100% трассировкой (COVERED 6 из 6, PARTIAL 0, BLOCKED 0). Публикация не выполнялась: явное подтверждение человека не получено (POL-HITL; question-запрос отменён средой как non-interactive), GATE-JIRA/QASE не запускались. Требуют решения стейкхолдеров 1 High-дефект (DEF-01: выдача GET /api/v1/lab-results без привязки к sub JWT, Q-01), 1 High-риск (RISK-SEC-01) и 12 открытых вопросов (7 blocking)."
+}

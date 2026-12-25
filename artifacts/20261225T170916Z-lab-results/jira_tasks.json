@@ -1,0 +1,366 @@
+{
+  "run_id": "20261225T170916Z-lab-results",
+  "artifact": "ART-JIRA",
+  "version": 1,
+  "generated_at": "2026-12-25T17:26:00Z",
+  "project_key": "KAN",
+  "epic_link_field": null,
+  "totals": {
+    "epics": 4,
+    "tasks": 7,
+    "subtasks": 0,
+    "blocked": 0,
+    "estimate_days": 13
+  },
+  "issues": [
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-01",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Заказы на лабораторные исследования и срок хранения заказа",
+      "description": "Эпик объединяет создание заказа на исследование ролью PATIENT (POST /api/v1/lab-orders, analysisCode по шаблону ^LAB-[0-9]{4}$, статус CREATED) и срок хранения заказа (365 дней, архивация на 365-й день, активность в течение 364 дней). Источник: § 1, § 2 REQ-LAB-01, REQ-LAB-05, § 3.1.",
+      "req_ids": ["REQ-LAB-01", "REQ-LAB-05"],
+      "risk_ids": [],
+      "priority": "High",
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "EPIC#lab-orders",
+      "blocking_reason": null,
+      "labels": [
+        "run:20261225T170916Z-lab-results",
+        "local:EPIC-01",
+        "spec:EPIC#lab-orders",
+        "req:REQ-LAB-01",
+        "req:REQ-LAB-05"
+      ]
+    },
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-02",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Приём результатов анализов лабораторией",
+      "description": "Эпик объединяет приём результата анализа ролью LAB_TECH (POST /api/v1/lab-results): валидацию диапазона glucoseMmol 1.0..30.0 включительно и ограничение повторной отправки (окно 24 часа, не более 3 попыток, 4-я попытка → 429). Источник: § 2 REQ-LAB-02, REQ-LAB-04, § 3.2.",
+      "req_ids": ["REQ-LAB-02", "REQ-LAB-04"],
+      "risk_ids": ["RISK-SEC-02"],
+      "priority": "High",
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "EPIC#lab-results-submit",
+      "blocking_reason": null,
+      "labels": [
+        "run:20261225T170916Z-lab-results",
+        "local:EPIC-02",
+        "spec:EPIC#lab-results-submit",
+        "req:REQ-LAB-02",
+        "req:REQ-LAB-04",
+        "risk:RISK-SEC-02"
+      ]
+    },
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-03",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Выдача результатов анализа пациенту",
+      "description": "Эпик объединяет чтение результатов ролью PATIENT (GET /api/v1/lab-results): пагинацию limit 1..100 (default 20), offset >= 0, сортировку по collectedAt по убыванию и доступность результата пациенту только в статусе VERIFIED. Источник: § 2 REQ-LAB-03, REQ-LAB-04, § 3.3.",
+      "req_ids": ["REQ-LAB-03", "REQ-LAB-04"],
+      "risk_ids": ["RISK-SEC-01", "RISK-ARCH-01"],
+      "priority": "High",
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "EPIC#lab-results-read",
+      "blocking_reason": null,
+      "labels": [
+        "run:20261225T170916Z-lab-results",
+        "local:EPIC-03",
+        "spec:EPIC#lab-results-read",
+        "req:REQ-LAB-03",
+        "req:REQ-LAB-04",
+        "risk:RISK-SEC-01",
+        "risk:RISK-ARCH-01"
+      ]
+    },
+    {
+      "issue_type": "Epic",
+      "local_id": "EPIC-04",
+      "jira_key": null,
+      "parent_local_id": null,
+      "summary": "Срок жизни и валидация access_token",
+      "description": "Эпик объединяет требования к access_token OAuth 2.0 Bearer JWT (RS256): время жизни ровно 900 секунд, токен с exp <= iat + 900 валиден до истечения, при exp < now → 401 Unauthorized. Источник: § 1, § 2 REQ-LAB-06.",
+      "req_ids": ["REQ-LAB-06"],
+      "risk_ids": ["RISK-SEC-03"],
+      "priority": "Medium",
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "EPIC#access-token-ttl",
+      "blocking_reason": null,
+      "labels": [
+        "run:20261225T170916Z-lab-results",
+        "local:EPIC-04",
+        "spec:EPIC#access-token-ttl",
+        "req:REQ-LAB-06",
+        "risk:RISK-SEC-03"
+      ]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-01",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Создание заказа PATIENT: POST /api/v1/lab-orders с валидацией analysisCode",
+      "description": "Реализовать эндпоинт POST /api/v1/lab-orders для роли PATIENT: приём body {\"analysisCode\": ...}, валидация шаблона ^LAB-[0-9]{4}$ (иначе 400 Bad Request), создание заказа со статусом CREATED, ответы 201 Created / 400 Bad Request / 401 Unauthorized. Не додумывать: тело ответа 201 (orderId) — Q-02/DEF-02; ответ при роли, отличной от PATIENT — Q-03/DEF-03 (FACT-WRONG-ROLE-STATUS: NOT_SPECIFIED); иные статусы заказа кроме CREATED — Q-09/DEF-05; формат тела ошибок — Q-11/DEF-04.",
+      "req_ids": ["REQ-LAB-01"],
+      "risk_ids": [],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-LAB-01",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given PATIENT с валидным Bearer JWT (роль PATIENT), When отправлен POST /api/v1/lab-orders с body {\"analysisCode\": \"LAB-0001\"}, Then возвращается 201 Created и созданный заказ имеет статус CREATED (FACT-ANALYSIS-CODE-FORMAT, FACT-ORDER-CREATE-HTTP-STATUS, FACT-ORDER-CREATED-STATUS).",
+        "Given PATIENT с валидным Bearer JWT, When отправлен POST /api/v1/lab-orders с analysisCode не соответствующим ^LAB-[0-9]{4}$ (например, \"LAB-123\"), Then возвращается 400 Bad Request (FACT-ANALYSIS-CODE-STATUS).",
+        "Given запрос POST /api/v1/lab-orders без валидного Bearer JWT, When запрос отправлен, Then возвращается 401 Unauthorized (FACT-ORDER-CREATE-HTTP-STATUS)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/lab-orders",
+        "dto": "body: {\"analysisCode\": string, pattern ^LAB-[0-9]{4}$}",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer ***"
+        },
+        "status_codes": ["201 Created", "400 Bad Request", "401 Unauthorized"],
+        "notes": "Роль по контракту: PATIENT (FACT-ORDER-CREATE-ROLE). Схема аутентификации: OAuth 2.0 Bearer JWT, RS256 (FACT-AUTH-SCHEME). OAuth2 scope в спецификации не задан. Тело ответа 201 (orderId) не задано — Q-02/DEF-02 (FACT-ORDER-ID-RESPONSE: NOT_SPECIFIED). Ответ для роли, отличной от PATIENT, не задан — Q-03/DEF-03 (FACT-WRONG-ROLE-STATUS: NOT_SPECIFIED). Формат тела ошибок не задан — Q-11/DEF-04 (FACT-ERROR-BODY: NOT_SPECIFIED). Иные статусы заказа кроме CREATED не заданы — Q-09/DEF-05 (FACT-ORDER-STATUS-LIFECYCLE: NOT_SPECIFIED)."
+      },
+      "labels": [
+        "run:20261225T170916Z-lab-results",
+        "local:TASK-01",
+        "spec:REQ-LAB-01",
+        "req:REQ-LAB-01"
+      ]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-02",
+      "jira_key": null,
+      "parent_local_id": "EPIC-01",
+      "summary": "Срок хранения заказа: активность до 364 дней и архивация на 365-й день",
+      "description": "Реализовать правило хранения заказа: заказ хранится 365 дней, в течение 364 дней остаётся активным, по достижении ровно 365 дней архивируется (REQ-LAB-05). Не додумывать операциональный эффект архивации (API-поведение и коды ответов не заданы — Q-08/DEF-11) и точку отсчёта срока (в тексте не закреплена — DEF-11); статус заказа после архивации не задан — Q-09/DEF-05.",
+      "req_ids": ["REQ-LAB-05"],
+      "risk_ids": [],
+      "priority": "Medium",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-LAB-05",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given заказ создан в момент T0, When с момента создания прошло менее 365 дней (в течение 364 дней), Then заказ остаётся активным (FACT-RETENTION-DAYS: active_until_days = 364).",
+        "Given заказ создан в момент T0, When с момента создания прошло ровно 365 дней, Then заказ архивируется (FACT-RETENTION-DAYS: archive_at_days = 365).",
+        "Given заказ создан в момент T0, When проверяется граница срока, Then срок 365 дней применяется к заказу целиком; операциональный эффект архивации в API остаётся UNKNOWN (Q-08/DEF-11, FACT-ARCHIVE-EFFECT: NOT_SPECIFIED) и не является предметом приёмки этой задачи."
+      ],
+      "technical_ac": {
+        "notes": "Числовые границы из FACT-RETENTION-DAYS: archive_at_days=365, active_until_days=364. Отдельный эндпоинт архивации и операциональный эффект архивации в API (доступность через GET /api/v1/lab-results, приём результата через POST /api/v1/lab-results, коды ответов) в спецификации не заданы — Q-08/DEF-11 (FACT-ARCHIVE-EFFECT: NOT_SPECIFIED). Точка отсчёта срока (метка времени) в тексте явно не определена — DEF-11. Статус заказа после архивации не назван — Q-09/DEF-05 (FACT-ORDER-STATUS-LIFECYCLE: NOT_SPECIFIED). HTTP-коды для этой задачи в спецификации не заданы."
+      },
+      "labels": [
+        "run:20261225T170916Z-lab-results",
+        "local:TASK-02",
+        "spec:REQ-LAB-05",
+        "req:REQ-LAB-05"
+      ]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-03",
+      "jira_key": null,
+      "parent_local_id": "EPIC-02",
+      "summary": "Приём результата LAB_TECH: POST /api/v1/lab-results с валидацией glucoseMmol 1.0..30.0",
+      "description": "Реализовать эндпоинт POST /api/v1/lab-results для роли LAB_TECH: приём body {\"orderId\": \"<uuid>\", \"glucoseMmol\": число}, валидация диапазона glucoseMmol от 1.0 до 30.0 включительно (значения < 1.0 и > 30.0 → 422 Unprocessable Entity, ровно 1.0 и ровно 30.0 принимаются), ответы 201 Created / 400 Bad Request / 401 Unauthorized / 422 Unprocessable Entity. Не додумывать: код для несуществующего/невалидного orderId — Q-07/DEF-06; ответ для роли, отличной от LAB_TECH — Q-03/DEF-03; формат тела ошибок — Q-11/DEF-04.",
+      "req_ids": ["REQ-LAB-02"],
+      "risk_ids": [],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-LAB-02",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given LAB_TECH с валидным Bearer JWT (роль LAB_TECH), When отправлен POST /api/v1/lab-results с body {\"orderId\": \"<uuid>\", \"glucoseMmol\": 5.5}, Then возвращается 201 Created (FACT-RESULT-SUBMIT-HTTP-STATUS).",
+        "Given LAB_TECH с валидным Bearer JWT, When glucoseMmol = 1.0 или glucoseMmol = 30.0 (границы диапазона), Then значение принимается (201 Created) (FACT-GLUCOSE-RANGE: min=1.0, max=30.0 включительно).",
+        "Given LAB_TECH с валидным Bearer JWT, When glucoseMmol = 0.9 (меньше 1.0) или glucoseMmol = 30.1 (больше 30.0), Then возвращается 422 Unprocessable Entity (FACT-GLUCOSE-STATUS).",
+        "Given запрос POST /api/v1/lab-results без валидного Bearer JWT, When запрос отправлен, Then возвращается 401 Unauthorized (FACT-RESULT-SUBMIT-HTTP-STATUS)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/lab-results",
+        "dto": "body: {\"orderId\": \"<uuid>\", \"glucoseMmol\": number, 1.0 <= glucoseMmol <= 30.0}",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer ***"
+        },
+        "status_codes": ["201 Created", "400 Bad Request", "401 Unauthorized", "422 Unprocessable Entity"],
+        "notes": "Роль по контракту: LAB_TECH (FACT-RESULT-SUBMIT-ROLE). OAuth2 scope в спецификации не задан. Код ответа для несуществующего или невалидного по формату orderId не задан — Q-07/DEF-06 (FACT-SUBMIT-ORDER-NOT-FOUND: NOT_SPECIFIED). Ответ для роли, отличной от LAB_TECH, не задан — Q-03/DEF-03 (FACT-WRONG-ROLE-STATUS: NOT_SPECIFIED). Формат тела ошибок не задан — Q-11/DEF-04 (FACT-ERROR-BODY: NOT_SPECIFIED). Код 429 Too Many Requests относится к лимиту попыток (TASK-04)."
+      },
+      "labels": [
+        "run:20261225T170916Z-lab-results",
+        "local:TASK-03",
+        "spec:REQ-LAB-02",
+        "req:REQ-LAB-02"
+      ]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-04",
+      "jira_key": null,
+      "parent_local_id": "EPIC-02",
+      "summary": "Лимит повторной отправки результата: окно 24 часа, не более 3 попыток, 4-я попытка → 429",
+      "description": "Реализовать ограничение повторной отправки результата в лабораторию (POST /api/v1/lab-results): отправка разрешена в окне ровно 24 часа с момента создания заказа, не более 3 попыток, 4-я попытка → 429 Too Many Requests. Не додумывать: ключ счёта попыток и состав учитываемых попыток — Q-05/DEF-13; поведение после истечения окна и включительность границы 24 часов — Q-04/DEF-09.",
+      "req_ids": ["REQ-LAB-04"],
+      "risk_ids": ["RISK-SEC-02"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-LAB-04#attempt-limit",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given LAB_TECH с валидным Bearer JWT и заказ, созданный менее 24 часов назад, When выполнены 3 попытки отправки результата в пределах окна 24 часа, Then попытки в пределах лимита не отклоняются и возвращается 201 Created (FACT-ATTEMPT-LIMIT: max=3, FACT-ATTEMPT-WINDOW: hours=24, FACT-RESULT-SUBMIT-HTTP-STATUS).",
+        "Given LAB_TECH с валидным Bearer JWT и 3 попытки отправки результата в окне 24 часа уже выполнены, When выполняется 4-я попытка отправки результата, Then возвращается 429 Too Many Requests (FACT-ATTEMPT-STATUS).",
+        "Given LAB_TECH с валидным Bearer JWT и заказ, созданный менее 24 часов назад, When выполняется повторная отправка результата в пределах окна, Then отправка разрешена (FACT-ATTEMPT-WINDOW: hours=24)."
+      ],
+      "technical_ac": {
+        "endpoint": "POST /api/v1/lab-results",
+        "dto": "body: {\"orderId\": \"<uuid>\", \"glucoseMmol\": number}",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer ***"
+        },
+        "status_codes": ["201 Created", "429 Too Many Requests"],
+        "notes": "Окно — ровно 24 часа с момента создания заказа (FACT-ATTEMPT-WINDOW: hours=24); лимит — 3 попытки (FACT-ATTEMPT-LIMIT: max=3); 4-я попытка → 429 Too Many Requests (FACT-ATTEMPT-STATUS). Ключ счёта попыток и что считается попыткой в спецификации не заданы — Q-05/DEF-13 (FACT-ATTEMPT-COUNT-KEY: NOT_SPECIFIED), реализация не должна молча выбирать трактовку — эскалация вопроса. Поведение и код ответа при отправке после истечения окна 24 часа и включительность границы «ровно 24 часа» не заданы — Q-04/DEF-09 (FACT-ATTEMPT-WINDOW-EXCEEDED: NOT_SPECIFIED). Атомарность проверки лимита — RISK-SEC-02. Роль по контракту: LAB_TECH (FACT-RESULT-SUBMIT-ROLE)."
+      },
+      "labels": [
+        "run:20261225T170916Z-lab-results",
+        "local:TASK-04",
+        "spec:REQ-LAB-04#attempt-limit",
+        "req:REQ-LAB-04",
+        "risk:RISK-SEC-02"
+      ]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-05",
+      "jira_key": null,
+      "parent_local_id": "EPIC-03",
+      "summary": "GET /api/v1/lab-results: пагинация limit 1..100 (default 20), offset >= 0, сортировка по collectedAt desc",
+      "description": "Реализовать эндпоинт GET /api/v1/lab-results для роли PATIENT: query-параметры limit (1..100 включительно, default 20) и offset (целое >= 0), ограничение limit < 1 или limit > 100 → 400 Bad Request, сортировка результатов по collectedAt по убыванию, ответы 200 OK / 400 Bad Request / 401 Unauthorized. Не додумывать: код для невалидного offset — Q-11/DEF-07; формат тела 200 — Q-12/DEF-08; привязку выборки к субъекту JWT (sub) — Q-01/DEF-01/RISK-SEC-01; ответ для роли, отличной от PATIENT — Q-03/DEF-03.",
+      "req_ids": ["REQ-LAB-03"],
+      "risk_ids": ["RISK-SEC-01"],
+      "priority": "High",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-LAB-03",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given PATIENT с валидным Bearer JWT, When отправлен GET /api/v1/lab-results без параметра limit, Then возвращается 200 OK и в выборке не более 20 результатов (FACT-PAGINATION-LIMIT: default=20, FACT-RESULTS-LIST-HTTP-STATUS).",
+        "Given PATIENT с валидным Bearer JWT, When отправлен GET /api/v1/lab-results с limit=1 или limit=100 (границы диапазона), Then возвращается 200 OK (FACT-PAGINATION-LIMIT: min=1, max=100).",
+        "Given PATIENT с валидным Bearer JWT, When отправлен GET /api/v1/lab-results с limit=0 или limit=101 (вне диапазона 1..100), Then возвращается 400 Bad Request (FACT-PAGINATION-STATUS).",
+        "Given запрос GET /api/v1/lab-results без валидного Bearer JWT, When запрос отправлен, Then возвращается 401 Unauthorized (FACT-RESULTS-LIST-HTTP-STATUS).",
+        "Given PATIENT с валидным Bearer JWT и результаты с различными значениями collectedAt, When отправлен GET /api/v1/lab-results с offset=0, Then результаты возвращаются отсортированными по collectedAt по убыванию (FACT-PAGINATION-SORT)."
+      ],
+      "technical_ac": {
+        "endpoint": "GET /api/v1/lab-results",
+        "dto": "query: limit (integer, 1..100, default 20), offset (integer >= 0)",
+        "headers": {
+          "Authorization": "Bearer ***"
+        },
+        "status_codes": ["200 OK", "400 Bad Request", "401 Unauthorized"],
+        "notes": "Роль по контракту: PATIENT (FACT-RESULTS-LIST-ROLE). OAuth2 scope в спецификации не задан. HTTP-код для невалидного offset (отрицательное или нецелое значение) не задан — Q-11/DEF-07 (FACT-OFFSET-INVALID-STATUS: NOT_SPECIFIED). Формат тела ответа 200 OK (поля элемента, включая collectedAt и status, метаданные пагинации) не задан — Q-12/DEF-08. Привязка выборки к субъекту JWT (sub) и ответ при обращении к результату другого пациента не описаны — Q-01/DEF-01/RISK-SEC-01, реализация не должна вводить собственное правило без решения человека. Ответ для роли, отличной от PATIENT, не задан — Q-03/DEF-03 (FACT-WRONG-ROLE-STATUS: NOT_SPECIFIED). Формат тела ошибок не задан — Q-11/DEF-04."
+      },
+      "labels": [
+        "run:20261225T170916Z-lab-results",
+        "local:TASK-05",
+        "spec:REQ-LAB-03",
+        "req:REQ-LAB-03",
+        "risk:RISK-SEC-01"
+      ]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-06",
+      "jira_key": null,
+      "parent_local_id": "EPIC-03",
+      "summary": "Доступ пациента к результату только в статусе VERIFIED (GET /api/v1/lab-results)",
+      "description": "Реализовать условие доступности результата пациенту: результат доступен в GET /api/v1/lab-results только в статусе VERIFIED; результат в ином статусе пациенту не доступен. Не додумывать: способ/роль/эндпоинт перевода результата в VERIFIED не описаны — Q-06/FACT-VERIFY-ACTION; поведение и HTTP-код для не-VERIFIED результата не заданы — Q-06/FACT-RESULT-NOT-VERIFIED; привязка выборки к субъекту JWT (sub) не задана — Q-01/DEF-01/RISK-SEC-01; формат тела ответа не задан — Q-12/DEF-08.",
+      "req_ids": ["REQ-LAB-04"],
+      "risk_ids": ["RISK-SEC-01", "RISK-ARCH-01"],
+      "priority": "High",
+      "estimate_days": 1,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-LAB-04#verified-visibility",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given PATIENT с валидным Bearer JWT и результат анализа в статусе VERIFIED, When отправлен GET /api/v1/lab-results, Then результат в статусе VERIFIED доступен пациенту (входит в выдачу 200 OK) (FACT-RESULT-VISIBLE-STATUS, FACT-RESULTS-LIST-HTTP-STATUS).",
+        "Given PATIENT с валидным Bearer JWT и результат анализа в статусе, отличном от VERIFIED, When отправлен GET /api/v1/lab-results, Then результат в статусе, отличном от VERIFIED, пациенту не доступен (FACT-RESULT-VISIBLE-STATUS)."
+      ],
+      "technical_ac": {
+        "endpoint": "GET /api/v1/lab-results",
+        "headers": {
+          "Authorization": "Bearer ***"
+        },
+        "status_codes": ["200 OK", "400 Bad Request", "401 Unauthorized"],
+        "notes": "Роль по контракту: PATIENT (FACT-RESULTS-LIST-ROLE). Статус доступности результата: VERIFIED (FACT-RESULT-VISIBLE-STATUS). HTTP-код и поведение GET для результата в статусе, отличном от VERIFIED, не заданы — Q-06/DEF-10 (FACT-RESULT-NOT-VERIFIED: NOT_SPECIFIED); операция, роль и триггер перевода результата в VERIFIED не описаны — Q-06/DEF-10/RISK-ARCH-01 (FACT-VERIFY-ACTION: NOT_SPECIFIED, § 3 не содержит эндпоинта верификации). Привязка выборки к субъекту JWT (sub) не задана — Q-01/DEF-01/RISK-SEC-01. Формат тела ответа 200 OK не задан — Q-12/DEF-08. Формат тела ошибок не задан — Q-11/DEF-04."
+      },
+      "labels": [
+        "run:20261225T170916Z-lab-results",
+        "local:TASK-06",
+        "spec:REQ-LAB-04#verified-visibility",
+        "req:REQ-LAB-04",
+        "risk:RISK-SEC-01",
+        "risk:RISK-ARCH-01"
+      ]
+    },
+    {
+      "issue_type": "Task",
+      "local_id": "TASK-07",
+      "jira_key": null,
+      "parent_local_id": "EPIC-04",
+      "summary": "Валидация доступа по access_token: TTL 900 с, exp <= iat + 900 валиден, exp < now → 401",
+      "description": "Реализовать проверку access_token (OAuth 2.0 Bearer JWT, RS256): время жизни access_token — ровно 900 секунд; токен с exp <= iat + 900 считается валидным до истечения; при exp < now → 401 Unauthorized. Не додумывать: противоречие «ровно 900» ↔ «exp <= iat + 900 валиден» и поведение при exp > iat + 900 — Q-10/DEF-14/RISK-SEC-03; поведение при exp == now — Q-10/DEF-12 (FACT-TOKEN-EXP-NOW: NOT_SPECIFIED).",
+      "req_ids": ["REQ-LAB-06"],
+      "risk_ids": ["RISK-SEC-03"],
+      "priority": "Medium",
+      "estimate_days": 2,
+      "is_blocked": false,
+      "locally_blocked": false,
+      "spec_key": "REQ-LAB-06",
+      "blocking_reason": null,
+      "functional_ac": [
+        "Given access_token с exp <= iat + 900 и exp >= now, When токен предъявлен в Authorization: Bearer *** к эндпоинту § 3, Then токен считается валидным до истечения (FACT-TOKEN-TTL: seconds=900).",
+        "Given access_token с истёкшим сроком (exp < now), When токен предъявлен в Authorization: Bearer *** к эндпоинту § 3, Then возвращается 401 Unauthorized (FACT-TOKEN-STATUS).",
+        "Given access_token, у которого exp == now, When токен предъявлен к эндпоинту § 3, Then ожидаемый результат UNKNOWN (граница exp == now в спецификации не определена — Q-10/DEF-12); сценарий документирует открытый вопрос, а не придуманное поведение."
+      ],
+      "technical_ac": {
+        "headers": {
+          "Authorization": "Bearer ***"
+        },
+        "status_codes": ["401 Unauthorized"],
+        "notes": "Проверка применяется к Bearer JWT (RS256) на эндпоинтах § 3.1–3.3 (FACT-AUTH-SCHEME); отдельный эндпоинт выдачи токена в спецификации не описан — endpoint не задан. TTL: ровно 900 секунд (FACT-TOKEN-TTL); истёкший токен: exp < now → 401 Unauthorized (FACT-TOKEN-STATUS). Внутреннее противоречие REQ-LAB-06 «ровно 900 секунд» ↔ «токен с exp <= iat + 900 считается валидным» — Q-10/DEF-14/RISK-SEC-03; поведение и код для exp > iat + 900 не заданы, эскалация без собственной трактовки. Поведение при exp == now не задано — Q-10/DEF-12 (FACT-TOKEN-EXP-NOW: NOT_SPECIFIED). Формат тела ошибок не задан — Q-11/DEF-04."
+      },
+      "labels": [
+        "run:20261225T170916Z-lab-results",
+        "local:TASK-07",
+        "spec:REQ-LAB-06",
+        "req:REQ-LAB-06",
+        "risk:RISK-SEC-03"
+      ]
+    }
+  ],
+  "coverage": {
+    "requirements_total": 6,
+    "covered": 6,
+    "excluded": []
+  }
+}

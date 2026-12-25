@@ -1,0 +1,158 @@
+{
+  "run_id": "20261225T170200Z-session-management",
+  "artifact": "ART-SPEC",
+  "version": 1,
+  "generated_at": "2026-12-25T17:02:00Z",
+  "source": {
+    "masked_file": "requirements_masked.md",
+    "page_id": null,
+    "extracted_at": "2026-12-25T17:02:00Z"
+  },
+  "facts": [
+    {
+      "id": "FACT-LOGIN-STATUS-200",
+      "category": "http_status",
+      "fact": "HTTP-код ответа при успешном входе POST /api/v1/session/login",
+      "state": "FOUND",
+      "values": {
+        "codes": ["200 OK"]
+      },
+      "source": {
+        "section": "§ 1 REQ-AUTH-01",
+        "quote": "Пользователь входит в систему по логину и паролю через `POST /api/v1/session/login` (ответы `200 OK` с JWT, `401 Unauthorized`)."
+      },
+      "question_ids": [],
+      "req_ids": ["REQ-AUTH-01"]
+    },
+    {
+      "id": "FACT-LOGIN-STATUS-401",
+      "category": "http_status",
+      "fact": "HTTP-код ответа при неуспешной аутентификации POST /api/v1/session/login",
+      "state": "FOUND",
+      "values": {
+        "codes": ["401 Unauthorized"]
+      },
+      "source": {
+        "section": "§ 1 REQ-AUTH-01",
+        "quote": "Пользователь входит в систему по логину и паролю через `POST /api/v1/session/login` (ответы `200 OK` с JWT, `401 Unauthorized`)."
+      },
+      "question_ids": [],
+      "req_ids": ["REQ-AUTH-01"]
+    },
+    {
+      "id": "FACT-LOGIN-BODY",
+      "category": "other",
+      "fact": "схема тела запроса POST /api/v1/session/login (имена и формат полей логина и пароля, обязательность, Content-Type)",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 1 REQ-AUTH-01",
+        "quote": null
+      },
+      "question_ids": ["Q-01"],
+      "req_ids": ["REQ-AUTH-01"]
+    },
+    {
+      "id": "FACT-TOKEN-CONTRACT",
+      "category": "token_ttl",
+      "fact": "срок жизни JWT, его claims, алгоритм подписи, размещение в ответе и порядок отзыва/ротации",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 1 REQ-AUTH-01",
+        "quote": null
+      },
+      "question_ids": ["Q-03"],
+      "req_ids": ["REQ-AUTH-01"]
+    },
+    {
+      "id": "FACT-RESPONSE-TIME",
+      "category": "other",
+      "fact": "измеримый порог времени отклика аутентификации и условия нагрузки, при которых он проверяется",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 1 REQ-AUTH-02",
+        "quote": null
+      },
+      "question_ids": ["Q-04"],
+      "req_ids": ["REQ-AUTH-02"]
+    },
+    {
+      "id": "FACT-SUSPICIOUS-CRITERIA",
+      "category": "attempt_limit",
+      "fact": "критерии и пороги «подозрительной активности» (число неудачных попыток, временное окно, признаки смены IP/устройства) и детектирующий компонент",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 1 REQ-AUTH-03",
+        "quote": null
+      },
+      "question_ids": ["Q-05"],
+      "req_ids": ["REQ-AUTH-03"]
+    },
+    {
+      "id": "FACT-LOCKOUT-POLICY",
+      "category": "attempt_limit",
+      "fact": "длительность блокировки учётной записи и порядок разблокировки",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 1 REQ-AUTH-03",
+        "quote": null
+      },
+      "question_ids": ["Q-06"],
+      "req_ids": ["REQ-AUTH-03"]
+    },
+    {
+      "id": "FACT-NOTIFICATION-CONTRACT",
+      "category": "other",
+      "fact": "канал доставки, содержание, получатель и срок отправки уведомления о блокировке",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 1 REQ-AUTH-03",
+        "quote": null
+      },
+      "question_ids": ["Q-07"],
+      "req_ids": ["REQ-AUTH-03"]
+    },
+    {
+      "id": "FACT-LOCKED-LOGIN-STATUS",
+      "category": "http_status",
+      "fact": "HTTP-код и тело ответа POST /api/v1/session/login при попытке входа в заблокированную учётную запись",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 1 REQ-AUTH-01 / REQ-AUTH-03",
+        "quote": null
+      },
+      "question_ids": ["Q-10"],
+      "req_ids": ["REQ-AUTH-01", "REQ-AUTH-03"]
+    },
+    {
+      "id": "FACT-REDIRECT-MATRIX",
+      "category": "role_matrix",
+      "fact": "матрица «контекст пользователя → страница портала» и механизм перенаправления после успешной авторизации",
+      "state": "NOT_SPECIFIED",
+      "values": null,
+      "source": {
+        "section": "§ 1 REQ-AUTH-04",
+        "quote": null
+      },
+      "question_ids": ["Q-09", "Q-11"],
+      "req_ids": ["REQ-AUTH-04"]
+    }
+  ],
+  "missing_facts": [
+    "FACT-LOGIN-BODY",
+    "FACT-TOKEN-CONTRACT",
+    "FACT-RESPONSE-TIME",
+    "FACT-SUSPICIOUS-CRITERIA",
+    "FACT-LOCKOUT-POLICY",
+    "FACT-NOTIFICATION-CONTRACT",
+    "FACT-LOCKED-LOGIN-STATUS",
+    "FACT-REDIRECT-MATRIX"
+  ],
+  "notes": "Спецификация содержит только § 1 с четырьмя функциональными требованиями. Проверяемые коды ответов 200 OK и 401 Unauthorized зафиксированы (FOUND); контракт запроса/ответа, TTL и claims JWT, порог производительности, критерии подозрительной активности, параметры блокировки/уведомления и матрица перенаправления не описаны (NOT_SPECIFIED) и вынесены в вопросы ревью."
+}

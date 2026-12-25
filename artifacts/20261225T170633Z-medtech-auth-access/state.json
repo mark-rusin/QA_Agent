@@ -1,0 +1,27 @@
+{
+  "run_id": "20261225T170633Z-medtech-auth-access",
+  "current_step": "STEP_0_MASKING",
+  "status": "WAITING_FOR_HUMAN",
+  "outcome": "REQUIRES_HUMAN_DECISION",
+  "quality_gate_1": "PENDING",
+  "quality_gate_2": "PENDING",
+  "publication_gate_jira": "NOT_STARTED",
+  "publication_gate_qase": "NOT_STARTED",
+  "final_gate": "BLOCKED",
+  "self_refine_attempts": {
+    "jira_tasks": 0,
+    "qase_test_suite": 0,
+    "requirements_review": 0
+  },
+  "open_questions": 1,
+  "artifacts_created": [
+    "requirements_masked.md",
+    "spec_facts.json",
+    "security_review.json",
+    "state.json",
+    "manifest.json",
+    "publication.json"
+  ],
+  "delegations": [],
+  "last_updated": "2026-12-25T17:10:00Z"
+}
